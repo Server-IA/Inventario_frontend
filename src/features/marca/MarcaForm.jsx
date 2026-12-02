@@ -1,14 +1,25 @@
+/*=============================================================================
+ Nombre del archivo : MarcaForm.jsx
+ Descripcion        : Formulario modal del modulo de marca.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de marca.   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import BaseFormCampos from "../common/BaseFormCampos";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import BaseFormCampos from "@/components/common/BaseFormCampos";
+import { validateCamposBase } from "@/components/utils/validations";
 //
-export default function FormMarca({
+export default function MarcaForm({
   open,
   setOpen,
   selectedRow,
@@ -144,7 +155,7 @@ export default function FormMarca({
   );
 }
 
-FormMarca.propTypes = {
+MarcaForm.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
   selectedRow: PropTypes.object.isRequired,

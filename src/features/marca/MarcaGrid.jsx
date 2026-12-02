@@ -1,3 +1,14 @@
+/*=============================================================================
+ Nombre del archivo : MarcaGrid.jsx
+ Descripcion        : Grilla del modulo de marca con paginacion server-side.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de marca.       |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import {
@@ -11,7 +22,7 @@ import { Box } from "@mui/material";
  * GridMarca
  * - Usa paginación server con paginationModel (page, pageSize)
  */
-export default function GridMarca({
+export default function MarcaGrid({
   // Datos
   rows = [],
 
@@ -98,7 +109,7 @@ export default function GridMarca({
   );
 }
 
-GridMarca.propTypes = {
+MarcaGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

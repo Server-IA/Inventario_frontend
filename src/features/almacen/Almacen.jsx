@@ -1,16 +1,27 @@
+/*=============================================================================
+ Nombre del archivo : Almacen.jsx
+ Descripcion        : Contenedor principal del modulo de almacen.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/almacen.    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormAlmacen from "./FormAlmacen";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import AlmacenForm from "./AlmacenForm";
 import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import SectionHeader from "../common/SectionHeader";
-import GridActionBar from "../common/GridActionBar";
-import AppDataGrid from "../common/AppDataGrid";
+import SectionHeader from "@/components/common/SectionHeader";
+import GridActionBar from "@/components/common/GridActionBar";
+import AppDataGrid from "@/components/common/AppDataGrid";
 
 // Modal genérico de filtros + loaders
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders";
 
 export default function Almacen() {
   const { t } = useTranslation();
@@ -211,7 +222,7 @@ export default function Almacen() {
       />
 
       {/* Formulario modal */}
-      <FormAlmacen
+      <AlmacenForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

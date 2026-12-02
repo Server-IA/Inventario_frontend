@@ -1,13 +1,24 @@
+/*=============================================================================
+ Nombre del archivo : AlmacenForm.jsx
+ Descripcion        : Formulario modal del modulo de almacen.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de almacen. |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, FormControl, InputLabel,
   Select, MenuItem, FormHelperText
 } from "@mui/material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { useTranslation } from "react-i18next";
 
-export default function FormAlmacen({
+export default function AlmacenForm({
   open = false,
   setOpen = () => {},
   formMode = "create",

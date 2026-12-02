@@ -16,6 +16,9 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Corrección texto menú.      |
  +------------+---------+----------------------+-----------------------------+
+| 2026-12-03 | 0.4.0   | Cesar Medina         | Migra almacen y marca a     |
+|            |         |                      | src/features.               |
++------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -193,11 +196,11 @@ import Produccion from "../produccion/Produccion";
 import Empresa from "../empresas/Empresa.jsx";
 import Producto from "../producto/Producto.jsx";
 import ProductoCategoria from "../producto_categoria/ProductoCategoria.jsx";
-import Almacen from "../almacen/Almacen.jsx";
+import Almacen from "@/features/almacen/Almacen.jsx";
 import Espacio from "../espacio/Espacio.jsx";
 import Bloque from "../bloque/Bloque.jsx";
 import Sede from "../sede/Sede.jsx";
-import Marca from "../marca/Marca.jsx";
+import Marca from "@/features/marca/Marca.jsx";
 import Unidad from "../unidad/Unidad.jsx";
 import TipoMovimiento from "../tipo_movimiento/TipoMovimiento.jsx";
 import TipoProduccion from "../tipo_produccion/TipoProduccion.jsx";

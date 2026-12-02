@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Marca.jsx
+ Descripcion        : Contenedor principal del modulo de marca.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/marca.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormMarca from "./FormMarca";
-import GridMarca from "./GridMarca";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import MarcaForm from "./MarcaForm";
+import MarcaGrid from "./MarcaGrid";
 
 export default function Marca() {
   const [selectedRow, setSelectedRow] = useState({});
@@ -77,7 +88,7 @@ export default function Marca() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormMarca
+      <MarcaForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -87,7 +98,7 @@ export default function Marca() {
         reloadData={() => reloadData(paginationModel)}
       />
 
-      <GridMarca
+      <MarcaGrid
         rows={marcas}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
