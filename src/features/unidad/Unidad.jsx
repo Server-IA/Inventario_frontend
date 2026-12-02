@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Unidad.jsx
+ Descripcion        : Contenedor principal del modulo de unidad.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/unidad.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormUnidad from "./FormUnidad";
-import GridUnidad from "./GridUnidad";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import UnidadForm from "./UnidadForm";
+import UnidadGrid from "./UnidadGrid";
 
 export default function Unidad() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -179,14 +190,14 @@ export default function Unidad() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormUnidad
+      <UnidadForm
         selectedRow={selectedRow || { id: 0 }}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={reloadData}
       />
 
-      <GridUnidad
+      <UnidadGrid
         rows={unidades}
         loading={loading}
         selectedRow={selectedRow}

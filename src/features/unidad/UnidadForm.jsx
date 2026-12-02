@@ -1,6 +1,17 @@
+/*=============================================================================
+ Nombre del archivo : UnidadForm.jsx
+ Descripcion        : Formulario modal del modulo de unidad.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de unidad.  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -13,11 +24,11 @@ import {
   MenuItem,
   FormHelperText,
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import BaseFormCampos from "../common/BaseFormCampos";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import BaseFormCampos from "@/components/common/BaseFormCampos";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormUnidad({ selectedRow = null, setSelectedRow, setMessage, reloadData }) {
+export default function UnidadForm({ selectedRow = null, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = React.useState(false);
   const [methodName, setMethodName] = React.useState("");
   const [errors, setErrors] = React.useState({});
@@ -178,11 +189,11 @@ export default function FormUnidad({ selectedRow = null, setSelectedRow, setMess
   );
 }
 
-FormUnidad.propTypes = {
+UnidadForm.propTypes = {
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,
   reloadData: PropTypes.func.isRequired,
 };
 
-FormUnidad.defaultProps = undefined;
+UnidadForm.defaultProps = undefined;

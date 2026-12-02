@@ -1,39 +1,49 @@
-// src/components/TipoSede/GridTipoSede.jsx
+/*=============================================================================
+ Nombre del archivo : TipoEspacioGrid.jsx
+ Descripcion        : Grilla del modulo de tipo de espacio.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                       |
+ +------------+---------+----------------------+----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla del modulo.    |
+ +------------+---------+----------------------+----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridTipoSede({
+export default function TipoEspacioGrid({
   // Datos
-  tiposSede = [],
+  tiposEspacio = [],
 
   // Selección
   selectedRow = null,
   setSelectedRow,
 
-  // Paginación (opcional: server-side)
-  paginationModel,
-  setPaginationModel,
-  rowCount,
+  // Paginación (server-side opcional)
+  paginationModel,        // { page, pageSize } o { page, size }
+  setPaginationModel,     // (model) => void
+  rowCount,               // total en servidor
   loading = false,
 }) {
   const columns = useMemo(() => ([
     { field: "id", headerName: "ID", width: 90 },
-    { field: "nombre", headerName: "Nombre", width: 200 },
-    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
+    { field: "nombre", headerName: "Nombre", width: 220 },
+    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 280 },
     {
       field: "estadoId",
       headerName: "Estado",
       width: 140,
       valueGetter: (p) => {
-        const val =
+        const v =
           p?.row?.estado?.nombre ??
           p?.row?.estado?.name ??
           p?.row?.estadoId;
-        if (val === 1 || val === "1") return "Activo";
-        if (val === 2 || val === "2" || val === 0 || val === "0") return "Inactivo";
-        return String(val ?? "Desconocido");
+        if (v === 1 || v === "1") return "Activo";
+        if (v === 2 || v === "2" || v === 0 || v === "0") return "Inactivo";
+        return String(v ?? "Desconocido");
       },
     },
   ]), []);
@@ -45,11 +55,11 @@ export default function GridTipoSede({
   return (
     <Box sx={{ width: "100%" }}>
       <DataGrid
-        rows={Array.isArray(tiposSede) ? tiposSede : []}
+        rows={Array.isArray(tiposEspacio) ? tiposEspacio : []}
         columns={columns}
         getRowId={(row) => row.id}
 
-        // Selección
+        // Selección controlada
         onRowClick={(params) => setSelectedRow?.(params.row)}
         rowSelectionModel={selectedRow?.id ? [selectedRow.id] : []}
         disableRowSelectionOnClick
@@ -59,6 +69,7 @@ export default function GridTipoSede({
         loading={loading}
         {...(serverPagination
           ? {
+              // ----- Server controlled -----
               paginationModel: {
                 page: paginationModel.page ?? 0,
                 pageSize: paginationModel.pageSize ?? paginationModel.size ?? 10,
@@ -68,11 +79,12 @@ export default function GridTipoSede({
                   page: model.page ?? 0,
                   size: model.pageSize ?? model.size ?? 10,
                 };
-                setPaginationModel?.(next);
+                setPaginationModel?.(next); // el padre hace el fetch con estos valores
               },
               rowCount,
             }
           : {
+              // ----- Client fallback -----
               pageSizeOptions: [5, 10, 15, 20, 50],
               initialState: {
                 pagination: { paginationModel: { page: 0, pageSize: 5 } },
@@ -84,8 +96,8 @@ export default function GridTipoSede({
   );
 }
 
-GridTipoSede.propTypes = {
-  tiposSede: PropTypes.array,
+TipoEspacioGrid.propTypes = {
+  tiposEspacio: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
   paginationModel: PropTypes.shape({

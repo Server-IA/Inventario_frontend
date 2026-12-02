@@ -1,9 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : UnidadGrid.jsx
+ Descripcion        : Grilla del modulo de unidad.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de unidad.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridUnidad({
+export default function UnidadGrid({
   rows = [],
   selectedRow = null,
   setSelectedRow,
@@ -79,7 +90,7 @@ export default function GridUnidad({
   );
 }
 
-GridUnidad.propTypes = {
+UnidadGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

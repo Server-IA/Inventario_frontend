@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : TipoSede.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de sede.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-sede.  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipoSede from "./FormTipoSede";
-import GridTipoSede from "./GridTipoSede";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoSedeForm from "./TipoSedeForm";
+import TipoSedeGrid from "./TipoSedeGrid";
 
 export default function TipoSede() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -37,13 +48,13 @@ export default function TipoSede() {
     <div>
       <h1>Gestión de Tipos de Sede</h1>
       <MessageSnackBar message={message} setMessage={setMessage} />
-      <FormTipoSede
+      <TipoSedeForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={reloadData}
       />
-      <GridTipoSede
+      <TipoSedeGrid
         tiposSede={tiposSede}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

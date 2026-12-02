@@ -1,8 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : TipoEspacio.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de espacio.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                       |
+ +------------+---------+----------------------+----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-      |
+ |            |         |                      | espacio.                                     |
+ +------------+---------+----------------------+----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipoEspacio from "./FormTipoEspacio";
-import GridTipoEspacio from "./GridTipoEspacio";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoEspacioForm from "./TipoEspacioForm";
+import TipoEspacioGrid from "./TipoEspacioGrid";
 
 export default function TipoEspacio() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -37,13 +49,13 @@ export default function TipoEspacio() {
     <div>
       <h1>Gestión de Tipos de Espacio</h1>
       <MessageSnackBar message={message} setMessage={setMessage} />
-      <FormTipoEspacio
+      <TipoEspacioForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={reloadData}
       />
-      <GridTipoEspacio
+      <TipoEspacioGrid
         tiposEspacio={tiposEspacio}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

@@ -1,6 +1,18 @@
+/*=============================================================================
+ Nombre del archivo : TipoEspacioForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de espacio.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                       |
+ +------------+---------+----------------------+----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario del        |
+ |            |         |                      | modulo.                                      |
+ +------------+---------+----------------------+----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -15,11 +27,10 @@ import {
   MenuItem,
   FormHelperText,
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons";
+import { validateCamposBase } from "@/components/utils/validations";
 
-import { validateCamposBase } from "../utils/validations";
-
-export default function FormTipoEspacio({
+export default function TipoEspacioForm({
   selectedRow,
   setSelectedRow,
   setMessage,
@@ -83,7 +94,7 @@ export default function FormTipoEspacio({
           severity: "success",
           text: "Tipo de espacio eliminado correctamente.",
         });
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch((err) => {
@@ -165,7 +176,7 @@ export default function FormTipoEspacio({
               : "Tipo de espacio actualizado!",
         });
         setOpen(false);
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         setErrors({});
         reloadData();
       })
@@ -244,7 +255,7 @@ export default function FormTipoEspacio({
   );
 }
 
-FormTipoEspacio.propTypes = {
+TipoEspacioForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,
