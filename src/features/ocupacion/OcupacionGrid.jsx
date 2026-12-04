@@ -1,45 +1,68 @@
-// src/components/Grupo/GridGrupo.jsx
+/*=============================================================================
+ Nombre del archivo : OcupacionGrid.jsx
+ Descripcion        : Grilla del modulo de ocupaciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de ocupacion.   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-/**
- * GridGrupo
- * - Si pasas { paginationModel, setPaginationModel, rowCount } => usa paginación "server"
- * - Si no, usa paginación en cliente (fallback) con pageSize=10
- */
-export default function GridGrupo({
+export default function OcupacionGrid({
   // Datos
-  grupos = [],
+  ocupaciones = [],
 
   // Selección
   selectedRow = null,
   setSelectedRow,
 
-  // Paginación (opcional: server-side)
+  // Paginación (server-side opcional)
   paginationModel,        // { page, pageSize } o { page, size }
   setPaginationModel,     // (model) => void
   rowCount,               // total en servidor
-  loading = false,        // spinner
+  loading = false,
 }) {
   const columns = useMemo(() => ([
     { field: "id", headerName: "ID", width: 90 },
-    { field: "nombre", headerName: "Nombre del Grupo", width: 220 },
-    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
+    { field: "nombre", headerName: "Nombre", width: 220 },
+
+    // Tipo Actividad: nombre si viene anidado; fallback al campo plano o ID
+    {
+      field: "tipoActividadNombre",
+      headerName: "Tipo Actividad",
+      width: 240,
+      valueGetter: (p) =>
+        p?.row?.tipoActividadNombre ??
+        p?.row?.tipoActividad?.nombre ??
+        p?.row?.tipoActividad?.name ??
+        String(p?.row?.tipoActividadId ?? ""),
+    },
+
+    // Evaluación: nombre si viene anidado; fallback al ID
+    {
+      field: "evaluacionId",
+      headerName: "Evaluación",
+      width: 200,
+      valueGetter: (p) =>
+        p?.row?.evaluacion?.nombre ??
+        p?.row?.evaluacion?.name ??
+        String(p?.row?.evaluacionId ?? ""),
+    },
+
     {
       field: "estadoId",
       headerName: "Estado",
       width: 140,
-      valueGetter: (p) => {
-        const val =
-          p?.row?.estado?.nombre ??
-          p?.row?.estado?.name ??
-          p?.row?.estadoId;
-        if (val === 1 || val === "1") return "Activo";
-        if (val === 2 || val === "2" || val === 0 || val === "0") return "Inactivo";
-        return String(val ?? "Desconocido");
-      },
+      valueGetter: (p) =>
+        p?.row?.estado?.nombre ??
+        p?.row?.estado?.name ??
+        (String(p?.row?.estadoId) === "1" ? "Activo" : "Inactivo"),
     },
   ]), []);
 
@@ -50,11 +73,11 @@ export default function GridGrupo({
   return (
     <Box sx={{ width: "100%" }}>
       <DataGrid
-        rows={Array.isArray(grupos) ? grupos : []}
+        rows={Array.isArray(ocupaciones) ? ocupaciones : []}
         columns={columns}
         getRowId={(row) => row.id}
 
-        // Selección
+        // Selección controlada
         onRowClick={(params) => setSelectedRow?.(params.row)}
         rowSelectionModel={selectedRow?.id ? [selectedRow.id] : []}
         disableRowSelectionOnClick
@@ -64,7 +87,6 @@ export default function GridGrupo({
         loading={loading}
         {...(serverPagination
           ? {
-              // ----- Server controlled -----
               paginationModel: {
                 page: paginationModel.page ?? 0,
                 pageSize: paginationModel.pageSize ?? paginationModel.size ?? 10,
@@ -74,12 +96,11 @@ export default function GridGrupo({
                   page: model.page ?? 0,
                   size: model.pageSize ?? model.size ?? 10,
                 };
-                setPaginationModel?.(next);
+                setPaginationModel?.(next); // el padre hace el fetch con estos valores
               },
               rowCount,
             }
           : {
-              // ----- Client fallback -----
               pageSizeOptions: [5, 10, 15, 20, 50],
               initialState: {
                 pagination: { paginationModel: { page: 0, pageSize: 5 } },
@@ -91,8 +112,8 @@ export default function GridGrupo({
   );
 }
 
-GridGrupo.propTypes = {
-  grupos: PropTypes.array,
+OcupacionGrid.propTypes = {
+  ocupaciones: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
   paginationModel: PropTypes.shape({

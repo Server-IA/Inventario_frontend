@@ -1,11 +1,13 @@
 /*=============================================================================
- Nombre del archivo : GridSede.jsx
+ Nombre del archivo : SedeGrid.jsx
  Descripcion        : Grilla estandar para la gestion de sedes.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la      |
+ |            |         |                      | grilla de sede.             |
  | 2026-09-21 | 0.4.0   | Cesar Medina         | Migra la grilla a           |
  |            |         |                      | AppDataGrid con i18n.       |
  +------------+---------+----------------------+-----------------------------+
@@ -13,9 +15,9 @@
 
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
-import AppDataGrid from "../common/AppDataGrid";
+import AppDataGrid from "@/components/common/AppDataGrid";
 
-export default function GridSede({
+export default function SedeGrid({
   sedes = [],
   selectedRow = null,
   setSelectedRow,
@@ -136,7 +138,7 @@ export default function GridSede({
   );
 }
 
-GridSede.propTypes = {
+SedeGrid.propTypes = {
   sedes: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,

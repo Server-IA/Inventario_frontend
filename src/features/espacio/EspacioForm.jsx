@@ -1,13 +1,24 @@
+/*=============================================================================
+ Nombre del archivo : EspacioForm.jsx
+ Descripcion        : Formulario modal del modulo de espacios.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de espacio. |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, FormControl, InputLabel,
   Select, MenuItem, FormHelperText
 } from "@mui/material";
-import axios from "../axiosConfig";
-import { validateCamposBase } from "../utils/validations";
+import axios from "@/lib/http.js";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormEspacio({
+export default function EspacioForm({
   open = false,
   setOpen = () => {},
   formMode = "create",

@@ -1,11 +1,27 @@
-// src/components/Espacio/GridEspacio.jsx
+/*=============================================================================
+ Nombre del archivo : GrupoGrid.jsx
+ Descripcion        : Grilla del modulo de grupos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de grupo.       |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
+import { Box } from "@mui/material";
 
-export default function GridEspacio({
+/**
+ * GrupoGrid
+ * - Si pasas { paginationModel, setPaginationModel, rowCount } => usa paginacion "server"
+ * - Si no, usa paginacion en cliente (fallback) con pageSize=10
+ */
+export default function GrupoGrid({
   // Datos
-  espacios = [],
+  grupos = [],
 
   // Selección
   selectedRow = null,
@@ -15,60 +31,40 @@ export default function GridEspacio({
   paginationModel,        // { page, pageSize } o { page, size }
   setPaginationModel,     // (model) => void
   rowCount,               // total en servidor
-  loading = false,
+  loading = false,        // spinner
 }) {
-  /* ---------- Columnas ---------- */
   const columns = useMemo(() => ([
-    { field: "id", headerName: "ID", width: 80, type: "number" },
-    { field: "nombre", headerName: "Nombre", width: 200 },
-
-    {
-      field: "tipoEspacioNombre",
-      headerName: "Tipo Espacio",
-      width: 200,
-      valueGetter: (p) =>
-        p?.row?.tipoEspacioNombre ??
-        p?.row?.tipoEspacio?.nombre ??
-        p?.row?.tipoEspacio?.name ??
-        String(p?.row?.tipoEspacioId ?? ""),
-    },
-    {
-      field: "bloqueNombre",
-      headerName: "Bloque",
-      width: 200,
-      valueGetter: (p) =>
-        p?.row?.bloqueNombre ??
-        p?.row?.bloque?.nombre ??
-        p?.row?.bloque?.name ??
-        String(p?.row?.bloqueId ?? ""),
-    },
-
+    { field: "id", headerName: "ID", width: 90 },
+    { field: "nombre", headerName: "Nombre del Grupo", width: 220 },
     { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
-
     {
       field: "estadoId",
       headerName: "Estado",
       width: 140,
-      valueGetter: (p) =>
-        p?.row?.estado?.nombre ??
-        p?.row?.estado?.name ??
-        (String(p?.row?.estadoId) === "1" ? "Activo" : "Inactivo"),
+      valueGetter: (p) => {
+        const val =
+          p?.row?.estado?.nombre ??
+          p?.row?.estado?.name ??
+          p?.row?.estadoId;
+        if (val === 1 || val === "1") return "Activo";
+        if (val === 2 || val === "2" || val === 0 || val === "0") return "Inactivo";
+        return String(val ?? "Desconocido");
+      },
     },
   ]), []);
 
-  /* ---------- ¿Server o Cliente? ---------- */
   const serverPagination = Boolean(
     paginationModel && setPaginationModel && typeof rowCount === "number"
   );
 
   return (
-    <div style={{ width: "100%" }}>
+    <Box sx={{ width: "100%" }}>
       <DataGrid
-        rows={Array.isArray(espacios) ? espacios : []}
+        rows={Array.isArray(grupos) ? grupos : []}
         columns={columns}
         getRowId={(row) => row.id}
 
-        // Selección controlada
+        // Selección
         onRowClick={(params) => setSelectedRow?.(params.row)}
         rowSelectionModel={selectedRow?.id ? [selectedRow.id] : []}
         disableRowSelectionOnClick
@@ -88,7 +84,7 @@ export default function GridEspacio({
                   page: model.page ?? 0,
                   size: model.pageSize ?? model.size ?? 10,
                 };
-                setPaginationModel?.(next); // el padre hace el fetch con estos valores
+                setPaginationModel?.(next);
               },
               rowCount,
             }
@@ -101,14 +97,14 @@ export default function GridEspacio({
             })}
         autoHeight
       />
-    </div>
+    </Box>
   );
 }
 
-GridEspacio.propTypes = {
-  espacios: PropTypes.array,
+GrupoGrid.propTypes = {
+  grupos: PropTypes.array,
   selectedRow: PropTypes.object,
-  setSelectedRow: PropTypes.func.isRequired,
+  setSelectedRow: PropTypes.func,
   paginationModel: PropTypes.shape({
     page: PropTypes.number,
     pageSize: PropTypes.number,

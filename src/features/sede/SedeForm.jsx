@@ -1,11 +1,13 @@
 /*=============================================================================
- Nombre del archivo : FormSede.jsx
+ Nombre del archivo : SedeForm.jsx
  Descripcion        : Formulario de creacion y edicion de sedes.
 ===============================================================================
  CONTROL DE CAMBIOS
 +------------+---------+----------------------+-----------------------------+
 |   Fecha    | Versión |      Autor           | Descripción del cambio      |
 +------------+---------+----------------------+-----------------------------+
+| 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el      |
+|            |         |                      | formulario de sede.         |
 | 2026-10-23 | 0.4.0   | Cesar Medina         | Migra cascada geografica a  |
 |            |         |                      | endpoints items compatibles |
 |            |         |                      | con Administrador Empresa.  |
@@ -41,9 +43,9 @@ import {
   IconButton,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { useTranslation } from "react-i18next";
-import { validateCamposBase } from "../utils/validations";
+import { validateCamposBase } from "@/components/utils/validations";
 import CloseIcon from "@mui/icons-material/Close";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 
@@ -119,7 +121,7 @@ const getDialogUi = (theme) => {
   };
 };
 
-export default function FormSede({
+export default function SedeForm({
   open = false,
   setOpen = () => {},
   formMode = "create",
@@ -874,7 +876,7 @@ export default function FormSede({
   );
 }
 
-FormSede.propTypes = {
+SedeForm.propTypes = {
   open: PropTypes.bool,
   setOpen: PropTypes.func,
   formMode: PropTypes.string,

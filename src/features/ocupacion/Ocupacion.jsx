@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Ocupacion.jsx
+ Descripcion        : Modulo principal para la gestion de ocupaciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/ocupacion.  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormOcupacion from "./FormOcupacion";
-import GridOcupacion from "./GridOcupacion";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import OcupacionForm from "./OcupacionForm.jsx";
+import OcupacionGrid from "./OcupacionGrid.jsx";
 
 export default function Ocupacion() {
   const [selectedRow, setSelectedRow] = useState({});
@@ -83,14 +94,14 @@ export default function Ocupacion() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormOcupacion
+      <OcupacionForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={() => reloadData(page, pageSize)}
       />
 
-      <GridOcupacion
+      <OcupacionGrid
         ocupaciones={ocupaciones}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

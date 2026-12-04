@@ -1,16 +1,27 @@
+/*=============================================================================
+ Nombre del archivo : Espacio.jsx
+ Descripcion        : Modulo principal para la gestion de espacios.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/espacio.    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormEspacio from "./FormEspacio";
-import GridEspacio from "./GridEspacio";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import EspacioForm from "./EspacioForm.jsx";
+import EspacioGrid from "./EspacioGrid.jsx";
 import { Box, Typography, Button, Tooltip, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 // Modal genérico de filtros + loaders
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders";
 
 export default function Espacio() {
   // ===========================
@@ -381,10 +392,10 @@ export default function Espacio() {
       </Box>
 
       {/* Grid de espacios */}
-      <GridEspacio espacios={espacios} setSelectedRow={setSelectedRow} />
+      <EspacioGrid espacios={espacios} setSelectedRow={setSelectedRow} />
 
       {/* Formulario modal */}
-      <FormEspacio
+      <EspacioForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

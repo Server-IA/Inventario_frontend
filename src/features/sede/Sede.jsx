@@ -10,6 +10,8 @@
  |            |         |                      | agrega cascada geografica   |
  |            |         |                      | y filtros por pais,         |
  |            |         |                      | departamento y municipio.   |
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a        |
+ |            |         |                      | src/features/sede.          |
 | 2026-10-23 | 0.4.0   | Cesar Medina         | Prioriza campos geograficos |
 |            |         |                      | planos del backend y evita  |
 |            |         |                      | cargas redundantes en       |
@@ -27,14 +29,14 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import FilterListIcon from "@mui/icons-material/FilterList";
 
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
-import GridActionBar from "../common/GridActionBar";
-import SectionHeader from "../common/SectionHeader";
-import FormSede from "./FormSede";
-import GridSede from "./GridSede";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders";
+import GridActionBar from "@/components/common/GridActionBar";
+import SectionHeader from "@/components/common/SectionHeader";
+import SedeForm from "./SedeForm.jsx";
+import SedeGrid from "./SedeGrid.jsx";
 
 const EMPTY_FILTERS = {
   paisId: "",
@@ -447,14 +449,14 @@ export default function Sede() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      <GridSede
+      <SedeGrid
         sedes={filteredSedes}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         loading={loading}
       />
 
-      <FormSede
+      <SedeForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

@@ -1,49 +1,59 @@
-// src/components/Ocupacion/GridOcupacion.jsx
+/*=============================================================================
+ Nombre del archivo : EspacioGrid.jsx
+ Descripcion        : Grilla del modulo de espacios.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de espacio.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
-import { Box } from "@mui/material";
 
-export default function GridOcupacion({
+export default function EspacioGrid({
   // Datos
-  ocupaciones = [],
+  espacios = [],
 
   // Selección
   selectedRow = null,
   setSelectedRow,
 
-  // Paginación (server-side opcional)
+  // Paginación (opcional: server-side)
   paginationModel,        // { page, pageSize } o { page, size }
   setPaginationModel,     // (model) => void
   rowCount,               // total en servidor
   loading = false,
 }) {
+  /* ---------- Columnas ---------- */
   const columns = useMemo(() => ([
-    { field: "id", headerName: "ID", width: 90 },
-    { field: "nombre", headerName: "Nombre", width: 220 },
+    { field: "id", headerName: "ID", width: 80, type: "number" },
+    { field: "nombre", headerName: "Nombre", width: 200 },
 
-    // Tipo Actividad: nombre si viene anidado; fallback al campo plano o ID
     {
-      field: "tipoActividadNombre",
-      headerName: "Tipo Actividad",
-      width: 240,
-      valueGetter: (p) =>
-        p?.row?.tipoActividadNombre ??
-        p?.row?.tipoActividad?.nombre ??
-        p?.row?.tipoActividad?.name ??
-        String(p?.row?.tipoActividadId ?? ""),
-    },
-
-    // Evaluación: nombre si viene anidado; fallback al ID
-    {
-      field: "evaluacionId",
-      headerName: "Evaluación",
+      field: "tipoEspacioNombre",
+      headerName: "Tipo Espacio",
       width: 200,
       valueGetter: (p) =>
-        p?.row?.evaluacion?.nombre ??
-        p?.row?.evaluacion?.name ??
-        String(p?.row?.evaluacionId ?? ""),
+        p?.row?.tipoEspacioNombre ??
+        p?.row?.tipoEspacio?.nombre ??
+        p?.row?.tipoEspacio?.name ??
+        String(p?.row?.tipoEspacioId ?? ""),
     },
+    {
+      field: "bloqueNombre",
+      headerName: "Bloque",
+      width: 200,
+      valueGetter: (p) =>
+        p?.row?.bloqueNombre ??
+        p?.row?.bloque?.nombre ??
+        p?.row?.bloque?.name ??
+        String(p?.row?.bloqueId ?? ""),
+    },
+
+    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
 
     {
       field: "estadoId",
@@ -56,14 +66,15 @@ export default function GridOcupacion({
     },
   ]), []);
 
+  /* ---------- ¿Server o Cliente? ---------- */
   const serverPagination = Boolean(
     paginationModel && setPaginationModel && typeof rowCount === "number"
   );
 
   return (
-    <Box sx={{ width: "100%" }}>
+    <div style={{ width: "100%" }}>
       <DataGrid
-        rows={Array.isArray(ocupaciones) ? ocupaciones : []}
+        rows={Array.isArray(espacios) ? espacios : []}
         columns={columns}
         getRowId={(row) => row.id}
 
@@ -77,6 +88,7 @@ export default function GridOcupacion({
         loading={loading}
         {...(serverPagination
           ? {
+              // ----- Server controlled -----
               paginationModel: {
                 page: paginationModel.page ?? 0,
                 pageSize: paginationModel.pageSize ?? paginationModel.size ?? 10,
@@ -91,6 +103,7 @@ export default function GridOcupacion({
               rowCount,
             }
           : {
+              // ----- Client fallback -----
               pageSizeOptions: [5, 10, 15, 20, 50],
               initialState: {
                 pagination: { paginationModel: { page: 0, pageSize: 5 } },
@@ -98,14 +111,14 @@ export default function GridOcupacion({
             })}
         autoHeight
       />
-    </Box>
+    </div>
   );
 }
 
-GridOcupacion.propTypes = {
-  ocupaciones: PropTypes.array,
+EspacioGrid.propTypes = {
+  espacios: PropTypes.array,
   selectedRow: PropTypes.object,
-  setSelectedRow: PropTypes.func,
+  setSelectedRow: PropTypes.func.isRequired,
   paginationModel: PropTypes.shape({
     page: PropTypes.number,
     pageSize: PropTypes.number,

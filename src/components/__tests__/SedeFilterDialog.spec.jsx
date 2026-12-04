@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: { get: vi.fn(), delete: vi.fn() },
 }));
 
@@ -15,7 +15,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("../common/CrudFilterModal", () => ({
+vi.mock("@/components/common/CrudFilterModal", () => ({
   default: ({ open, titleKey, summaryCardSx }) =>
     open ? (
       <div data-testid="sede-filter-modal">
@@ -25,15 +25,15 @@ vi.mock("../common/CrudFilterModal", () => ({
     ) : null,
 }));
 
-vi.mock("../common/GridActionBar", () => ({
+vi.mock("@/components/common/GridActionBar", () => ({
   default: ({ onFilters }) => <button onClick={onFilters}>Abrir filtros</button>,
 }));
-vi.mock("../common/SectionHeader", () => ({ default: () => null }));
-vi.mock("../MessageSnackBar", () => ({ default: () => null }));
-vi.mock("../sede/FormSede", () => ({ default: () => null }));
-vi.mock("../sede/GridSede", () => ({ default: () => null }));
+vi.mock("@/components/common/SectionHeader", () => ({ default: () => null }));
+vi.mock("@/components/MessageSnackBar", () => ({ default: () => null }));
+vi.mock("@/features/sede/SedeForm.jsx", () => ({ default: () => null }));
+vi.mock("@/features/sede/SedeGrid.jsx", () => ({ default: () => null }));
 
-import Sede from "../sede/Sede.jsx";
+import Sede from "@/features/sede/Sede.jsx";
 
 const theme = createTheme({ palette: { mode: "light" } });
 

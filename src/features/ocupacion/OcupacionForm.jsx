@@ -1,12 +1,24 @@
+/*=============================================================================
+ Nombre del archivo : OcupacionForm.jsx
+ Descripcion        : Formulario modal del modulo de ocupaciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | ocupacion.                                    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, FormControl, InputLabel, Select, MenuItem, FormHelperText
 } from "@mui/material";
-import axios from "../axiosConfig";
-import StackButtons from "../StackButtons";
+import axios from "@/lib/http.js";
+import StackButtons from "@/components/StackButtons";
 
-export default function FormOcupacion({ selectedRow, setSelectedRow, setMessage, reloadData }) {
+export default function OcupacionForm({ selectedRow, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = useState(false);
   const [methodName, setMethodName] = useState("");
 

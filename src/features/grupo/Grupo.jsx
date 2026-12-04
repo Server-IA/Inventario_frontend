@@ -1,17 +1,19 @@
-/**
- * @file Grupo.jsx
- * @module Grupo
- * @description Componente principal para la gestión de grupos.
- *
- * Este componente maneja la carga de datos de grupos desde la API,
- * el manejo de mensajes, y la integración del formulario y la tabla.
- */
-
+/*=============================================================================
+ Nombre del archivo : Grupo.jsx
+ Descripcion        : Modulo principal para la gestion de grupos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/grupo.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormGrupo from "./FormGrupo";
-import GridGrupo from "./GridGrupo";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import GrupoForm from "./GrupoForm.jsx";
+import GrupoGrid from "./GrupoGrid.jsx";
 
 /**
  * @typedef {Object} GrupoRow
@@ -69,7 +71,7 @@ export default function Grupo() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       {/* Formulario de creación/edición */}
-      <FormGrupo
+      <GrupoForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
@@ -77,7 +79,7 @@ export default function Grupo() {
       />
 
       {/* Tabla de visualización */}
-      <GridGrupo
+      <GrupoGrid
         grupos={grupos}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

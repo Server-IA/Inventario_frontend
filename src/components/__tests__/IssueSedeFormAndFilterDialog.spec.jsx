@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -19,14 +19,14 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-import FormSede from "../sede/FormSede.jsx";
+import SedeForm from "@/features/sede/SedeForm.jsx";
 
 const theme = createTheme({ palette: { mode: "light" } });
 
-const renderFormSede = () =>
+const renderSedeForm = () =>
   render(
     <ThemeProvider theme={theme}>
-      <FormSede
+      <SedeForm
         open
         grupos={[]}
         tiposSede={[]}
@@ -63,7 +63,7 @@ describe("Issue Sede - cascada geográfica", () => {
 
   it("no marca un departamento válido como ajeno al país seleccionado", async () => {
     const user = userEvent.setup();
-    renderFormSede();
+    renderSedeForm();
 
     await waitFor(() => {
       expect(axios.get).toHaveBeenCalledWith("/v1/items/pais/0", expect.any(Object));
