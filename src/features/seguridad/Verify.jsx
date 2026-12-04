@@ -3,7 +3,7 @@ import {
   Box, Paper, Stack, Typography, CircularProgress, Alert, Button, Chip
 } from "@mui/material";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { verifyEmail } from "./api/verifyClient.js";
+import { verifyEmail } from "@/components/api/verifyClient.js";
 
 const persistTokens = (auth) => {
   const access = auth?.accessToken || auth?.access || auth?.token;

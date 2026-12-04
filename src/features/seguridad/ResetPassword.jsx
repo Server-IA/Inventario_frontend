@@ -4,7 +4,7 @@ import {
   InputAdornment, IconButton
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import axios from "./axiosConfig";
+import axios from "@/components/axiosConfig.js";
 
 export default function ResetPassword({ token: propToken, setCurrentModule }) {
   const token = propToken || new URLSearchParams(window.location.search).get('token');

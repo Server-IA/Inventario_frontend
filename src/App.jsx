@@ -10,6 +10,8 @@ CONTROL DE CAMBIOS
 | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Registrar módulo TipoCostoIndirecto (HU-044). |
 | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra seguridad             |
 |            |         |                      | a src/features.             |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra verify                |
+|            |         |                      | a src/features/seguridad.   |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useState } from "react";
@@ -27,7 +29,7 @@ import Inicio from "./components/Inicio.jsx";
 import Contenido from "./components/dashboard/Contenido.jsx";
 import Navigator2 from "./components/dashboard/Navigator2.jsx";
 
-import Verify from "./components/Verify.jsx";
+import Verify from "@/features/seguridad/Verify.jsx";
 import FormRegistroPersona from "@/features/seguridad/FormRegistroPersona.jsx";
 import FormRegistroEmpresa from "@/features/seguridad/FormRegistroEmpresa.jsx";
 import ChangePasswordInitial from "@/features/seguridad/ChangePasswordInitial.jsx";

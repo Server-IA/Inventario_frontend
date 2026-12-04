@@ -23,7 +23,7 @@ import Autoplay from 'embla-carousel-autoplay';
 // Navegación a pantallas públicas
 import Login from './Login';
 import Register from './Register';
-import ResetPassword from './ResetPassword';
+import ResetPassword from '@/features/seguridad/ResetPassword.jsx';
 
 // Imágenes (desde public/images/carousel)
 import img1 from '../assets/carousel/img1.webp';
