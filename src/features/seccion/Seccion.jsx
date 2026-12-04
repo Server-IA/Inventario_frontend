@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Seccion.jsx
+ Descripcion        : Modulo principal para la gestion de secciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/seccion.    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
-import axios from "../axiosConfig.js";
-import MessageSnackBar from "../MessageSnackBar.jsx";
-import FormSeccion from "./FromSeccion.jsx";
-import GridSeccion from "./GridSeccion.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import SeccionForm from "./SeccionForm.jsx";
+import SeccionGrid from "./SeccionGrid.jsx";
 import {
   Box, Typography, Button, Tooltip, Stack
 } from "@mui/material";
@@ -11,8 +22,8 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 // Modal genérico de filtros + loaders
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders";
 
 export default function Seccion() {
   // ===========================
@@ -231,10 +242,10 @@ export default function Seccion() {
       </Box>
 
       {/* Grid de secciones */}
-      <GridSeccion secciones={secciones} setSelectedRow={setSelectedRow} />
+      <SeccionGrid secciones={secciones} setSelectedRow={setSelectedRow} />
 
       {/* Formulario modal */}
-      <FormSeccion
+      <SeccionForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

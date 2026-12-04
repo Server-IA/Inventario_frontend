@@ -1,18 +1,29 @@
+/*=============================================================================
+ Nombre del archivo : SeccionForm.jsx
+ Descripcion        : Formulario modal del modulo de secciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de seccion. |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, FormControl, InputLabel,
   Select, MenuItem, FormHelperText
 } from "@mui/material";
-import axios from "../axiosConfig.js";
+import axios from "@/lib/http.js";
 
-export default function FormSubseccion({
+export default function SeccionForm({
   open = false,
   setOpen = () => {},
   formMode = "create",
   selectedRow = null,
-  seccionId = "",
-  secciones = [],
+  espacioId = "",
+  espacios = [],
   authHeaders = {},
   reloadData = () => {},
   setMessage = () => {},
@@ -25,10 +36,10 @@ export default function FormSubseccion({
 
   const initialData = {
     id: null,
-    seccionId: toNum(seccionId) || "",
+    espacioId: toNum(espacioId) || "",
     nombre: "",
     descripcion: "",
-    // Consistencia con el resto: 1=Activo, 2=Inactivo
+    // 1 = Activo, 2 = Inactivo (recomendado por consistencia con otros formularios)
     estadoId: 1,
   };
 
@@ -41,24 +52,24 @@ export default function FormSubseccion({
     if (formMode === "edit" && selectedRow) {
       setFormData({
         id: selectedRow.id,
-        seccionId: toNum(selectedRow.seccionId),
+        espacioId: toNum(selectedRow.espacioId),
         nombre: selectedRow.nombre ?? "",
         descripcion: selectedRow.descripcion ?? "",
-        // Si el backend te devuelve 0 para inactivo, lo mapeamos a 2
+        // si tu backend te devuelve 0 para inactivo, lo mapeamos a 2
         estadoId: selectedRow.estadoId === 0 ? 2 : toNum(selectedRow.estadoId ?? 1),
       });
     } else {
       setFormData({
         ...initialData,
-        seccionId: toNum(seccionId),
+        espacioId: toNum(espacioId),
       });
     }
     setErrors({});
-  }, [open, formMode, selectedRow, seccionId]);
+  }, [open, formMode, selectedRow, espacioId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (["estadoId", "seccionId"].includes(name)) {
+    if (["estadoId", "espacioId"].includes(name)) {
       setFormData((prev) => ({ ...prev, [name]: toNum(value) }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
@@ -68,7 +79,8 @@ export default function FormSubseccion({
   const validate = () => {
     const newErrors = {};
     if (!formData.nombre?.trim()) newErrors.nombre = "El nombre es obligatorio.";
-    if (!formData.seccionId) newErrors.seccionId = "Debe seleccionar una sección.";
+    if (!formData.espacioId) newErrors.espacioId = "Debe seleccionar un espacio.";
+    // acepta 1 o 2; rechaza vacío/null/NaN
     if (
       formData.estadoId === "" ||
       formData.estadoId === null ||
@@ -86,43 +98,35 @@ export default function FormSubseccion({
     const payload = {
       nombre: formData.nombre.trim(),
       descripcion: formData.descripcion?.trim() || "",
-      seccionId: formData.seccionId,
+      espacioId: formData.espacioId,
       estadoId: formData.estadoId, // 1=Activo, 2=Inactivo
     };
 
     try {
       if (formMode === "edit" && formData.id) {
-        await axios.put(`/v1/subseccion/${formData.id}`, payload, headers);
-        setMessage({ open: true, severity: "success", text: "Subsección actualizada correctamente." });
+        await axios.put(`/v1/seccion/${formData.id}`, payload, headers);
+        setMessage({ open: true, severity: "success", text: "Sección actualizada correctamente." });
       } else {
-        await axios.post("/v1/subseccion", payload, headers);
-        setMessage({ open: true, severity: "success", text: "Subsección creada correctamente." });
+        await axios.post("/v1/seccion", payload, headers);
+        setMessage({ open: true, severity: "success", text: "Sección creada correctamente." });
       }
       setOpen(false);
       reloadData();
     } catch (err) {
-      const apiMsg =
-        err.response?.data?.message ||
-        err.response?.data?.detail || // por si tu backend expone 'detail'
-        "Error al guardar subsección.";
-
-      // pista común: 409/400 suelen ser duplicados o restricciones de DB
-      const hint =
-        err.response?.status === 409 || err.response?.status === 400
-          ? " (verifique nombre duplicado o restricciones/llaves foráneas)."
-          : "";
-
-      setMessage({ open: true, severity: "error", text: apiMsg + hint });
+      setMessage({
+        open: true,
+        severity: "error",
+        text: err.response?.data?.message || "Error al guardar sección.",
+      });
     }
   };
 
   return (
     <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-      <DialogTitle>{formMode === "edit" ? "Editar Subsección" : "Nueva Subsección"}</DialogTitle>
+      <DialogTitle>{formMode === "edit" ? "Editar Sección" : "Nueva Sección"}</DialogTitle>
       <DialogContent>
         <TextField
-          fullWidth
-          margin="normal"
+          fullWidth margin="normal"
           label="Nombre"
           name="nombre"
           value={formData.nombre}
@@ -132,31 +136,30 @@ export default function FormSubseccion({
         />
 
         <TextField
-          fullWidth
-          margin="normal"
+          fullWidth margin="normal"
           label="Descripción"
           name="descripcion"
           value={formData.descripcion}
           onChange={handleChange}
         />
 
-        {/* Select de sección - se muestra solo si no hay seccionId precargado */}
-        {!seccionId && (
-          <FormControl fullWidth margin="normal" error={!!errors.seccionId}>
-            <InputLabel>Sección</InputLabel>
+        {/* Select de espacio - se muestra solo si no hay espacioId precargado */}
+        {!espacioId && (
+          <FormControl fullWidth margin="normal" error={!!errors.espacioId}>
+            <InputLabel>Espacio</InputLabel>
             <Select
-              name="seccionId"
-              value={formData.seccionId}
+              name="espacioId"
+              value={formData.espacioId}
               onChange={handleChange}
-              label="Sección"
+              label="Espacio"
             >
-              {secciones.map(seccion => (
-                <MenuItem key={seccion.id} value={seccion.id}>
-                  {seccion.nombre}
+              {espacios.map(espacio => (
+                <MenuItem key={espacio.id} value={espacio.id}>
+                  {espacio.nombre}
                 </MenuItem>
               ))}
             </Select>
-            {errors.seccionId && <FormHelperText>{errors.seccionId}</FormHelperText>}
+            {errors.espacioId && <FormHelperText>{errors.espacioId}</FormHelperText>}
           </FormControl>
         )}
 

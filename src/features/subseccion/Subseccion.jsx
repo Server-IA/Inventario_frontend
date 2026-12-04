@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Subseccion.jsx
+ Descripcion        : Modulo principal para la gestion de subsecciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/subseccion. |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
-import axios from "../axiosConfig.js";
-import MessageSnackBar from "../MessageSnackBar.jsx";
-import FormSubseccion from "./FormSubseccion.jsx";
-import GridSubseccion from "./GridSubseccion.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import SubseccionForm from "./SubseccionForm.jsx";
+import SubseccionGrid from "./SubseccionGrid.jsx";
 import {
   Box, Typography, Button, Tooltip, Stack
 } from "@mui/material";
@@ -11,8 +22,8 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 // Modal genérico de filtros + loaders
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders";
 
 export default function Subseccion() {
   // ===========================
@@ -232,10 +243,10 @@ export default function Subseccion() {
       </Box>
 
       {/* Grid de subsecciones */}
-      <GridSubseccion subsecciones={subsecciones} setSelectedRow={setSelectedRow} />
+      <SubseccionGrid subsecciones={subsecciones} setSelectedRow={setSelectedRow} />
 
       {/* Formulario modal */}
-      <FormSubseccion
+      <SubseccionForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

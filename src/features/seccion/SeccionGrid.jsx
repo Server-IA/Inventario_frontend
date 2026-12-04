@@ -1,11 +1,21 @@
-// src/components/Subseccion/GridSubseccion.jsx
+/*=============================================================================
+ Nombre del archivo : SeccionGrid.jsx
+ Descripcion        : Grilla del modulo de secciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de seccion.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 
-export default function GridSubseccion({
+export default function SeccionGrid({
   // Datos
-  subsecciones = [],
+  secciones = [],
 
   // Selección
   selectedRow = null,
@@ -40,7 +50,7 @@ export default function GridSubseccion({
   return (
     <div style={{ width: "100%" }}>
       <DataGrid
-        rows={Array.isArray(subsecciones) ? subsecciones : []}
+        rows={Array.isArray(secciones) ? secciones : []}
         columns={columns}
         getRowId={(row) => row.id}
 
@@ -81,8 +91,8 @@ export default function GridSubseccion({
   );
 }
 
-GridSubseccion.propTypes = {
-  subsecciones: PropTypes.array,
+SeccionGrid.propTypes = {
+  secciones: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
   paginationModel: PropTypes.shape({
