@@ -46,6 +46,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte vencimiento   |
  |            |         |                      | de producto a src/features. |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte kardex        |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -255,7 +258,7 @@ import Inventario from "@/features/inventario/Inventario.jsx";
 import IngredientePresentacionProducto from "@/features/ingrediente-presentacion-producto/IngredientePresentacionProducto.jsx";
 import TipoEvaluacion from "@/features/tipo-evaluacion/TipoEvaluacion.jsx";
 import ReportePedido from "@/features/re-pedido/ReportePedido.jsx";
-import RE_kardex from "../RKardex/Rkardex.jsx";
+import ReporteKardex from "@/features/re-kardex/ReporteKardex.jsx";
 import ReporteProductoVencimiento from "@/features/re-producto-vencimiento/ReporteProductoVencimiento.jsx";
 import ReporteOrdenCompra from "@/features/re-orden-compra/ReporteOrdenCompra.jsx";
 import ReporteFactura from "@/features/re-factura/ReporteFactura.jsx";
@@ -491,7 +494,7 @@ export const components = {
   Inventario: Inventario,
   IngredientePresentacionProducto: IngredientePresentacionProducto,
   RE_pedido: ReportePedido,
-  RE_kardex: RE_kardex,
+  RE_kardex: ReporteKardex,
   RE_pv: ReporteProductoVencimiento,
   RE_oc: ReporteOrdenCompra,
   RE_fc: ReporteFactura,

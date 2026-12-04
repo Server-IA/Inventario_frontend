@@ -13,7 +13,7 @@ CONTROL DE CAMBIOS
 import React, { useState } from "react";
 import MessageSnackBar from "../MessageSnackBar";
 import GridKardex from "./GridKardex";
-import ReKardex from "../RKardex/Rkardex";
+import ReporteKardex from "@/features/re-kardex/ReporteKardex.jsx";
 import {
   Box,
   Dialog,
@@ -268,7 +268,7 @@ export default function Kardex() {
         <DialogTitle sx={dialogUi.titleSx}>Reportes de Kardex</DialogTitle>
         <DialogContent sx={dialogUi.contentSx}>
           <Box sx={{ ...dialogUi.bodyCardSx, p: { xs: 1.25, sm: 1.5 } }}>
-            <ReKardex setOpen={setSearchDialogOpen} embeddedInDialog />
+            <ReporteKardex setOpen={setSearchDialogOpen} embeddedInDialog />
           </Box>
         </DialogContent>
         <DialogActions sx={dialogUi.actionsSx}>

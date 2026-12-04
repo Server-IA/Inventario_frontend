@@ -1,10 +1,13 @@
 /*=============================================================================
- Nombre del archivo : Rkardex.jsx
+ Nombre del archivo : ReporteKardex.jsx
  Descripcion        : Módulo de Reportes de Kardex.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte kardex        |
+ |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-17 | 0.4.0   | Jeisson Sanchez      | Refactor UI/UX filtros, HU  |
  +------------+---------+----------------------+-----------------------------+
@@ -44,12 +47,12 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { es, enUS } from "date-fns/locale";
 
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import useUbicacionFilters from "../useUbicacionFilters";
-import AppDataGrid from "../common/AppDataGrid.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import useUbicacionFilters from "@/components/useUbicacionFilters.js";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 
-export default function Rkardex() {
+export default function ReporteKardex() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
