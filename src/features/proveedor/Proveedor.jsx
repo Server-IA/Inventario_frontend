@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Proveedor.jsx
+ Descripcion        : Modulo principal para la gestion de proveedores.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/proveedor.  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormProveedor from "./FormProveedor";
-import GridProveedor from "./GridProveedor";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import ProveedorForm from "./ProveedorForm.jsx";
+import ProveedorGrid from "./ProveedorGrid.jsx";
 import {
   Box,
   Typography,
@@ -108,7 +119,7 @@ export default function Proveedor() {
       </Box>
 
       {/* Formulario de proveedor */}
-      <FormProveedor
+      <ProveedorForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -120,7 +131,7 @@ export default function Proveedor() {
       />
 
       {/* Tabla de proveedores */}
-      <GridProveedor
+      <ProveedorGrid
         proveedores={proveedores}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

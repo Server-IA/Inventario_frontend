@@ -10,10 +10,10 @@ CONTROL DE CAMBIOS
 | 2026-09-30 | 0.4.0   | Jeisson Sanchez      | [Issue #320] Homogeneizar tamaño, bordes y foco entre Nombre, Descripción y Estado (size small, outlined coherente). |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-// src/components/rol/FormRol.jsx
+// src/features/rol/RolForm.jsx
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -29,7 +29,7 @@ import {
   FormHelperText,
 } from "@mui/material";
 
-export default function FormRol({
+export default function RolForm({
   selectedRow = null,
   setSelectedRow,
   setMessage,
@@ -221,7 +221,7 @@ export default function FormRol({
   );
 }
 
-FormRol.propTypes = {
+RolForm.propTypes = {
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

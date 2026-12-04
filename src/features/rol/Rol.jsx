@@ -1,6 +1,16 @@
-// src/components/rol/Rol.jsx
+/*=============================================================================
+ Nombre del archivo : Rol.jsx
+ Descripcion        : Modulo principal para la gestion de roles.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/rol.        |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Dialog,
   DialogActions,
@@ -8,11 +18,11 @@ import {
   DialogTitle,
   Button,
 } from "@mui/material";
-import MessageSnackBar from "../MessageSnackBar";
-import FormRol from "./FormRol.jsx";
-import GridRol from "./GridRol.jsx";
-import GridActionBar from "../common/GridActionBar";
-import SectionHeader from "../common/SectionHeader";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import RolForm from "./RolForm.jsx";
+import RolGrid from "./RolGrid.jsx";
+import GridActionBar from "@/components/common/GridActionBar";
+import SectionHeader from "@/components/common/SectionHeader";
 
 const ESTADOS_ROL = [
   { id: 1, nombre: "Activo" },
@@ -130,7 +140,7 @@ export default function Rol() {
         canDelete={Boolean(selectedRow?.id)}
       />
 
-      <FormRol
+      <RolForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -140,7 +150,7 @@ export default function Rol() {
         estados={ESTADOS_ROL}
       />
 
-      <GridRol
+      <RolGrid
         rows={rows}
         loading={loading}
         selectedRow={selectedRow}

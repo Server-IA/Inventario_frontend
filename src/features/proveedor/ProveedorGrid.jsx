@@ -1,4 +1,14 @@
-// src/components/Proveedor/GridProveedor.jsx
+/*=============================================================================
+ Nombre del archivo : ProveedorGrid.jsx
+ Descripcion        : Grilla del modulo de proveedores.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de proveedor.   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -38,7 +48,7 @@ function ProveedorToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridProveedor({
+export default function ProveedorGrid({
   // Datos
   proveedores = [],
 
@@ -179,7 +189,7 @@ export default function GridProveedor({
   );
 }
 
-GridProveedor.propTypes = {
+ProveedorGrid.propTypes = {
   proveedores: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,

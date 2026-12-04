@@ -10,11 +10,11 @@ CONTROL DE CAMBIOS
 | 2026-09-30 | 0.4.0   | Jeisson Sanchez      | [Issue #320] Quitar barra de herramientas innecesaria (quickFilter) y mapear estado con chip visual. |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-// src/components/rol/GridRol.jsx
+// src/features/rol/RolGrid.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
-import AppDataGrid from "../common/AppDataGrid";
+import AppDataGrid from "@/components/common/AppDataGrid";
 
 const LS_KEY = "gridRol:columnVisibility:v1";
 const DEFAULT_COLUMN_VISIBILITY = {
@@ -27,7 +27,7 @@ const DEFAULT_COLUMN_VISIBILITY = {
 };
 
 /* ---------- GridRol ---------- */
-export default function GridRol({
+export default function RolGrid({
   rows = [],
   loading = false,
   selectedRow = null,
@@ -98,7 +98,7 @@ export default function GridRol({
   );
 }
 
-GridRol.propTypes = {
+RolGrid.propTypes = {
   rows: PropTypes.array,
   loading: PropTypes.bool,
   selectedRow: PropTypes.object,

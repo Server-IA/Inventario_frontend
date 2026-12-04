@@ -1,4 +1,15 @@
-// src/components/Proveedor/FormProveedor.jsx
+/*=============================================================================
+ Nombre del archivo : ProveedorForm.jsx
+ Descripcion        : Formulario modal del modulo de proveedores.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | proveedor.                                    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
 import {
   Dialog,
@@ -13,9 +24,9 @@ import {
   Select,
   FormHelperText,
 } from "@mui/material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-export default function FormProveedor({
+export default function ProveedorForm({
   open = false,
   setOpen = () => {},
   selectedRow = null,
