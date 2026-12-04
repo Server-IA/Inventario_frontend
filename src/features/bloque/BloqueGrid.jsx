@@ -1,3 +1,14 @@
+/*=============================================================================
+ Nombre del archivo : BloqueGrid.jsx
+ Descripcion        : Grilla del modulo de bloque.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de bloque.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -41,7 +52,7 @@ function BloqueToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridBloque({
+export default function BloqueGrid({
   // Datos
   bloques = [],
 
@@ -175,7 +186,7 @@ export default function GridBloque({
   );
 }
 
-GridBloque.propTypes = {
+BloqueGrid.propTypes = {
   bloques: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,

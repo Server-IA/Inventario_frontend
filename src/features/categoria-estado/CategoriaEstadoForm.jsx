@@ -1,6 +1,18 @@
+/*=============================================================================
+ Nombre del archivo : CategoriaEstadoForm.jsx
+ Descripcion        : Formulario modal del modulo de categoria de estado.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | categoria de estado.                          |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -11,7 +23,7 @@ import {
   TextField,
 } from "@mui/material";
 
-export default function FormCategoriaEstado({
+export default function CategoriaEstadoForm({
   selectedRow,
   setSelectedRow,
   setMessage,
@@ -139,7 +151,7 @@ export default function FormCategoriaEstado({
   );
 }
 
-FormCategoriaEstado.propTypes = {
+CategoriaEstadoForm.propTypes = {
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

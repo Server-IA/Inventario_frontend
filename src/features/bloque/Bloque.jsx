@@ -1,17 +1,27 @@
-// src/components/bloque/Bloque.jsx
+/*=============================================================================
+ Nombre del archivo : Bloque.jsx
+ Descripcion        : Contenedor principal del modulo de bloque.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/bloque.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormBloque from "./FormBloque";
-import GridBloque from "./GridBloque";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import BloqueForm from "./BloqueForm";
+import BloqueGrid from "./BloqueGrid";
 import { Box, Typography, Button, Tooltip, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 // Modal genérico de filtros + loaders
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders";
 
 export default function Bloque() {
   // -------------------- Filtros (vía modal) --------------------
@@ -219,9 +229,9 @@ useEffect(() => {
         </Tooltip>
       </Box>
 
-      <GridBloque bloques={bloques} setSelectedRow={setSelectedRow} />
+      <BloqueGrid bloques={bloques} setSelectedRow={setSelectedRow} />
 
-      <FormBloque
+      <BloqueForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

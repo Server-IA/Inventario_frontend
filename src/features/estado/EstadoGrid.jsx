@@ -9,7 +9,7 @@ import {
 } from "@mui/x-data-grid";
 import { Box, Button } from "@mui/material";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
-import AppDataGrid from "../common/AppDataGrid";
+import AppDataGrid from "@/components/common/AppDataGrid";
 
 const LS_KEY = "gridEstado:columnVisibility:v1";
 
@@ -36,7 +36,7 @@ function EstadoToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridEstado({
+export default function EstadoGrid({
   rows = [],
   loading = false,
   selectedRow = null,
@@ -111,7 +111,7 @@ export default function GridEstado({
   );
 }
 
-GridEstado.propTypes = {
+EstadoGrid.propTypes = {
   rows: PropTypes.array,
   loading: PropTypes.bool,
   selectedRow: PropTypes.object,

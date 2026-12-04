@@ -1,10 +1,21 @@
+/*=============================================================================
+ Nombre del archivo : Estado.jsx
+ Descripcion        : Contenedor principal del modulo de estado.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/estado.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormEstado from "./FormEstado.jsx";
-import GridEstado from "./GridEstado.jsx";
-import GridActionBar from "../common/GridActionBar";
-import SectionHeader from "../common/SectionHeader";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import EstadoForm from "./EstadoForm.jsx";
+import EstadoGrid from "./EstadoGrid.jsx";
+import GridActionBar from "@/components/common/GridActionBar";
+import SectionHeader from "@/components/common/SectionHeader";
 
 export default function Estado() {
   const [selectedRow, setSelectedRow] = useState(null);
@@ -80,7 +91,7 @@ export default function Estado() {
       return;
     }
 
-    if (!window.confirm(`�Eliminar "${selectedRow.nombre}"?`)) return;
+    if (!window.confirm(`¿Eliminar "${selectedRow.nombre}"?`)) return;
 
     try {
       await axios.delete(`/v1/estado/${selectedRow.id}`);
@@ -114,7 +125,7 @@ export default function Estado() {
         canDelete={Boolean(selectedRow?.id)}
       />
 
-      <FormEstado
+      <EstadoForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -124,7 +135,7 @@ export default function Estado() {
         categorias={categorias}
       />
 
-      <GridEstado
+      <EstadoGrid
         rows={rows}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

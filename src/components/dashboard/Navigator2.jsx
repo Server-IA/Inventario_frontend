@@ -188,7 +188,7 @@ const bottomToSidebar = keyframes`
 
 import axios from "../axiosConfig.js";
 import { useTranslation } from "react-i18next";
-import CategoriaEstado from "../categoriaestado/categoria_estado.jsx";
+import CategoriaEstado from "@/features/categoria-estado/CategoriaEstado.jsx";
 import Persona from "../personas/Persona.jsx";
 import LocalizacionGeografica from "../localizacion_geografica/LocalizacionGeografica";
 import Presentacionproducto from "../Presentacionproducto/Presentacionproducto.jsx";
@@ -198,7 +198,7 @@ import Producto from "../producto/Producto.jsx";
 import ProductoCategoria from "../producto_categoria/ProductoCategoria.jsx";
 import Almacen from "@/features/almacen/Almacen.jsx";
 import Espacio from "../espacio/Espacio.jsx";
-import Bloque from "../bloque/Bloque.jsx";
+import Bloque from "@/features/bloque/Bloque.jsx";
 import Sede from "../sede/Sede.jsx";
 import Marca from "@/features/marca/Marca.jsx";
 import Unidad from "@/features/unidad/Unidad.jsx";
@@ -234,7 +234,7 @@ import RE_ordenCompra from "../RE_oc/re_oc.jsx";
 import RE_fc from "../RE_fc/re_fc.jsx";
 import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
 import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto.jsx";
-import Estado from "../estado/estado.jsx";
+import Estado from "@/features/estado/Estado.jsx";
 import PedidoCotizacion from "../p_cotizacion/PedidoCotizacion.jsx";
 import Usuario from "../Usuario/Usuario.jsx";
 import EmpresaRol from "../EmpresaRol/EmpresaRol.jsx";

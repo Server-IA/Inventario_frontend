@@ -1,7 +1,17 @@
-// src/components/Estado/FormEstado.jsx
+/*=============================================================================
+ Nombre del archivo : EstadoForm.jsx
+ Descripcion        : Formulario modal del modulo de estado.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de estado.  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -17,7 +27,7 @@ import {
   FormHelperText,
 } from "@mui/material";
 
-export default function FormEstado({
+export default function EstadoForm({
   selectedRow,
   setSelectedRow,
   setMessage,
@@ -209,7 +219,7 @@ export default function FormEstado({
   );
 }
 
-FormEstado.propTypes = {
+EstadoForm.propTypes = {
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,
