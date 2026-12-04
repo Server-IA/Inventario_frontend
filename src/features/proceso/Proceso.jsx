@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Proceso.jsx
+ Descripcion        : Modulo principal para la gestion de procesos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/proceso.    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormProceso from "./FromProceso";
-import GridProceso from "./GridProceso";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import ProcesoForm from "./ProcesoForm.jsx";
+import ProcesoGrid from "./ProcesoGrid.jsx";
 
 /* ------------------------ Helpers robustos ------------------------ */
 const toList = (payload) => {
@@ -162,14 +173,14 @@ export default function Proceso() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormProceso
+      <ProcesoForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={reloadData}
       />
 
-      <GridProceso
+      <ProcesoGrid
         // datos
         procesos={procesos}
         loading={loading}

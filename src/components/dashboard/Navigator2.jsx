@@ -219,7 +219,7 @@ import Ocupacion from "@/features/ocupacion/Ocupacion.jsx";
 import EvaluacionItem from "../Evaluacion_item/Evaluacion_item.jsx";
 import Grupo from "@/features/grupo/Grupo.jsx";
 import Movimiento from "@/features/movimiento/Movimiento.jsx";
-import Proceso from "../Proceso/Proceso.jsx";
+import Proceso from "@/features/proceso/Proceso.jsx";
 import Ingrediente from "@/features/ingrediente/Ingrediente.jsx";
 import Seccion from "@/features/seccion/Seccion.jsx";
 import Subseccion from "@/features/subseccion/Subseccion.jsx";

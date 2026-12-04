@@ -1,9 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : ProcesoGrid.jsx
+ Descripcion        : Grilla del modulo de procesos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de proceso.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridProceso({
+export default function ProcesoGrid({
   // Datos
   procesos = [],
 
@@ -89,7 +100,7 @@ export default function GridProceso({
   );
 }
 
-GridProceso.propTypes = {
+ProcesoGrid.propTypes = {
   procesos: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
