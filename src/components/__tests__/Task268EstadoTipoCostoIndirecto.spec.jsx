@@ -51,11 +51,11 @@ vi.mock("../common/AppDataGrid.jsx", () => ({
   ),
 }));
 
-vi.mock("../Costos/TipoCostoIndirecto/FormTipoCostoIndirecto.jsx", () => ({
+vi.mock("@/features/costos/tipo-costo-indirecto/TipoCostoIndirectoForm.jsx", () => ({
   default: () => <div data-testid="mock-form-tipo-costo-indirecto" />,
 }));
 
-import TipoCostoIndirecto from "../Costos/TipoCostoIndirecto/TipoCostoIndirecto";
+import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto";
 
 describe("Task #268 - HU-044.4 Activar/Inactivar tipo de costo indirecto", () => {
   const theme = createTheme({ palette: { mode: "light" } });

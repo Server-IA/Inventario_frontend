@@ -21,7 +21,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-import FormTipoCostoIndirecto from "../Costos/TipoCostoIndirecto/FormTipoCostoIndirecto";
+import FormTipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirectoForm";
 
 describe("Task #266 - HU-044.3 Actualizar tipo de costo indirecto", () => {
   const theme = createTheme({ palette: { mode: "light" } });

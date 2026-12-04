@@ -1,10 +1,21 @@
-// src/components/TipoEvaluacion/GridTipoEvaluacion.jsx
+/*=============================================================================
+ Nombre del archivo : TipoEvaluacionGrid.jsx
+ Descripcion        : Grilla del modulo de tipo de evaluacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de tipo de      |
+ |            |         |                      | evaluacion.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridTipoEvaluacion({
+export default function TipoEvaluacionGrid({
   // Datos
   rows = [],
 
@@ -79,7 +90,7 @@ export default function GridTipoEvaluacion({
   );
 }
 
-GridTipoEvaluacion.propTypes = {
+TipoEvaluacionGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

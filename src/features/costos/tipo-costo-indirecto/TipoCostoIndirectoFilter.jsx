@@ -1,10 +1,13 @@
 /*=============================================================================
- Nombre del archivo : FiltroTipoCostoIndirecto.jsx
+ Nombre del archivo : TipoCostoIndirectoFilter.jsx
  Descripcion        : Modal de filtros para el listado de Tipos de Costos Indirectos.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el      |
+ |            |         |                      | filtro a src/features.      |
  +------------+---------+----------------------+-----------------------------+
  | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Creación del modal de filtros para HU-044.2. |
  +------------+---------+----------------------+-----------------------------+
@@ -29,7 +32,7 @@ import FilterListIcon from "@mui/icons-material/FilterList";
 import { useTranslation } from "react-i18next";
 import { filtrosVacios } from "./tipoCostoIndirectoValidation";
 
-export default function FiltroTipoCostoIndirecto({
+export default function TipoCostoIndirectoFilter({
   open,
   filtros = filtrosVacios,
   onApply,
@@ -118,7 +121,7 @@ export default function FiltroTipoCostoIndirecto({
   );
 }
 
-FiltroTipoCostoIndirecto.propTypes = {
+TipoCostoIndirectoFilter.propTypes = {
   open: PropTypes.bool.isRequired,
   filtros: PropTypes.shape({
     nombre: PropTypes.string,

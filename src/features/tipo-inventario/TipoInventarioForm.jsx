@@ -1,11 +1,23 @@
+/*=============================================================================
+ Nombre del archivo : TipoInventarioForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de inventario.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
+ |            |         |                      | inventario.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, MenuItem, FormControl, InputLabel, Select, FormHelperText
 } from "@mui/material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-export default function FormTipoInventario({ open=false, setOpen=()=>{}, formMode="create", selectedRow=null, setMessage, reloadData, authHeaders }) {
+export default function TipoInventarioForm({ open=false, setOpen=()=>{}, formMode="create", selectedRow=null, setMessage, reloadData, authHeaders }) {
   const initialData = {
     nombre: "",
     descripcion: "",

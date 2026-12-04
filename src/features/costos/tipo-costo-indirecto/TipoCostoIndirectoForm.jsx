@@ -1,10 +1,13 @@
 /*=============================================================================
- Nombre del archivo : FormTipoCostoIndirecto.jsx
+ Nombre del archivo : TipoCostoIndirectoForm.jsx
  Descripcion        : Formulario modal para registrar o actualizar un Tipo de Costo Indirecto.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el      |
+ |            |         |                      | formulario a src/features.  |
  +------------+---------+----------------------+-----------------------------+
  | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Creación del modal de registro para HU-044.1. |
  | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Habilitar edición mediante PUT para HU-044.3. |
@@ -24,7 +27,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import axios from "../../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   emptyForm,
   validateTipoCostoIndirecto,
@@ -32,7 +35,7 @@ import {
   parseServerError,
 } from "./tipoCostoIndirectoValidation";
 
-export default function FormTipoCostoIndirecto({
+export default function TipoCostoIndirectoForm({
   open,
   setOpen,
   selectedRow = null,
@@ -226,7 +229,7 @@ export default function FormTipoCostoIndirecto({
   );
 }
 
-FormTipoCostoIndirecto.propTypes = {
+TipoCostoIndirectoForm.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
   selectedRow: PropTypes.object,

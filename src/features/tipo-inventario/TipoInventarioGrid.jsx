@@ -1,10 +1,21 @@
-// src/components/TipoInventario/GridTipoInventario.jsx
+/*=============================================================================
+ Nombre del archivo : TipoInventarioGrid.jsx
+ Descripcion        : Grilla del modulo de tipo de inventario.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de tipo de      |
+ |            |         |                      | inventario.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridTipoInventario({
+export default function TipoInventarioGrid({
   // Datos
   tiposInventario = [],
 
@@ -86,7 +97,7 @@ export default function GridTipoInventario({
   );
 }
 
-GridTipoInventario.propTypes = {
+TipoInventarioGrid.propTypes = {
   tiposInventario: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

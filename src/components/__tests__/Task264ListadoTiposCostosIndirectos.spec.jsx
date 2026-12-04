@@ -65,7 +65,7 @@ vi.mock("../common/AppDataGrid.jsx", () => ({
   ),
 }));
 
-import TipoCostoIndirecto from "../Costos/TipoCostoIndirecto/TipoCostoIndirecto";
+import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto";
 
 describe("Task #264 - HU-044.2 Visualizar listado de tipos de costos indirectos", () => {
   const theme = createTheme({ palette: { mode: "light" } });

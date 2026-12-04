@@ -6,6 +6,9 @@
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a        |
+ |            |         |                      | src/features/costos.        |
+ +------------+---------+----------------------+-----------------------------+
  | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Creación del contenedor de listado paginado y filtros para HU-044.2. |
  | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Integrar diálogo y confirmación de activación/inactivación para HU-044.4. |
  +------------+---------+----------------------+-----------------------------+
@@ -23,13 +26,13 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import axios from "../../axiosConfig";
-import SectionHeader from "../../common/SectionHeader.jsx";
-import GridActionBar from "../../common/GridActionBar.jsx";
-import AppDataGrid from "../../common/AppDataGrid.jsx";
-import MessageSnackBar from "../../MessageSnackBar.jsx";
-import FormTipoCostoIndirecto from "./FormTipoCostoIndirecto.jsx";
-import FiltroTipoCostoIndirecto from "./FiltroTipoCostoIndirecto.jsx";
+import axios from "@/lib/http.js";
+import SectionHeader from "@/components/common/SectionHeader.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import TipoCostoIndirectoForm from "./TipoCostoIndirectoForm.jsx";
+import TipoCostoIndirectoFilter from "./TipoCostoIndirectoFilter.jsx";
 import { filtrosVacios, toParams, parseServerError } from "./tipoCostoIndirectoValidation";
 
 export default function TipoCostoIndirecto() {
@@ -280,7 +283,7 @@ export default function TipoCostoIndirecto() {
         </Stack>
       )}
 
-      <FormTipoCostoIndirecto
+      <TipoCostoIndirectoForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -291,7 +294,7 @@ export default function TipoCostoIndirecto() {
         }}
       />
 
-      <FiltroTipoCostoIndirecto
+      <TipoCostoIndirectoFilter
         open={filtersOpen}
         filtros={filtros}
         onApply={applyFilters}

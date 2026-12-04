@@ -1,8 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : TipoInventario.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de inventario.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ |            |         |                      | inventario.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipoInventario from "./FormTipoInventario";
-import GridTipoInventario from "./GridTipoInventario";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoInventarioForm from "./TipoInventarioForm";
+import TipoInventarioGrid from "./TipoInventarioGrid";
 import { Box, Typography, Button, Tooltip, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
@@ -115,9 +127,9 @@ export default function TipoInventario() {
         </Tooltip>
       </Box>
 
-      <GridTipoInventario tiposInventario={tiposInventario} setSelectedRow={setSelectedRow} />
+      <TipoInventarioGrid tiposInventario={tiposInventario} setSelectedRow={setSelectedRow} />
 
-      <FormTipoInventario
+      <TipoInventarioForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

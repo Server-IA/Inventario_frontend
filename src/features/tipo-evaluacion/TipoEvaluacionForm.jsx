@@ -1,18 +1,31 @@
+/*=============================================================================
+ Nombre del archivo : TipoEvaluacionForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de evaluacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
+ |            |         |                      | evaluacion.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent,
   DialogContentText, DialogTitle, TextField, FormControl,
   InputLabel, Select, MenuItem
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons";
 
-import { validateCamposBase } from "../utils/validations";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMessage, reloadData }) {
+export default function TipoEvaluacionForm({ selectedRow, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = React.useState(false);
   const [methodName, setMethodName] = React.useState("");
+  const [errors, setErrors] = React.useState({});
 
   const initialData = {
     nombre: "",
@@ -25,6 +38,7 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
   const create = () => {
     setFormData(initialData);
     setMethodName("Add");
+    setErrors({});
     setOpen(true);
   };
 
@@ -41,6 +55,7 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
     });
 
     setMethodName("Update");
+    setErrors({});
     setOpen(true);
   };
 
@@ -53,7 +68,7 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
     axios.delete(`/v1/tipo-evaluacion/${selectedRow.id}`)
       .then(() => {
         setMessage({ open: true, severity: "success", text: "Tipo evaluacion eliminada correctamente." });
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch((err) => {
@@ -65,11 +80,15 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
       });
   };
 
-  const handleClose = () => setOpen(false);
+  const handleClose = () => {
+    setOpen(false);
+    setErrors({});
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
 
@@ -117,7 +136,7 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
           text: methodName === "Add" ? "Tipo evaluacion creada con éxito!" : "Tipo evaluacion actualizada con éxito!"
         });
         setOpen(false);
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch(err => {
@@ -143,14 +162,18 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
               name="nombre" label="Nombre"
               value={formData.nombre}
               onChange={handleChange}
+              error={!!errors.nombre}
+              helperText={errors.nombre}
             />
             <TextField
               fullWidth margin="dense" required
               name="descripcion" label="Descripción"
               value={formData.descripcion}
               onChange={handleChange}
+              error={!!errors.descripcion}
+              helperText={errors.descripcion}
             />
-            <FormControl fullWidth margin="normal" required>
+            <FormControl fullWidth margin="normal" required error={!!errors.estado}>
               <InputLabel>Estado</InputLabel>
               <Select
                 name="estado"
@@ -162,6 +185,17 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
                 <MenuItem value="1">Activo</MenuItem>
                 <MenuItem value="2">Inactivo</MenuItem>
               </Select>
+              {errors.estado && (
+                <p
+                  style={{
+                    color: "#d32f2f",
+                    margin: "3px 14px 0",
+                    fontSize: "0.75rem",
+                  }}
+                >
+                  {errors.estado}
+                </p>
+              )}
             </FormControl>
           </DialogContent>
           <DialogActions>
@@ -174,7 +208,7 @@ export default function FormTipoEvaluacion({ selectedRow, setSelectedRow, setMes
   );
 }
 
-FormTipoEvaluacion.propTypes = {
+TipoEvaluacionForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,
