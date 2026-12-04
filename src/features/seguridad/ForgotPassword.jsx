@@ -8,6 +8,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-05-08 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
  | 2026-09-08 | 0.4.0   | Jeisson Sanchez      | [Issue #289] Internacionalización y contraste en modo oscuro. |
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra forgot-password       |
+ |            |         |                      | a src/features/seguridad.   |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useState } from "react";
@@ -26,7 +28,7 @@ import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useTranslation } from "react-i18next";
-import axios from "./components/axiosConfig";
+import axios from "@/components/axiosConfig.js";
 import Login from "@/features/seguridad/Login.jsx";
 
 export default function ForgotPassword({ setCurrentModule }) {

@@ -32,7 +32,7 @@ import PropTypes from "prop-types";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
 
-import ForgotPassword from "@/ForgotPassword.jsx";
+import ForgotPassword from "./ForgotPassword.jsx";
 import Register from "./Register.jsx";
 
 // === decodeJwt robusto (base64url + normalización numérica)
