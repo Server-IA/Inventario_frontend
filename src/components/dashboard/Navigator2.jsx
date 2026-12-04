@@ -249,7 +249,7 @@ import Kardex from "@/features/kardex/Kardex.jsx";
 import Rol from "@/features/rol/Rol.jsx";
 import TipoIdentificacion from "@/features/tipo-identificacion/TipoIdentificacion.jsx";
 import Proveedor from "@/features/proveedor/Proveedor.jsx";
-import MediaCard from "../MediaCard.jsx";
+import MediaCard from "@/features/media-card/MediaCard.jsx";
 import OrdenCompra from "@/features/orden-compra/OrdenCompra.jsx";
 import Ocupacion from "@/features/ocupacion/Ocupacion.jsx";
 import EvaluacionItem from "@/features/evaluacion-item/EvaluacionItem.jsx";
