@@ -10,6 +10,7 @@ CONTROL DE CAMBIOS
 | 2026-10-12 | 0.4.0   | Jeisson Sanchez      | [Issue #323] Retirar bloques informativos redundantes del modal de filtros. |
 | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | [Issue #324] Integrar SearchableSelect con altura limitada y búsqueda local en filtros de Rol y Empresa. |
 | 2026-10-23 | 0.4.0   | Oscar Andrade (QA)   | [Issue #324] Sombra neutra en modo oscuro y acento superior sin línea blanca. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario a src/features.                 |
 +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -43,7 +44,7 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import { useTranslation } from "react-i18next";
-import SearchableSelect from "../common/SearchableSelect";
+import SearchableSelect from "@/components/common/SearchableSelect.jsx";
 
 export default function UserFiltersDialog({
   open,

@@ -4,9 +4,9 @@ import { render } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { I18nextProvider } from "react-i18next";
 import i18n from "../../i18n";
-import UserStatusConfirmDialog from "../Usuario/UserStatusConfirmDialog";
-import UserDetailDialog from "../Usuario/UserDetailDialog";
-import FormUsuario from "../Usuario/FormUsuario";
+import UserStatusConfirmDialog from "../../features/usuario/UserStatusConfirmDialog.jsx";
+import UserDetailDialog from "../../features/usuario/UserDetailDialog.jsx";
+import UsuarioForm from "../../features/usuario/UsuarioForm.jsx";
 
 const darkTheme = createTheme({ palette: { mode: "dark" } });
 
@@ -129,7 +129,7 @@ describe("Detalle del usuario - superficies en modo oscuro", () => {
 describe("Formulario de usuario - superficies en modo oscuro", () => {
   it("usa acento y tarjetas neutras", () => {
     renderInDark(
-      <FormUsuario
+      <UsuarioForm
         open
         mode="create"
         onClose={vi.fn()}

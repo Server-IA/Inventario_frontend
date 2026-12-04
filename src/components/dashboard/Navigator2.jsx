@@ -52,6 +52,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Kardex                |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario               |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -269,7 +272,7 @@ import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
 import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto.jsx";
 import Estado from "@/features/estado/Estado.jsx";
 import PedidoCotizacion from "@/features/pedido-cotizacion/PedidoCotizacion.jsx";
-import Usuario from "../Usuario/Usuario.jsx";
+import Usuario from "@/features/usuario/Usuario.jsx";
 import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 // ImÃ¡genes
 import img1 from "/images/cards/1.jpg";

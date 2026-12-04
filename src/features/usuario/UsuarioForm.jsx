@@ -1,5 +1,5 @@
 /*=============================================================================
-Nombre del archivo : FormUsuario.jsx
+Nombre del archivo : UsuarioForm.jsx
 Descripción        : Modal para registrar o actualizar usuarios del sistema.
 ===============================================================================
 CONTROL DE CAMBIOS
@@ -18,10 +18,11 @@ CONTROL DE CAMBIOS
 | 2026-09-30 | 0.4.0   | Jeisson Sanchez      | [Issue #319] Eliminar resplandor neón en modo oscuro (sombras neutras y paleta sobria) y optimizar distribución del panel de asignaciones. |
 | 2026-10-23 | 0.4.0   | Jeisson Sanchez      | [Issue #325] Permitir activar e inactivar asignaciones existentes en modo edición con actualización de estado y toggle interactivo. |
 | 2026-10-23 | 0.4.0   | Oscar Andrade (QA)   | [Issue #324] Acento superior neutro y tarjetas sin brillo en modo oscuro. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario a src/features.                 |
 +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
- * @module FormUsuario
+ * @module UsuarioForm
  * @description Renderiza el formulario modal para registro y actualización de
  * usuarios, incluyendo datos personales y asignaciones de rol/empresa.
  */
@@ -51,7 +52,7 @@ import {
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import PermIdentityOutlinedIcon from "@mui/icons-material/PermIdentityOutlined";
@@ -65,7 +66,7 @@ import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import SearchableSelect from "../common/SearchableSelect";
+import SearchableSelect from "@/components/common/SearchableSelect.jsx";
 
 const emptyAssignment = {
   rolId: "",
@@ -176,7 +177,7 @@ SectionHeader.propTypes = {
   description: PropTypes.string,
 };
 
-export default function FormUsuario({
+export default function UsuarioForm({
   open,
   onClose,
   mode = "create",
@@ -1726,7 +1727,7 @@ export default function FormUsuario({
   );
 }
 
-FormUsuario.propTypes = {
+UsuarioForm.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   mode: PropTypes.string,

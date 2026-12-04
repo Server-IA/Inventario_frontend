@@ -10,6 +10,7 @@ CONTROL DE CAMBIOS
 | 2026-06-03 | 0.4.0   | Cesar Medina         | Se documenta y ajusta detalle visual del modal|
 | 2026-06-29 | 0.4.0   | Cesar Medina         | Se corrige el estado visible del encabezado.  |
 | 2026-10-23 | 0.4.0   | Oscar Andrade (QA)   | [Issue #324] Sombras neutras en modo oscuro y acento superior sin línea blanca. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario a src/features.                 |
 +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**

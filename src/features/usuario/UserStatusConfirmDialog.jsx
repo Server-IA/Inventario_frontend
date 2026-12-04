@@ -10,6 +10,7 @@ CONTROL DE CAMBIOS
 | 2026-08-24 | 0.4.0   | Cesar Medina         | Se suavizan transiciones y ajusta botón cerrar|
 | 2026-08-24 | 0.4.0   | Cesar Medina         | Se separan acciones y refuerza feedback click |
 | 2026-10-23 | 0.4.0   | Oscar Andrade (QA)   | [Issue #324] Sombras neutras en modo oscuro y acento superior sin línea blanca. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario a src/features.                 |
 +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**

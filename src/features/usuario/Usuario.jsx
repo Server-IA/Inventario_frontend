@@ -30,6 +30,7 @@ CONTROL DE CAMBIOS
 | 2026-08-24 | 0.4.0   | Cesar Medina         | Se corrige prioridad de mapeo para inactivo.  |
 | 2026-09-30 | 0.4.0   | Jeisson Sanchez      | [Issue #321] Interpretar invalid_params en respuestas HTTP 400 y mostrar motivos específicos de asignaciones. |
 | 2026-10-23 | 0.4.0   | Jeisson Sanchez      | [Issue #321] Soportar invalid_params como objeto clave-valor y listar mensajes funcionales de asignaciones afectadas. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario a src/features.                 |
 +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -41,15 +42,15 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Box, Button, Chip } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { useTranslation } from "react-i18next";
-import GridActionBar from "../common/GridActionBar.jsx";
-import SectionHeader from "../common/SectionHeader.jsx";
-import AppDataGrid from "../common/AppDataGrid.jsx";
-import FormUsuario from "./FormUsuario.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
+import SectionHeader from "@/components/common/SectionHeader.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import UsuarioForm from "./UsuarioForm.jsx";
 import UserFiltersDialog from "./UserFiltersDialog.jsx";
 import UserDetailDialog from "./UserDetailDialog.jsx";
 import UserStatusConfirmDialog from "./UserStatusConfirmDialog.jsx";
-import MessageSnackBar from "../MessageSnackBar";
-import axios from "../axiosConfig";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import axios from "@/lib/http.js";
 
 const SYSTEM_ROLE_REGEX = /(ROLE_ADMINISTRADOR_SISTEMA|ADMINISTRADOR[_\s-]*SISTEMA|ADMIN\s*SISTEMA)/i;
 const COMPANY_ROLE_REGEX = /(ROLE_ADMINISTRADOR_EMPRESA|ADMINISTRADOR[_\s-]*EMPRESA|ADMIN\s*EMPRESA)/i;
@@ -1228,7 +1229,7 @@ export default function Usuario() {
         onEscape={() => setOpenForm(false)}
       />
 
-      <FormUsuario
+      <UsuarioForm
         open={openForm}
         onClose={() => setOpenForm(false)}
         mode={formMode}
