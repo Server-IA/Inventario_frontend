@@ -1,5 +1,5 @@
 /*=============================================================================
- Nombre del archivo : FormEmpresa.jsx
+ Nombre del archivo : EmpresaForm.jsx
  Descripcion        : Formulario de registro de empresa (HU-043.1).
 ===============================================================================
  CONTROL DE CAMBIOS
@@ -15,14 +15,14 @@
  * Permite registrar una nueva empresa con sus datos generales y un logo
  * opcional (formato PNG/JPG, máximo 2MB).
  *
- * @module FormEmpresa
+ * @module EmpresaForm
  * @component
  * @returns {JSX.Element}
  */
 
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { useTranslation } from "react-i18next";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
@@ -64,7 +64,7 @@ const LOGO_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/w
  * }} props
  * @returns {JSX.Element}
  */
-export default function FormEmpresa({
+export default function EmpresaForm({
   personas = [],
   tiposIdentificacion = [],
   setMessage,
@@ -528,7 +528,7 @@ export default function FormEmpresa({
   );
 }
 
-FormEmpresa.propTypes = {
+EmpresaForm.propTypes = {
   personas: PropTypes.array,
   tiposIdentificacion: PropTypes.array,
   setMessage: PropTypes.func.isRequired,

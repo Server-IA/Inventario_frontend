@@ -193,7 +193,7 @@ import Persona from "@/features/persona/Persona.jsx";
 import LocalizacionGeografica from "../localizacion_geografica/LocalizacionGeografica";
 import Presentacionproducto from "@/features/presentacion-producto/PresentacionProducto.jsx";
 import Produccion from "@/features/produccion/Produccion.jsx";
-import Empresa from "../empresas/Empresa.jsx";
+import Empresa from "@/features/empresa/Empresa.jsx";
 import Producto from "../producto/Producto.jsx";
 import ProductoCategoria from "@/features/producto-categoria/ProductoCategoria.jsx";
 import Almacen from "@/features/almacen/Almacen.jsx";

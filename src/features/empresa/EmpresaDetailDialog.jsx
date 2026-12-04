@@ -1,5 +1,5 @@
 /*=============================================================================
- Nombre del archivo : DetailEmpresa.jsx
+ Nombre del archivo : EmpresaDetailDialog.jsx
  Descripcion        : Modal para visualizar el detalle de una empresa (HU-043.3).
 ===============================================================================
  CONTROL DE CAMBIOS
@@ -10,7 +10,7 @@
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
- * @module DetailEmpresa
+ * @module EmpresaDetailDialog
  * @description Modal que presenta la información completa de una empresa
  * recuperada desde el backend mediante `GET /api/v1/empresas/{id}`.
  */
@@ -122,7 +122,7 @@ const DetailField = ({ icon: Icon, label, value, showDivider = true }) => (
  * @param {Function} props.onClose Acción para cerrar el diálogo.
  * @returns {JSX.Element}
  */
-export default function DetailEmpresa({ open, data, loading = false, error = "", onClose }) {
+export default function EmpresaDetailDialog({ open, data, loading = false, error = "", onClose }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const darkGreen = theme.palette.mode === "dark" ? "#E7F6F7" : "#173f39";
@@ -381,7 +381,7 @@ export default function DetailEmpresa({ open, data, loading = false, error = "",
   );
 }
 
-DetailEmpresa.propTypes = {
+EmpresaDetailDialog.propTypes = {
   open: PropTypes.bool.isRequired,
   data: PropTypes.object,
   loading: PropTypes.bool,

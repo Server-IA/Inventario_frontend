@@ -30,14 +30,14 @@ import DialogTitle from "@mui/material/DialogTitle";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import ToggleOffIcon from "@mui/icons-material/ToggleOff";
 import ToggleOnIcon from "@mui/icons-material/ToggleOn";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { useTranslation } from "react-i18next";
-import MessageSnackBar from "../MessageSnackBar";
-import GridActionBar from "../common/GridActionBar";
-import SectionHeader from "../common/SectionHeader";
-import FormEmpresa from "./FormEmpresa";
-import GridEmpresa from "./GridEmpresa";
-import DetailEmpresa from "./DetailEmpresa";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import GridActionBar from "@/components/common/GridActionBar";
+import SectionHeader from "@/components/common/SectionHeader";
+import EmpresaForm from "./EmpresaForm.jsx";
+import EmpresaGrid from "./EmpresaGrid.jsx";
+import EmpresaDetailDialog from "./EmpresaDetailDialog.jsx";
 import { TextField, FormControl, InputLabel, Select, MenuItem, Box, Stack } from "@mui/material";
 
 /**
@@ -254,7 +254,7 @@ export default function Empresa() {
         }
       />
 
-      <FormEmpresa
+      <EmpresaForm
         personas={personas}
         tiposIdentificacion={tiposIdentificacion}
         setMessage={setMessage}
@@ -265,14 +265,14 @@ export default function Empresa() {
         selectedRow={selectedRow}
       />
 
-      <GridEmpresa 
+      <EmpresaGrid 
         refreshKey={gridRefreshKey} 
         filters={filters} 
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
       />
 
-      <DetailEmpresa
+      <EmpresaDetailDialog
         open={openDetail}
         data={detail}
         loading={detailLoading}

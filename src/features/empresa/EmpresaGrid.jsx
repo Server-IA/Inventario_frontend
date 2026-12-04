@@ -1,5 +1,5 @@
 /*=============================================================================
- Nombre del archivo : GridEmpresa.jsx
+ Nombre del archivo : EmpresaGrid.jsx
  Descripcion        : Grilla de listado de empresas (HU-043.2).
 ===============================================================================
  CONTROL DE CAMBIOS
@@ -12,7 +12,7 @@
 =============================================================================*/
 /**
  * Grilla de listado de empresas.
- * @module GridEmpresa
+ * @module EmpresaGrid
  * @component
  * @returns {JSX.Element}
  */
@@ -20,12 +20,12 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
-import AppDataGrid from "../common/AppDataGrid";
+import axios from "@/lib/http.js";
+import AppDataGrid from "@/components/common/AppDataGrid";
 import { Box } from "@mui/material";
 
 /**
- * Componente GridEmpresa para mostrar el listado de empresas.
+ * Componente EmpresaGrid para mostrar el listado de empresas.
  *
  * Consume `GET /api/v1/empresas` con paginación (0-based) y filtros
  * server-side mediante query params planos (nombre, identificacion,
@@ -39,7 +39,7 @@ import { Box } from "@mui/material";
  * @param {function} [props.setSelectedRow] Setter para la selección externa.
  * @returns {JSX.Element}
  */
-export default function GridEmpresa({ refreshKey = 0, selectedRow, setSelectedRow, filters = {} }) {
+export default function EmpresaGrid({ refreshKey = 0, selectedRow, setSelectedRow, filters = {} }) {
   const { t } = useTranslation();
   const [data, setData] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
@@ -133,7 +133,7 @@ export default function GridEmpresa({ refreshKey = 0, selectedRow, setSelectedRo
   );
 }
 
-GridEmpresa.propTypes = {
+EmpresaGrid.propTypes = {
   refreshKey: PropTypes.number,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
