@@ -3,10 +3,10 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   Button, TextField, FormControl, InputLabel, Select, MenuItem
 } from "@mui/material";
-import axios from "../axiosConfig";
-import StackButtons from "../StackButtons";
+import axios from "@/lib/http.js";
+import StackButtons from "@/components/StackButtons.jsx";
 
-export default function FormArticuloPedido({ selectedRow, setSelectedRow, setMessage, reloadData, pedidoId }) {
+export default function PedidoArticuloForm({ selectedRow, setSelectedRow, setMessage, reloadData, pedidoId }) {
   const [open, setOpen] = useState(false);
   const [methodName, setMethodName] = useState("");
   const [presentaciones, setPresentaciones] = useState([]);

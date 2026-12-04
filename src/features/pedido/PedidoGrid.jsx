@@ -38,7 +38,7 @@ function PedidoToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridPedido({
+export default function PedidoGrid({
   // Datos
   pedidos = [],
   producciones = [],
@@ -275,7 +275,7 @@ export default function GridPedido({
   );
 }
 
-GridPedido.propTypes = {
+PedidoGrid.propTypes = {
   pedidos: PropTypes.array,
   producciones: PropTypes.array,
   almacenes: PropTypes.array,

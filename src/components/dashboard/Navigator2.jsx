@@ -28,6 +28,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra inventario            |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido                |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -217,7 +220,7 @@ import Presentacion from "@/features/presentacion/Presentacion.jsx";
 import TipoBloque from "@/features/tipo-bloque/TipoBloque.jsx";
 import TipoSedes from "@/features/tipo-sede/TipoSede.jsx";
 import TipoEspacio from "@/features/tipo-espacio/TipoEspacio.jsx";
-import Pedido from "../r_pedido/Pedido.jsx";
+import Pedido from "@/features/pedido/Pedido.jsx";
 import kardex from "../Kardex/kardex.jsx";
 import Rol from "@/features/rol/Rol.jsx";
 import TipoIdentificacion from "@/features/tipo-identificacion/TipoIdentificacion.jsx";

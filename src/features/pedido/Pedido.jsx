@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormPedido from "./FormPedido";
-import GridPedido from "./GridPedido";
-import GridArticuloPedido from "./GridArticuloPedido";
-import FormArticuloPedido from "./FormArticuloPedido";
-import RePV from "../RE_pedido/re_pv";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import PedidoForm from "./PedidoForm.jsx";
+import PedidoGrid from "./PedidoGrid.jsx";
+import PedidoArticuloGrid from "./PedidoArticuloGrid.jsx";
+import PedidoArticuloForm from "./PedidoArticuloForm.jsx";
+import RePV from "@/components/RE_pedido/re_pv.jsx";
 import { Box, Typography, Button, Dialog, useTheme } from "@mui/material";
 
 export default function Pedido() {
@@ -269,7 +269,7 @@ const loadArticulos = async (pedidoId) => {
           </Button>
         </Box>
 
-        <FormPedido
+        <PedidoForm
           open={formOpen}
           setOpen={setFormOpen}
           formMode={formMode}
@@ -282,7 +282,7 @@ const loadArticulos = async (pedidoId) => {
 
         <Box sx={{ mt: 2 }}>
           <Typography variant="h6" gutterBottom>Lista de Pedidos</Typography>
-          <GridPedido
+          <PedidoGrid
             pedidos={pedidos}
             selectedRow={selectedRow}
             setSelectedRow={setSelectedRow}
@@ -311,7 +311,7 @@ const loadArticulos = async (pedidoId) => {
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
             <Typography variant="h6">Artículos del Pedido seleccionado</Typography>
             <Box display="flex" gap={2}>
-              <FormArticuloPedido
+              <PedidoArticuloForm
                 selectedRow={selectedArticulo}
                 pedidoId={selectedRow?.id || ""}
                 setSelectedRow={setSelectedArticulo}
@@ -321,7 +321,7 @@ const loadArticulos = async (pedidoId) => {
             </Box>
           </Box>
 
-          <GridArticuloPedido
+          <PedidoArticuloGrid
             items={articuloItems}
             setSelectedRow={setSelectedArticulo}
             presentaciones={presentaciones}

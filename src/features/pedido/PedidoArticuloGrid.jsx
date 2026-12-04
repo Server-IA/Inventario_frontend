@@ -38,7 +38,7 @@ function ArticuloToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridArticuloPedido({
+export default function PedidoArticuloGrid({
   // Datos
   items = [],
   presentaciones = [],
@@ -194,7 +194,7 @@ export default function GridArticuloPedido({
   );
 }
 
-GridArticuloPedido.propTypes = {
+PedidoArticuloGrid.propTypes = {
   items: PropTypes.array,
   presentaciones: PropTypes.array,
   selectedRow: PropTypes.object,

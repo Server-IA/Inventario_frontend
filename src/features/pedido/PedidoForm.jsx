@@ -4,9 +4,9 @@ import {
   TextField, Button, FormControl, InputLabel,
   Select, MenuItem, FormHelperText
 } from "@mui/material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-export default function FormPedido({
+export default function PedidoForm({
   open = false,
   setOpen = () => {},
   formMode = "create",
