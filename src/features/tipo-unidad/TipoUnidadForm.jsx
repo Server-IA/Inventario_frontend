@@ -1,14 +1,26 @@
+/*=============================================================================
+ Nombre del archivo : TipoUnidadForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de unidad.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
+ |            |         |                      | unidad.                                       |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import BaseFormCampos from "../common/BaseFormCampos";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import BaseFormCampos from "@/components/common/BaseFormCampos";
+import { validateCamposBase } from "@/components/utils/validations";
 //
-export default function FormTipounida({
+export default function TipoUnidadForm({
   open,
   setOpen,
   selectedRow,
@@ -75,7 +87,7 @@ export default function FormTipounida({
           text: `Tipounida ${isCreate ? "creada" : "actualizada"} con éxito!`
         });
         setOpen(false);
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch(err => {
@@ -96,7 +108,7 @@ export default function FormTipounida({
     axios.delete(`/v1/tipo-unidad/${selectedRow.id}`)
       .then(() => {
         setMessage({ open: true, severity: "success", text: "Tipounida eliminada correctamente." });
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch((err) => {
@@ -144,7 +156,7 @@ export default function FormTipounida({
   );
 }
 
-FormTipounida.propTypes = {
+TipoUnidadForm.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
   selectedRow: PropTypes.object.isRequired,

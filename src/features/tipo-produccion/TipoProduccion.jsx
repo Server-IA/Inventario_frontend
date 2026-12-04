@@ -1,8 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : TipoProduccion.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de produccion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ |            |         |                      | produccion.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig"; 
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipoProduccion from "./FormTipoProduccion";
-import GridTipoProduccion from "./GridTipoProduccion";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoProduccionForm from "./TipoProduccionForm";
+import TipoProduccionGrid from "./TipoProduccionGrid";
 
 export default function TipoProduccion() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -45,7 +57,7 @@ useEffect(() => {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormTipoProduccion
+      <TipoProduccionForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -54,7 +66,7 @@ useEffect(() => {
         reloadData={reloadData}
       />
 
-      <GridTipoProduccion
+      <TipoProduccionGrid
         rows={tipos}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

@@ -1,16 +1,28 @@
+/*=============================================================================
+ Nombre del archivo : TipoMovimientoForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de movimiento.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
+ |            |         |                      | movimiento.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent,
   DialogContentText, DialogTitle, TextField, FormControl,
   InputLabel, Select, MenuItem
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons";
 
-import { validateCamposBase } from "../utils/validations";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormTipoMovimiento({ selectedRow, setSelectedRow, setMessage, reloadData }) {
+export default function TipoMovimientoForm({ selectedRow, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = React.useState(false);
   const [methodName, setMethodName] = React.useState("");
   const [movimientos, setMovimientos] = React.useState([]);
@@ -76,7 +88,7 @@ export default function FormTipoMovimiento({ selectedRow, setSelectedRow, setMes
           severity: "success",
           text: "Tipo de movimiento eliminado correctamente."
         });
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch(err => {
@@ -189,7 +201,7 @@ export default function FormTipoMovimiento({ selectedRow, setSelectedRow, setMes
             : "Tipo de movimiento actualizado con éxito!"
         });
         setOpen(false);
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch(err => {
@@ -297,7 +309,7 @@ export default function FormTipoMovimiento({ selectedRow, setSelectedRow, setMes
   );
 }
 
-FormTipoMovimiento.propTypes = {
+TipoMovimientoForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

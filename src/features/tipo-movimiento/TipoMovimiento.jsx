@@ -1,8 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : TipoMovimiento.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de movimiento.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ |            |         |                      | movimiento.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipoMovimiento from "./FormTipoMovimiento";
-import GridTipoMovimiento from "./GridTipoMovimiento";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoMovimientoForm from "./TipoMovimientoForm";
+import TipoMovimientoGrid from "./TipoMovimientoGrid";
 
 export default function TipoMovimiento() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -52,7 +64,7 @@ export default function TipoMovimiento() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormTipoMovimiento
+      <TipoMovimientoForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow || { id: 0 }}
@@ -61,7 +73,7 @@ export default function TipoMovimiento() {
         reloadData={reloadData}
       />
 
-      <GridTipoMovimiento
+      <TipoMovimientoGrid
         rows={tipoMovimientos}
         selectedRow={selectedRow}
         setSelectedRow={(row) => {

@@ -1,14 +1,26 @@
+/*=============================================================================
+ Nombre del archivo : TipoProduccionForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de produccion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
+ |            |         |                      | produccion.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import BaseFormCampos from "../common/BaseFormCampos";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import BaseFormCampos from "@/components/common/BaseFormCampos";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormTipoProduccion({
+export default function TipoProduccionForm({
   open,
   setOpen,
   selectedRow,
@@ -75,7 +87,7 @@ export default function FormTipoProduccion({
           text: `Tipo de Producción ${isCreate ? "creado" : "actualizado"} con éxito!`
         });
         setOpen(false);
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch((err) => {
@@ -96,7 +108,7 @@ export default function FormTipoProduccion({
     axios.delete(`/v1/tipo_produccion/${selectedRow.id}`)
       .then(() => {
         setMessage({ open: true, severity: "success", text: "Tipo de Producción eliminado correctamente." });
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch((err) => {
@@ -146,7 +158,7 @@ export default function FormTipoProduccion({
   );
 }
 
-FormTipoProduccion.propTypes = {
+TipoProduccionForm.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
   selectedRow: PropTypes.object.isRequired,

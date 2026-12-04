@@ -1,18 +1,31 @@
+/*=============================================================================
+ Nombre del archivo : TipoIdentificacionForm.jsx
+ Descripcion        : Formulario modal del modulo de tipo de identificacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
+ |            |         |                      | identificacion.                               |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent,
   DialogContentText, DialogTitle, TextField, FormControl,
   InputLabel, Select, MenuItem
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons";
 
-import { validateCamposBase } from "../utils/validations";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, setMessage, reloadData }) {
+export default function TipoIdentificacionForm({ selectedRow, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = React.useState(false);
   const [methodName, setMethodName] = React.useState("");
+  const [errors, setErrors] = React.useState({});
 
   const initialData = {
     nombre: "",
@@ -25,6 +38,7 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
   const create = () => {
     setFormData(initialData);
     setMethodName("Crear");
+    setErrors({});
     setOpen(true);
   };
 
@@ -41,6 +55,7 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
     });
 
     setMethodName("Actualizar");
+    setErrors({});
     setOpen(true);
   };
 
@@ -53,7 +68,7 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
     axios.delete(`/v1/tipo_identificacion/${selectedRow.id}`)
       .then(() => {
         setMessage({ open: true, severity: "success", text: "Tipo eliminado correctamente." });
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch((err) => {
@@ -66,11 +81,15 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
       });
   };
 
-  const handleClose = () => setOpen(false);
+  const handleClose = () => {
+    setOpen(false);
+    setErrors({});
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
 
@@ -118,7 +137,7 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
           text: methodName === "Crear" ? "Tipo creado con éxito!" : "Tipo actualizado con éxito!"
         });
         setOpen(false);
-        setSelectedRow({});
+        setSelectedRow({ id: 0 });
         reloadData();
       })
       .catch(err => {
@@ -144,14 +163,18 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
               name="nombre" label="Nombre"
               value={formData.nombre}
               onChange={handleChange}
+              error={!!errors.nombre}
+              helperText={errors.nombre}
             />
             <TextField
               fullWidth margin="dense" required
               name="descripcion" label="Descripción"
               value={formData.descripcion}
               onChange={handleChange}
+              error={!!errors.descripcion}
+              helperText={errors.descripcion}
             />
-            <FormControl fullWidth margin="normal" required>
+            <FormControl fullWidth margin="normal" required error={!!errors.estado}>
               <InputLabel>Estado</InputLabel>
               <Select
                 name="estado"
@@ -163,6 +186,17 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
                 <MenuItem value="1">Activo</MenuItem>
                 <MenuItem value="2">Inactivo</MenuItem>
               </Select>
+              {errors.estado && (
+                <p
+                  style={{
+                    color: "#d32f2f",
+                    margin: "3px 14px 0",
+                    fontSize: "0.75rem",
+                  }}
+                >
+                  {errors.estado}
+                </p>
+              )}
             </FormControl>
           </DialogContent>
           <DialogActions>
@@ -175,7 +209,7 @@ export default function FormTipoIdentificacion({ selectedRow, setSelectedRow, se
   );
 }
 
-FormTipoIdentificacion.propTypes = {
+TipoIdentificacionForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

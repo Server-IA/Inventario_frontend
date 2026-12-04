@@ -1,9 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : TipoIdentificacion.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de identificacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ |            |         |                      | identificacion.                               |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipoIdentificacion from "./FormTipoIdentificacion";
-import GridTipoIdentificacion from "./GridTipoIdentificacion";
-import { Button } from "@mui/material";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoIdentificacionForm from "./TipoIdentificacionForm";
+import TipoIdentificacionGrid from "./TipoIdentificacionGrid";
 
 export default function TipoIdentificacion() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -41,7 +52,7 @@ export default function TipoIdentificacion() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormTipoIdentificacion
+      <TipoIdentificacionForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow || { id: 0 }}
@@ -50,7 +61,7 @@ export default function TipoIdentificacion() {
         reloadData={reloadData}
       />
 
-      <GridTipoIdentificacion
+      <TipoIdentificacionGrid
         rows={tiposIdentificacion}
         selectedRow={selectedRow}
         setSelectedRow={(row) => {

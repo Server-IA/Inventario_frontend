@@ -1,9 +1,20 @@
-
+/*=============================================================================
+ Nombre del archivo : TipoBloque.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de bloque.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ |            |         |                      | bloque.                                       |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import Formtipobloque from "./FormTipoBloque";
-import Gridtipobloque from "./GridTipoBloque";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoBloqueForm from "./TipoBloqueForm";
+import TipoBloqueGrid from "./TipoBloqueGrid";
 
 export default function TipoBloque() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -43,7 +54,7 @@ export default function TipoBloque() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       {/* Formulario de creación/edición */}
-      <Formtipobloque
+      <TipoBloqueForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
@@ -51,7 +62,7 @@ export default function TipoBloque() {
       />
 
       {/* Tabla de visualización */}
-      <Gridtipobloque
+      <TipoBloqueGrid
        tiposBloque={tipobloques}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

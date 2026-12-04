@@ -1,35 +1,51 @@
-// src/components/TipoIdentificacion/GridTipoIdentificacion.jsx
+/*=============================================================================
+ Nombre del archivo : TipoBloqueGrid.jsx
+ Descripcion        : Grilla del modulo de tipo de bloque.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de tipo de      |
+ |            |         |                      | bloque.                                       |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridTipoIdentificacion({
+export default function TipoBloqueGrid({
   // Datos
-  rows = [],
+  tiposBloque = [],
 
   // Selección
   selectedRow = null,
   setSelectedRow,
 
-  // Paginación (server-side opcional)
+  // Paginación (server opcional)
   paginationModel,        // { page, pageSize } o { page, size }
   setPaginationModel,     // (model) => void
   rowCount,               // total en servidor
   loading = false,
 }) {
   const columns = useMemo(() => ([
-    { field: "id", headerName: "ID", width: 90, type: "number" },
+    { field: "id", headerName: "ID", width: 90 },
     { field: "nombre", headerName: "Nombre", width: 220 },
-    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 280 },
+    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 320 },
     {
       field: "estadoId",
       headerName: "Estado",
       width: 140,
-      valueGetter: (p) =>
-        p?.row?.estado?.nombre ??
-        p?.row?.estado?.name ??
-        (String(p?.row?.estadoId) === "1" ? "Activo" : "Inactivo"),
+      valueGetter: (p) => {
+        const val =
+          p?.row?.estado?.nombre ??
+          p?.row?.estado?.name ??
+          p?.row?.estadoId;
+        if (val === 1 || val === "1") return "Activo";
+        if (val === 2 || val === "2" || val === 0 || val === "0") return "Inactivo";
+        return String(val ?? "Desconocido");
+      },
     },
   ]), []);
 
@@ -38,12 +54,11 @@ export default function GridTipoIdentificacion({
   );
 
   return (
-    <Box sx={{ width: "100%", mt: 2 }}>
+    <Box sx={{ width: "100%" }}>
       <DataGrid
-        rows={Array.isArray(rows) ? rows : []}
+        rows={Array.isArray(tiposBloque) ? tiposBloque : []}
         columns={columns}
         getRowId={(row) => row.id}
-        loading={loading}
 
         // Selección controlada
         onRowClick={(params) => setSelectedRow?.(params.row)}
@@ -52,9 +67,9 @@ export default function GridTipoIdentificacion({
 
         // Paginación
         paginationMode={serverPagination ? "server" : "client"}
+        loading={loading}
         {...(serverPagination
           ? {
-              rowCount,
               paginationModel: {
                 page: paginationModel.page ?? 0,
                 pageSize: paginationModel.pageSize ?? paginationModel.size ?? 10,
@@ -66,6 +81,7 @@ export default function GridTipoIdentificacion({
                 };
                 setPaginationModel?.(next);
               },
+              rowCount,
             }
           : {
               pageSizeOptions: [5, 10, 15, 20, 50],
@@ -79,8 +95,8 @@ export default function GridTipoIdentificacion({
   );
 }
 
-GridTipoIdentificacion.propTypes = {
-  rows: PropTypes.array,
+TipoBloqueGrid.propTypes = {
+  tiposBloque: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
   paginationModel: PropTypes.shape({

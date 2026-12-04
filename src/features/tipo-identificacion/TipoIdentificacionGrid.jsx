@@ -1,10 +1,21 @@
-// src/components/TipoProduccion/GridTipoProduccion.jsx
+/*=============================================================================
+ Nombre del archivo : TipoIdentificacionGrid.jsx
+ Descripcion        : Grilla del modulo de tipo de identificacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de tipo de      |
+ |            |         |                      | identificacion.                               |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridTipoProduccion({
+export default function TipoIdentificacionGrid({
   // Datos
   rows = [],
 
@@ -20,8 +31,8 @@ export default function GridTipoProduccion({
 }) {
   const columns = useMemo(() => ([
     { field: "id", headerName: "ID", width: 90, type: "number" },
-    { field: "nombre", headerName: "Nombre", width: 200 },
-    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
+    { field: "nombre", headerName: "Nombre", width: 220 },
+    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 280 },
     {
       field: "estadoId",
       headerName: "Estado",
@@ -79,7 +90,7 @@ export default function GridTipoProduccion({
   );
 }
 
-GridTipoProduccion.propTypes = {
+TipoIdentificacionGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

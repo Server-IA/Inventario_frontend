@@ -202,16 +202,16 @@ import Bloque from "../bloque/Bloque.jsx";
 import Sede from "../sede/Sede.jsx";
 import Marca from "@/features/marca/Marca.jsx";
 import Unidad from "@/features/unidad/Unidad.jsx";
-import TipoMovimiento from "../tipo_movimiento/TipoMovimiento.jsx";
-import TipoProduccion from "../tipo_produccion/TipoProduccion.jsx";
+import TipoMovimiento from "@/features/tipo-movimiento/TipoMovimiento.jsx";
+import TipoProduccion from "@/features/tipo-produccion/TipoProduccion.jsx";
 import Presentacion from "../Presentacion/Presentacion.jsx";
-import TipoBloque from "../tipo_bloque/Tipobloque.jsx";
+import TipoBloque from "@/features/tipo-bloque/TipoBloque.jsx";
 import TipoSedes from "@/features/tipo-sede/TipoSede.jsx";
 import TipoEspacio from "@/features/tipo-espacio/TipoEspacio.jsx";
 import Pedido from "../r_pedido/Pedido.jsx";
 import kardex from "../Kardex/kardex.jsx";
 import Rol from "../Rol/Rol.jsx";
-import TipoIdentificacion from "../TipoIdentificacion/TipoIdentificacion.jsx";
+import TipoIdentificacion from "@/features/tipo-identificacion/TipoIdentificacion.jsx";
 import Proveedor from "../Proveedor/Proveedor.jsx";
 import MediaCard from "../MediaCard.jsx";
 import OrdenCompra from "../OrdenCompra/OrdenCompra.jsx";
@@ -232,7 +232,7 @@ import RE_kardex from "../RKardex/Rkardex.jsx";
 import RE_productoVencimiento from "../RE_pv/re_pvn.jsx";
 import RE_ordenCompra from "../RE_oc/re_oc.jsx";
 import RE_fc from "../RE_fc/re_fc.jsx";
-import TipoUnida from "../tipo_unidad/tipounidad.jsx";
+import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
 import TipoCostoIndirecto from "../Costos/TipoCostoIndirecto/TipoCostoIndirecto.jsx";
 import Estado from "../estado/estado.jsx";
 import PedidoCotizacion from "../p_cotizacion/PedidoCotizacion.jsx";
@@ -468,7 +468,7 @@ export const components = {
   RE_pv: RE_productoVencimiento,
   RE_oc: RE_ordenCompra,
   RE_fc: RE_fc,
-  tipo_unidad: TipoUnida,
+  tipo_unidad: TipoUnidad,
   "tipo-costo-indirecto": TipoCostoIndirecto,
   CategoriaEstado: CategoriaEstado,
   rol: Rol,

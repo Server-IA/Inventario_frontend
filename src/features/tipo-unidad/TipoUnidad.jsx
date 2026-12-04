@@ -1,11 +1,23 @@
+/*=============================================================================
+ Nombre del archivo : TipoUnidad.jsx
+ Descripcion        : Contenedor principal del modulo de tipo de unidad.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ |            |         |                      | unidad.                                       |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormTipounida from "./Formtipounida.jsx";
-import GridTipounida from "./Gridtipounida.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import TipoUnidadForm from "./TipoUnidadForm.jsx";
+import TipoUnidadGrid from "./TipoUnidadGrid.jsx";
 
-export default function TipoUnida() {
-  const [selectedRow, setSelectedRow] = useState({});
+export default function TipoUnidad() {
+  const [selectedRow, setSelectedRow] = useState({ id: 0 });
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
 
   // filas
@@ -94,7 +106,7 @@ export default function TipoUnida() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormTipounida
+      <TipoUnidadForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -103,7 +115,7 @@ export default function TipoUnida() {
         reloadData={() => reloadData(paginationModel.page, paginationModel.pageSize)}
       />
 
-      <GridTipounida
+      <TipoUnidadGrid
         rows={rows}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
