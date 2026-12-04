@@ -17,7 +17,7 @@
 import React, { useState, useEffect } from "react";
 import { Button, Menu, MenuItem, Divider, Box, Typography } from "@mui/material";
 import AccountCircle from "@mui/icons-material/AccountCircle";
-import ChangePasswordDialog from "./ChangePasswordDialog";
+import ChangePasswordDialog from "@/features/seguridad/ChangePasswordDialog.jsx";
 import MessageSnackBar from "./MessageSnackBar";
 import Login from "@/features/seguridad/Login.jsx";
 import RoleSwitcherModal from "./RoleSwitcherModal";
