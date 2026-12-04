@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormProduccion from "./FormProduccion";
-import GridProduccion from "./GridProduccion";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import ProduccionForm from "./ProduccionForm.jsx";
+import ProduccionGrid from "./ProduccionGrid.jsx";
 import { Box, Typography, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
@@ -193,7 +193,7 @@ export default function Produccion() {
         </Button>
       </Box>
 
-      <GridProduccion
+      <ProduccionGrid
         loading={loading}
         producciones={producciones}
         selectedRow={selectedRow}
@@ -207,7 +207,7 @@ export default function Produccion() {
         onRowsPerPageChange={handleChangeRowsPerPage}
       />
 
-      <FormProduccion
+      <ProduccionForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

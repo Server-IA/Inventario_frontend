@@ -1,4 +1,4 @@
-// src/components/Produccion/GridProduccion.jsx
+// src/features/produccion/ProduccionGrid.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -40,7 +40,7 @@ function ProduccionToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridProduccion({
+export default function ProduccionGrid({
   // Datos
   producciones = [],
   loading = false,
@@ -240,7 +240,7 @@ export default function GridProduccion({
   );
 }
 
-GridProduccion.propTypes = {
+ProduccionGrid.propTypes = {
   producciones: PropTypes.array,
   loading: PropTypes.bool,
 

@@ -1,12 +1,12 @@
-// FormProduccion.jsx
+// ProduccionForm.jsx
 import React, { useEffect, useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, FormControl, InputLabel, Select, MenuItem
 } from "@mui/material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-export default function FormProduccion({
+export default function ProduccionForm({
   open = false,
   setOpen = () => {},
   formMode = "create",      // 'create' | 'edit'
@@ -73,7 +73,7 @@ export default function FormProduccion({
           subSeccionId: ensureInListOrEmpty(p.subSeccionId, sub),
         }));
       } catch (e) {
-        console.error("[FormProduccion] Error cargando catálogos:", e);
+        console.error("[ProduccionForm] Error cargando catálogos:", e);
         setTiposProduccion([]); setEspacios([]); setSubsecciones([]);
       }
     })();
