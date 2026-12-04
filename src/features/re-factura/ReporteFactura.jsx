@@ -1,3 +1,15 @@
+/*=============================================================================
+ Nombre del archivo : ReporteFactura.jsx
+ Descripcion        : Módulo de Reportes de Factura.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte factura       |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
 import {
   Box, Typography, TextField, Button, Stack, Grid,
@@ -6,13 +18,13 @@ import {
   Table, TableBody, TableCell, TableHead, TableRow, TableContainer, Paper
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
 
-import useUbicacionFilters from "../useUbicacionFilters";
-import UbicacionProductoVencimientoFilters from "../UbicacionProductoVencimientoFilters.jsx";
+import useUbicacionFilters from "@/components/useUbicacionFilters.js";
+import UbicacionProductoVencimientoFilters from "@/components/UbicacionProductoVencimientoFilters.jsx";
 
-export default function RE_kardexPedido() {
+export default function ReporteFactura() {
   const empresaId = localStorage.getItem("empresaId");
   const token = localStorage.getItem("token");
   const headers = { headers: { Authorization: `Bearer ${token}` } };
