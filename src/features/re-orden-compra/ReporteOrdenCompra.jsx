@@ -1,10 +1,13 @@
 /*=============================================================================
- Nombre del archivo : re_oc.jsx
+ Nombre del archivo : ReporteOrdenCompra.jsx
  Descripcion        : Módulo de Reportes de Ordenes de Compra.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte orden compra  |
+ |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
  | 2026-07-01 | 0.4.0   | Jeisson Sanchez      | Refactor UI/UX filtros, HU  |
  +------------+---------+----------------------+-----------------------------+
@@ -43,13 +46,13 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { es, enUS } from "date-fns/locale";
 
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import useUbicacionFilters from "../useUbicacionFilters";
-import AppDataGrid from "../common/AppDataGrid.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import useUbicacionFilters from "@/components/useUbicacionFilters.js";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 import VistaPreviaPDFOrdenCompra from "@/features/orden-compra/OrdenCompraPdfPreview.jsx";
 
-export default function RE_ordenCompra() {
+export default function ReporteOrdenCompra() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";

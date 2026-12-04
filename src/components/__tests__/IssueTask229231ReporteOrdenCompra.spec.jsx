@@ -4,11 +4,17 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import axios from "../axiosConfig";
 
+const mockHttp = {
+  get: vi.fn(),
+  post: vi.fn(),
+};
+
 vi.mock("../axiosConfig", () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-  },
+  default: mockHttp,
+}));
+
+vi.mock("@/lib/http.js", () => ({
+  default: mockHttp,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -22,7 +28,7 @@ vi.mock("react-date-range", () => ({
   DateRange: () => <div data-testid="mock-date-range" />,
 }));
 
-vi.mock("../common/AppDataGrid.jsx", () => ({
+vi.mock("@/components/common/AppDataGrid.jsx", () => ({
   default: ({ rows = [], columns = [], paginationModel, setPaginationModel }) => (
     <div data-testid="mock-app-data-grid">
       <div data-testid="pagination-controls">
@@ -52,7 +58,7 @@ vi.mock("../common/AppDataGrid.jsx", () => ({
   ),
 }));
 
-import RE_ordenCompra from "../RE_oc/re_oc";
+import ReporteOrdenCompra from "../../features/re-orden-compra/ReporteOrdenCompra.jsx";
 import VistaPreviaPDFOrdenCompra from "../../features/orden-compra/OrdenCompraPdfPreview.jsx";
 
 describe("HU-041.1 & HU-041.2 - Reporte de Orden de Compra y Resumen de Totales", () => {
@@ -189,11 +195,11 @@ describe("HU-041.1 & HU-041.2 - Reporte de Orden de Compra y Resumen de Totales"
     });
   });
 
-  describe("HU-041.1 & HU-041.2: Integración en RE_ordenCompra", () => {
+  describe("HU-041.1 & HU-041.2: Integración en ReporteOrdenCompra", () => {
     it("5. Búsqueda y apertura de resumen desde resultados generales", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <RE_ordenCompra />
+          <ReporteOrdenCompra />
         </ThemeProvider>
       );
 
@@ -229,7 +235,7 @@ describe("HU-041.1 & HU-041.2 - Reporte de Orden de Compra y Resumen de Totales"
     it("6. Exportación en PDF mediante POST /v2/report/orden-compra/exportar?formato=PDF", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <RE_ordenCompra />
+          <ReporteOrdenCompra />
         </ThemeProvider>
       );
 
@@ -251,7 +257,7 @@ describe("HU-041.1 & HU-041.2 - Reporte de Orden de Compra y Resumen de Totales"
     it("7. Exportación en Excel mediante POST /v2/report/orden-compra/exportar?formato=XLSX", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <RE_ordenCompra />
+          <ReporteOrdenCompra />
         </ThemeProvider>
       );
 
@@ -273,7 +279,7 @@ describe("HU-041.1 & HU-041.2 - Reporte de Orden de Compra y Resumen de Totales"
     it("8. Paginación server-side y cambio de filas por página en Orden de Compra", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <RE_ordenCompra />
+          <ReporteOrdenCompra />
         </ThemeProvider>
       );
 

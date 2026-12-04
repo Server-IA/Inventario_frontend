@@ -5,7 +5,7 @@ import OrdenCompraForm from "./OrdenCompraForm.jsx";
 import OrdenCompraGrid from "./OrdenCompraGrid.jsx";
 import OrdenCompraArticuloForm from "./OrdenCompraArticuloForm.jsx";
 import OrdenCompraArticuloGrid from "./OrdenCompraArticuloGrid.jsx";
-import ReOC from "@/components/RE_oc/re_oc.jsx";
+import ReporteOrdenCompra from "@/features/re-orden-compra/ReporteOrdenCompra.jsx";
 import { Box, Typography, Button, Dialog, useTheme } from "@mui/material";
 
 export default function OrdenCompra() {
@@ -283,7 +283,7 @@ export default function OrdenCompra() {
         fullWidth
         maxWidth="lg"
       >
-        <ReOC setOpen={setSearchDialogOpen} />
+        <ReporteOrdenCompra setOpen={setSearchDialogOpen} />
       </Dialog>
 
       <MessageSnackBar message={message} setMessage={setMessage} />

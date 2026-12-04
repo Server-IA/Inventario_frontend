@@ -37,6 +37,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte pedido        |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte orden compra  |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -248,7 +251,7 @@ import TipoEvaluacion from "@/features/tipo-evaluacion/TipoEvaluacion.jsx";
 import ReportePedido from "@/features/re-pedido/ReportePedido.jsx";
 import RE_kardex from "../RKardex/Rkardex.jsx";
 import RE_productoVencimiento from "../RE_pv/re_pvn.jsx";
-import RE_ordenCompra from "../RE_oc/re_oc.jsx";
+import ReporteOrdenCompra from "@/features/re-orden-compra/ReporteOrdenCompra.jsx";
 import RE_fc from "../RE_fc/re_fc.jsx";
 import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
 import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto.jsx";
@@ -484,7 +487,7 @@ export const components = {
   RE_pedido: ReportePedido,
   RE_kardex: RE_kardex,
   RE_pv: RE_productoVencimiento,
-  RE_oc: RE_ordenCompra,
+  RE_oc: ReporteOrdenCompra,
   RE_fc: RE_fc,
   tipo_unidad: TipoUnidad,
   "tipo-costo-indirecto": TipoCostoIndirecto,
