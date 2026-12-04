@@ -216,7 +216,7 @@ import Proveedor from "@/features/proveedor/Proveedor.jsx";
 import MediaCard from "../MediaCard.jsx";
 import OrdenCompra from "../OrdenCompra/OrdenCompra.jsx";
 import Ocupacion from "@/features/ocupacion/Ocupacion.jsx";
-import EvaluacionItem from "../Evaluacion_item/Evaluacion_item.jsx";
+import EvaluacionItem from "@/features/evaluacion-item/EvaluacionItem.jsx";
 import Grupo from "@/features/grupo/Grupo.jsx";
 import Movimiento from "@/features/movimiento/Movimiento.jsx";
 import Proceso from "@/features/proceso/Proceso.jsx";

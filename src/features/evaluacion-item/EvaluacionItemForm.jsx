@@ -1,3 +1,15 @@
+/*=============================================================================
+ Nombre del archivo : EvaluacionItemForm.jsx
+ Descripcion        : Formulario modal del modulo de items de evaluacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | evaluacion item.                              |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import {
   Button, TextField, Dialog, DialogActions,
@@ -8,7 +20,7 @@ import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
-export default function FormEvaluacionItem({
+export default function EvaluacionItemForm({
   onAdd,
   onUpdate,
   onDelete,

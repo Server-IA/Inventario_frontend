@@ -1,6 +1,18 @@
+/*=============================================================================
+ Nombre del archivo : EvaluacionItem.jsx
+ Descripcion        : Modulo principal para la gestion de items de evaluacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/            |
+ |            |         |                      | evaluacion-item.                              |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import FormEvaluacionItem from "./FormEvaluacionItem.jsx";
-import GridEvaluacionItem from "./GridEvaluacionItem.jsx";
+import EvaluacionItemForm from "./EvaluacionItemForm.jsx";
+import EvaluacionItemGrid from "./EvaluacionItemGrid.jsx";
 
 export default function EvaluacionItem() {
   const [items, setItems] = useState([]);
@@ -42,14 +54,14 @@ export default function EvaluacionItem() {
   return (
     <div style={{ padding: "2rem" }}>
       <h1>Ítems de Evaluación</h1>
-      <FormEvaluacionItem
+      <EvaluacionItemForm
         onAdd={handleAdd}
         onUpdate={handleUpdate}
         onDelete={handleDelete}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
       />
-      <GridEvaluacionItem
+      <EvaluacionItemGrid
         items={items}
         onEdit={setSelectedRow}
       />

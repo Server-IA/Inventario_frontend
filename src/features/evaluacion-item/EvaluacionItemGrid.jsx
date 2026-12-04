@@ -1,9 +1,20 @@
-// src/components/Evaluacion/GridEvaluacionItem.jsx
+/*=============================================================================
+ Nombre del archivo : EvaluacionItemGrid.jsx
+ Descripcion        : Grilla del modulo de items de evaluacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de evaluacion   |
+ |            |         |                      | item.                                         |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 
-export default function GridEvaluacionItem({
+export default function EvaluacionItemGrid({
   // Datos
   items = [],
 
@@ -99,7 +110,7 @@ export default function GridEvaluacionItem({
   );
 }
 
-GridEvaluacionItem.propTypes = {
+EvaluacionItemGrid.propTypes = {
   items: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
