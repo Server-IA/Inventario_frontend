@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormCriterioEvaluacion from "./FormCriterioEvaluacion.jsx";
-import GridCriterioEvaluacion from "./GridCriterioEvaluacion.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import CriterioEvaluacionForm from "./CriterioEvaluacionForm.jsx";
+import CriterioEvaluacionGrid from "./CriterioEvaluacionGrid.jsx";
 
 export default function CriterioEvaluacion() {
   const [selectedRow, setSelectedRow] = useState({});
@@ -54,7 +54,7 @@ export default function CriterioEvaluacion() {
       <h1>Criterios de Evaluación</h1>
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormCriterioEvaluacion
+      <CriterioEvaluacionForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow || {}}
@@ -63,7 +63,7 @@ export default function CriterioEvaluacion() {
         reloadData={() => reloadData(page, pageSize)}
       />
 
-      <GridCriterioEvaluacion
+      <CriterioEvaluacionGrid
         rows={rows}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

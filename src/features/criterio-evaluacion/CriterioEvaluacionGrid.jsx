@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridCriterioEvaluacion({ rows = [], selectedRow = {}, setSelectedRow = () => {} }) {
+export default function CriterioEvaluacionGrid({ rows = [], selectedRow = {}, setSelectedRow = () => {} }) {
   const [paginationModel, setPaginationModel] = useState({ pageSize: 5, page: 0 });
 
   const columns = [
@@ -36,7 +36,7 @@ export default function GridCriterioEvaluacion({ rows = [], selectedRow = {}, se
   );
 }
 
-GridCriterioEvaluacion.propTypes = {
+CriterioEvaluacionGrid.propTypes = {
   rows: PropTypes.array.isRequired,
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,

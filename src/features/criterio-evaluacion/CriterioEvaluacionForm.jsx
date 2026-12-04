@@ -1,14 +1,14 @@
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent,
   DialogContentText, DialogTitle, TextField, FormControl,
   InputLabel, Select, MenuItem
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons.jsx";
 
-export default function FormCriterioEvaluacion({
+export default function CriterioEvaluacionForm({
   selectedRow, setSelectedRow, setMessage, reloadData, open, setOpen
 }) {
   const [methodName, setMethodName] = React.useState("");
@@ -191,7 +191,7 @@ export default function FormCriterioEvaluacion({
   );
 }
 
-FormCriterioEvaluacion.propTypes = {
+CriterioEvaluacionForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,
