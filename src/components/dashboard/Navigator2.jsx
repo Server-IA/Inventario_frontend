@@ -34,6 +34,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra orden compra          |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte pedido        |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -242,7 +245,7 @@ import TipoInventario from "@/features/tipo-inventario/TipoInventario.jsx";
 import Inventario from "@/features/inventario/Inventario.jsx";
 import IngredientePresentacionProducto from "@/features/ingrediente-presentacion-producto/IngredientePresentacionProducto.jsx";
 import TipoEvaluacion from "@/features/tipo-evaluacion/TipoEvaluacion.jsx";
-import Re_pedido from "../RE_pedido/re_pv.jsx";
+import ReportePedido from "@/features/re-pedido/ReportePedido.jsx";
 import RE_kardex from "../RKardex/Rkardex.jsx";
 import RE_productoVencimiento from "../RE_pv/re_pvn.jsx";
 import RE_ordenCompra from "../RE_oc/re_oc.jsx";
@@ -478,7 +481,7 @@ export const components = {
   tipo_inventario: TipoInventario,
   Inventario: Inventario,
   IngredientePresentacionProducto: IngredientePresentacionProducto,
-  RE_pedido: Re_pedido,
+  RE_pedido: ReportePedido,
   RE_kardex: RE_kardex,
   RE_pv: RE_productoVencimiento,
   RE_oc: RE_ordenCompra,

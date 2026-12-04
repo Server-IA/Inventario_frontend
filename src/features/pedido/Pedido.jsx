@@ -5,7 +5,7 @@ import PedidoForm from "./PedidoForm.jsx";
 import PedidoGrid from "./PedidoGrid.jsx";
 import PedidoArticuloGrid from "./PedidoArticuloGrid.jsx";
 import PedidoArticuloForm from "./PedidoArticuloForm.jsx";
-import RePV from "@/components/RE_pedido/re_pv.jsx";
+import ReportePedido from "@/features/re-pedido/ReportePedido.jsx";
 import { Box, Typography, Button, Dialog, useTheme } from "@mui/material";
 
 export default function Pedido() {
@@ -336,7 +336,7 @@ const loadArticulos = async (pedidoId) => {
       )}
 
       <Dialog open={searchDialogOpen} onClose={() => setSearchDialogOpen(false)} fullWidth maxWidth="lg">
-        <RePV setOpen={setSearchDialogOpen} />
+        <ReportePedido setOpen={setSearchDialogOpen} />
       </Dialog>
 
       <MessageSnackBar message={message} setMessage={setMessage} />

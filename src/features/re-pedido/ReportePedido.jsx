@@ -1,10 +1,13 @@
 /*=============================================================================
- Nombre del archivo : re_pv.jsx (Reporte de Pedido)
+ Nombre del archivo : ReportePedido.jsx
  Descripcion        : Módulo de Reportes de Pedidos Internos.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte pedido a      |
+ |            |         |                      | src/features.               |
  +------------+---------+----------------------+-----------------------------+
  | 2026-07-09 | 0.4.0   | Jeisson Sanchez      | Refactor UI/UX filtros, HU  |
  +------------+---------+----------------------+-----------------------------+
@@ -39,12 +42,12 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { es, enUS } from "date-fns/locale";
 
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import useUbicacionFilters from "../useUbicacionFilters";
-import AppDataGrid from "../common/AppDataGrid.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import useUbicacionFilters from "@/components/useUbicacionFilters.js";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 
-export default function RE_pedido() {
+export default function ReportePedido() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
