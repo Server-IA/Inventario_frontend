@@ -39,8 +39,8 @@ import { useTranslation } from "react-i18next";
 
 import Login from "@/features/seguridad/Login.jsx";
 import Register from "@/features/seguridad/Register.jsx";
-import ProfileMenu from "../ProfileMenu";
-import Inicio from "../Inicio.jsx";
+import ProfileMenu from "@/features/perfil/ProfileMenu.jsx";
+import Inicio from "@/features/seguridad/Inicio.jsx";
 import { useThemeToggle } from "./ThemeToggleProvider";
 
 const APPBAR_GREEN = "#114232";

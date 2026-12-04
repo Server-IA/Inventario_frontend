@@ -9,7 +9,7 @@ import {
   Typography,
   Alert,
 } from "@mui/material";
-import axios from "./axiosConfig";
+import axios from "@/components/axiosConfig.js";
 
 export default function ChangeLogoDialog({
   open = false,

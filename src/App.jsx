@@ -25,7 +25,6 @@ import { useLocation } from "react-router-dom";
 
 import AppBarComponent from "./components/dashboard/AppBarComponent.jsx";
 import Copyright from "./components/dashboard/Copyright";
-import Inicio from "./components/Inicio.jsx";
 import Contenido from "./components/dashboard/Contenido.jsx";
 import Navigator2 from "./components/dashboard/Navigator2.jsx";
 
@@ -33,6 +32,7 @@ import Verify from "@/features/seguridad/Verify.jsx";
 import FormRegistroPersona from "@/features/seguridad/FormRegistroPersona.jsx";
 import FormRegistroEmpresa from "@/features/seguridad/FormRegistroEmpresa.jsx";
 import ChangePasswordInitial from "@/features/seguridad/ChangePasswordInitial.jsx";
+import Inicio from "@/features/seguridad/Inicio.jsx";
 
 const APPBAR_GREEN = "#0F2327";
 const APPBAR_HEIGHT = 72;

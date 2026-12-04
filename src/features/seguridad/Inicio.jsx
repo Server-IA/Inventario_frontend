@@ -1,4 +1,4 @@
-// src/components/Inicio.jsx
+// src/features/seguridad/Inicio.jsx
 import React, { useEffect, useCallback, useRef, useState } from 'react';
 import {
   Box,
@@ -26,14 +26,14 @@ import Register from '@/features/seguridad/Register.jsx';
 import ResetPassword from '@/features/seguridad/ResetPassword.jsx';
 
 // Imágenes (desde public/images/carousel)
-import img1 from '../assets/carousel/img1.webp';
-import img2 from '../assets/carousel/img2.webp';
-import img3 from '../assets/carousel/img3.webp';
-import img4 from '../assets/carousel/img4.webp';
-import img5 from '../assets/carousel/img5.webp';
+import img1 from '@/assets/carousel/img1.webp';
+import img2 from '@/assets/carousel/img2.webp';
+import img3 from '@/assets/carousel/img3.webp';
+import img4 from '@/assets/carousel/img4.webp';
+import img5 from '@/assets/carousel/img5.webp';
 
 // Estructura/medidas del carrusel
-import './diseño/inicio-embla.css';
+import './inicio-embla.css';
 
 const IMAGES = [img1, img2, img3, img4, img5];
 

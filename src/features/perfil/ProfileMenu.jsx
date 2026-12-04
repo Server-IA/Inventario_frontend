@@ -7,6 +7,8 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
  | 2026-05-08 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra perfil                |
+ |            |         |                      | a src/features/perfil.      |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -18,9 +20,9 @@ import React, { useState, useEffect } from "react";
 import { Button, Menu, MenuItem, Divider, Box, Typography } from "@mui/material";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import ChangePasswordDialog from "@/features/seguridad/ChangePasswordDialog.jsx";
-import MessageSnackBar from "./MessageSnackBar";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
 import Login from "@/features/seguridad/Login.jsx";
-import RoleSwitcherModal from "./RoleSwitcherModal";
+import RoleSwitcherModal from "./RoleSwitcherModal.jsx";
 import ChangeLogoDialog from "./ChangeLogoDialog.jsx";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
