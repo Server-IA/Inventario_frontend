@@ -1,10 +1,10 @@
-// src/components/Inventario/GridInventario.jsx
+// src/features/inventario/InventarioGrid.jsx
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridInventario({
+export default function InventarioGrid({
   // Datos
   inventarios = [],
 
@@ -90,7 +90,7 @@ export default function GridInventario({
   );
 }
 
-GridInventario.propTypes = {
+InventarioGrid.propTypes = {
   inventarios: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormInventario from "./FormInventario";
-import GridInventario from "./GridInventario";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import InventarioForm from "./InventarioForm.jsx";
+import InventarioGrid from "./InventarioGrid.jsx";
 import { Box, Typography, Button, Tooltip, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 // Modal genérico de filtros + loaders
-import CrudFilterModal from "../common/CrudFilterModal";
-import { makeLoaders, unwrap as unwrapPage } from "../common/filtersLoaders";
+import CrudFilterModal from "@/components/common/CrudFilterModal.jsx";
+import { makeLoaders, unwrap as unwrapPage } from "@/components/common/filtersLoaders.js";
 
 export default function Inventario() {
   // ===========================
@@ -266,10 +266,10 @@ export default function Inventario() {
       </Box>
 
       {/* Grid de inventarios */}
-      <GridInventario inventarios={inventarios} setSelectedRow={setSelectedRow} />
+      <InventarioGrid inventarios={inventarios} setSelectedRow={setSelectedRow} />
 
       {/* Formulario modal */}
-      <FormInventario
+      <InventarioForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}

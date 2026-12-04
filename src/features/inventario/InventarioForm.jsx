@@ -1,13 +1,13 @@
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent,
   DialogContentText, DialogTitle, TextField, FormControl,
   InputLabel, Select, MenuItem
 } from "@mui/material";
 
-export default function FormInventario({ 
+export default function InventarioForm({ 
   open = false,
   setOpen = () => {},
   formMode = "create",
@@ -182,7 +182,7 @@ export default function FormInventario({
   );
 }
 
-FormInventario.propTypes = {
+InventarioForm.propTypes = {
   open: PropTypes.bool,
   setOpen: PropTypes.func,
   formMode: PropTypes.string,

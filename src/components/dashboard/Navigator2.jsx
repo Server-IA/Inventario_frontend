@@ -25,6 +25,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido cotizacion     |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra inventario            |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -230,7 +233,7 @@ import Ingrediente from "@/features/ingrediente/Ingrediente.jsx";
 import Seccion from "@/features/seccion/Seccion.jsx";
 import Subseccion from "@/features/subseccion/Subseccion.jsx";
 import TipoInventario from "@/features/tipo-inventario/TipoInventario.jsx";
-import Inventario from "../Inventario/Inventario.jsx";
+import Inventario from "@/features/inventario/Inventario.jsx";
 import IngredientePresentacionProducto from "@/features/ingrediente-presentacion-producto/IngredientePresentacionProducto.jsx";
 import TipoEvaluacion from "@/features/tipo-evaluacion/TipoEvaluacion.jsx";
 import Re_pedido from "../RE_pedido/re_pv.jsx";
