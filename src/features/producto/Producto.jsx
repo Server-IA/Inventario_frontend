@@ -1,9 +1,9 @@
 // src/components/Producto/Producto.jsx
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormProducto from "./FormProducto";
-import GridProducto from "./GridProducto";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import ProductoForm from "./ProductoForm.jsx";
+import ProductoGrid from "./ProductoGrid.jsx";
 
 import { Box, Stack, Button } from "@mui/material";
 import AddRounded from "@mui/icons-material/AddRounded";
@@ -226,7 +226,7 @@ export default function Producto() {
       </Stack>
 
       {/* ===== GRID ===== */}
-      <GridProducto
+      <ProductoGrid
         rows={productos}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
@@ -234,7 +234,7 @@ export default function Producto() {
       />
 
       {/* ===== FORM ===== */}
-      <FormProducto
+      <ProductoForm
         open={formOpen}
         onClose={() => setFormOpen(false)}
         initialData={editing ?? undefined}

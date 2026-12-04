@@ -194,7 +194,7 @@ import LocalizacionGeografica from "../localizacion_geografica/LocalizacionGeogr
 import Presentacionproducto from "@/features/presentacion-producto/PresentacionProducto.jsx";
 import Produccion from "@/features/produccion/Produccion.jsx";
 import Empresa from "@/features/empresa/Empresa.jsx";
-import Producto from "../producto/Producto.jsx";
+import Producto from "@/features/producto/Producto.jsx";
 import ProductoCategoria from "@/features/producto-categoria/ProductoCategoria.jsx";
 import Almacen from "@/features/almacen/Almacen.jsx";
 import Espacio from "@/features/espacio/Espacio.jsx";

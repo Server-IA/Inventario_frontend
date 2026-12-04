@@ -1,4 +1,4 @@
-// src/components/Producto/GridProducto.jsx
+// src/features/producto/ProductoGrid.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -38,7 +38,7 @@ function ProductoToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridProducto({
+export default function ProductoGrid({
   rows = [],
   loading = false,
   selectedRow = null,
@@ -137,7 +137,7 @@ export default function GridProducto({
   );
 }
 
-GridProducto.propTypes = {
+ProductoGrid.propTypes = {
   rows: PropTypes.array,
   loading: PropTypes.bool,
   selectedRow: PropTypes.object,

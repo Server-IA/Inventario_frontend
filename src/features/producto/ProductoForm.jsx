@@ -31,7 +31,7 @@ const emptyForm = {
   esOrganico: false,
 };
 
-export default function FormProducto({
+export default function ProductoForm({
   open,
   onClose,
   initialData = null,
