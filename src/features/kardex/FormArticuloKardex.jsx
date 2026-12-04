@@ -26,7 +26,7 @@ import {
 } from "@mui/material";
 import PropTypes from "prop-types";
 import { alpha, useTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { resolveArticuloKardexId } from "./utils/kardexFormatters";
 
 const getDialogUi = (theme) => {

@@ -1,5 +1,5 @@
 /*=============================================================================
-Nombre del archivo : kardex.jsx
+Nombre del archivo : Kardex.jsx
 Descripcion        : Vista principal del modulo de Kardex.
 ===============================================================================
 CONTROL DE CAMBIOS
@@ -8,10 +8,11 @@ CONTROL DE CAMBIOS
 +------------+---------+----------------------+----------------------------------------------+
 | 2026-09-11 | 0.4.0   | Cesar Medina         | Aplica estilo visual consistente a modales.  |
 | 2026-09-11 | 0.4.0   | Cesar Medina         | Refuerza estilo visible del modal reportes.  |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Kardex a src/features.                 |
 +------------+---------+----------------------+----------------------------------------------+
 =============================================================================*/
 import React, { useState } from "react";
-import MessageSnackBar from "../MessageSnackBar";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
 import GridKardex from "./GridKardex";
 import ReporteKardex from "@/features/re-kardex/ReporteKardex.jsx";
 import {
@@ -29,7 +30,7 @@ import { useKardexAuth } from "./hooks/useKardexAuth";
 import { useKardexData } from "./hooks/useKardexData";
 import { useKardexFilters } from "./hooks/useKardexFilters";
 import { KardexFormsContainer } from "./KardexFormsContainer";
-import SectionHeader from "../common/SectionHeader";
+import SectionHeader from "@/components/common/SectionHeader.jsx";
 import { DEFAULT_FILTERS } from "./constants/kardexConstants";
 
 const getDialogUi = (theme) => {

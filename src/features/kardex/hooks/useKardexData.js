@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import axios from "../../axiosConfig";
+import axios from "@/lib/http.js";
 import { toArray } from "../utils/kardexFormatters";
 import { MAX_RECORDS } from "../constants/kardexConstants";
 
@@ -56,7 +56,7 @@ export const useKardexData = () => {
                 empresas: empresasMerged,
             });
         } catch (e) {
-            console.error("Error cargando cat·logos:", e);
+            console.error("Error cargando cat√°logos:", e);
             setCatalogs({
                 almacenes: [],
                 producciones: [],

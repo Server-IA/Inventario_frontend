@@ -49,6 +49,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte kardex        |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Kardex                |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -239,7 +242,7 @@ import TipoBloque from "@/features/tipo-bloque/TipoBloque.jsx";
 import TipoSedes from "@/features/tipo-sede/TipoSede.jsx";
 import TipoEspacio from "@/features/tipo-espacio/TipoEspacio.jsx";
 import Pedido from "@/features/pedido/Pedido.jsx";
-import kardex from "../Kardex/kardex.jsx";
+import Kardex from "@/features/kardex/Kardex.jsx";
 import Rol from "@/features/rol/Rol.jsx";
 import TipoIdentificacion from "@/features/tipo-identificacion/TipoIdentificacion.jsx";
 import Proveedor from "@/features/proveedor/Proveedor.jsx";
@@ -479,7 +482,7 @@ export const components = {
   persona: Persona,
   pedido: Pedido,
   empresa: Empresa,
-  kardex: kardex,
+  kardex: Kardex,
   media_card: MediaCard,
   evaluacion_item: EvaluacionItem,
   OrdenCompra: OrdenCompra,

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { esES } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
-import AppDataGrid from "../common/AppDataGrid";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 import { resolveArticuloKardexId } from "./utils/kardexFormatters";
 
 const LS_KEY = "gridArticuloKardex:columnVisibility:v1";

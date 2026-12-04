@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Button, Stack } from "@mui/material";
 import FormKardex from "./FormKardex";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { resolveKardexId } from "./utils/kardexFormatters";
-import GridActionBar from "../common/GridActionBar";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
 
 export function KardexFormsContainer({
   selectedRow,

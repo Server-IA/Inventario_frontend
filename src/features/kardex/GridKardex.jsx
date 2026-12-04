@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { esES } from "@mui/x-data-grid";
-import AppDataGrid from "../common/AppDataGrid";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 import { safeDateTime, formatEstado, resolveKardexId } from "./utils/kardexFormatters";
 
 const LS_KEY = "gridKardex:columnVisibility:v1";

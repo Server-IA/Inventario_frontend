@@ -32,13 +32,13 @@ import {
 import PropTypes from "prop-types";
 import SearchIcon from "@mui/icons-material/Search";
 import { alpha, useTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import * as Yup from "yup";
 import GridArticuloKardex from "./GridArticuloKardex";
 import { resolveKardexId } from "./utils/kardexFormatters";
 import { canSaveKardex, resolveMovementTypeId, shouldResetEditLoading } from "./utils/kardexEditSession";
-import AppDataGrid from "../common/AppDataGrid";
-import GridActionBar from "../common/GridActionBar";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
 
 const numberRequired = (msg, opts = {}) => {
   let y = Yup.number().typeError(msg).required(msg);
