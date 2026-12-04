@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Ingrediente.jsx
+ Descripcion        : Modulo principal para la gestion de ingredientes.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/ingrediente.|
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormIngrediente from "./FormIngrediente";
-import GridIngrediente from "./GridIngrediente";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import IngredienteForm from "./IngredienteForm.jsx";
+import IngredienteGrid from "./IngredienteGrid.jsx";
 
 export default function Ingrediente() {
   const [selectedRow, setSelectedRow] = useState({});
@@ -72,7 +83,7 @@ export default function Ingrediente() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormIngrediente
+      <IngredienteForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow || {}}
@@ -81,7 +92,7 @@ export default function Ingrediente() {
         reloadData={reloadData}
       />
 
-      <GridIngrediente
+      <IngredienteGrid
         rows={ingredientes}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

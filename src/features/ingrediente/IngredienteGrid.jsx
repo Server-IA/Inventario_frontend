@@ -1,10 +1,20 @@
-// src/components/Ingrediente/GridIngrediente.jsx
+/*=============================================================================
+ Nombre del archivo : IngredienteGrid.jsx
+ Descripcion        : Grilla del modulo de ingredientes.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de ingrediente. |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridIngrediente({
+export default function IngredienteGrid({
   // Datos
   rows = [],
 
@@ -85,7 +95,7 @@ export default function GridIngrediente({
   );
 }
 
-GridIngrediente.propTypes = {
+IngredienteGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

@@ -220,7 +220,7 @@ import EvaluacionItem from "../Evaluacion_item/Evaluacion_item.jsx";
 import Grupo from "@/features/grupo/Grupo.jsx";
 import Movimiento from "@/features/movimiento/Movimiento.jsx";
 import Proceso from "../Proceso/Proceso.jsx";
-import Ingrediente from "../ingrediente/ingrediente.jsx";
+import Ingrediente from "@/features/ingrediente/Ingrediente.jsx";
 import Seccion from "../seccion/Seccion.jsx";
 import Subseccion from "../subseccion/subseccion.jsx";
 import TipoInventario from "@/features/tipo-inventario/TipoInventario.jsx";

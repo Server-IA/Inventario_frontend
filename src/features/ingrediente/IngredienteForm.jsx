@@ -1,7 +1,18 @@
-// src/components/ingrediente/FormIngrediente.jsx
+/*=============================================================================
+ Nombre del archivo : IngredienteForm.jsx
+ Descripcion        : Formulario modal del modulo de ingredientes.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | ingrediente.                                  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -9,11 +20,11 @@ import {
   DialogContent,
   DialogTitle,
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import BaseFormCampos from "../common/BaseFormCampos";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import BaseFormCampos from "@/components/common/BaseFormCampos";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormIngrediente({
+export default function IngredienteForm({
   selectedRow,
   setSelectedRow,
   setMessage,
@@ -177,7 +188,7 @@ export default function FormIngrediente({
   );
 }
 
-FormIngrediente.propTypes = {
+IngredienteForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,
