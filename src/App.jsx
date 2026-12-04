@@ -8,6 +8,8 @@ CONTROL DE CAMBIOS
 +------------+---------+----------------------+-----------------------------+
 | 2026-06-03 | 0.4.0   | Jeisson Sanchez      |  Reestructuracion de paises.       |
 | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Registrar módulo TipoCostoIndirecto (HU-044). |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra seguridad             |
+|            |         |                      | a src/features.             |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useState } from "react";
@@ -26,9 +28,9 @@ import Contenido from "./components/dashboard/Contenido.jsx";
 import Navigator2 from "./components/dashboard/Navigator2.jsx";
 
 import Verify from "./components/Verify.jsx";
-import FormRegistroPersona from "./components/seguridad/FormRegistroPersona";
-import FormRegistroEmpresa from "./components/seguridad/FormRegistroEmpresa.jsx";
-import ChangePasswordInitial from "./components/seguridad/ChangePasswordInitial.jsx";
+import FormRegistroPersona from "@/features/seguridad/FormRegistroPersona.jsx";
+import FormRegistroEmpresa from "@/features/seguridad/FormRegistroEmpresa.jsx";
+import ChangePasswordInitial from "@/features/seguridad/ChangePasswordInitial.jsx";
 
 const APPBAR_GREEN = "#0F2327";
 const APPBAR_HEIGHT = 72;

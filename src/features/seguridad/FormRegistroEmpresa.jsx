@@ -1,13 +1,13 @@
-import Contenido from '../dashboard/Contenido.jsx';
+import Contenido from '@/components/dashboard/Contenido.jsx';
 import * as React from 'react';
 import {
   Button, TextField, FormControl, InputLabel, MenuItem, Select,
   Typography, Container, Box, useTheme, Grid, Alert
 } from '@mui/material';
-import { SiteProps } from '../dashboard/SiteProps.jsx';
-import axios from '../axiosConfig.js';
+import { SiteProps } from '@/components/dashboard/SiteProps.jsx';
+import axios from '@/lib/http.js';
 import { useNavigate } from 'react-router-dom';
-import { validateCamposBase } from "../utils/validations";
+import { validateCamposBase } from "@/components/utils/validations.js";
 
 
 // helper para leer estado desde un JWT si te lo devuelven

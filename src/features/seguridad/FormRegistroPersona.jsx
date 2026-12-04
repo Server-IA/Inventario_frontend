@@ -3,10 +3,10 @@ import {
   Button, TextField, MenuItem,
   Typography, Box, Container, useTheme
 } from '@mui/material';
-import FormRegistroEmpresa from "../seguridad/FormRegistroEmpresa";
+import FormRegistroEmpresa from "./FormRegistroEmpresa.jsx";
 import { Grid, Alert } from '@mui/material';
-import axios from "../axiosConfig";
-import { validateCamposBase } from "../utils/validations";
+import axios from "@/lib/http.js";
+import { validateCamposBase } from "@/components/utils/validations.js";
 
 export default function FormRegistroPersona(props) {
   const theme = useTheme();
