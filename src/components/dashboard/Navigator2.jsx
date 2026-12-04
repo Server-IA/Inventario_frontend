@@ -31,6 +31,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido                |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra orden compra          |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -226,7 +229,7 @@ import Rol from "@/features/rol/Rol.jsx";
 import TipoIdentificacion from "@/features/tipo-identificacion/TipoIdentificacion.jsx";
 import Proveedor from "@/features/proveedor/Proveedor.jsx";
 import MediaCard from "../MediaCard.jsx";
-import OrdenCompra from "../OrdenCompra/OrdenCompra.jsx";
+import OrdenCompra from "@/features/orden-compra/OrdenCompra.jsx";
 import Ocupacion from "@/features/ocupacion/Ocupacion.jsx";
 import EvaluacionItem from "@/features/evaluacion-item/EvaluacionItem.jsx";
 import Grupo from "@/features/grupo/Grupo.jsx";

@@ -53,7 +53,7 @@ vi.mock("../common/AppDataGrid.jsx", () => ({
 }));
 
 import RE_ordenCompra from "../RE_oc/re_oc";
-import VistaPreviaPDFOrdenCompra from "../OrdenCompra/vistapreviapdfordencompra";
+import VistaPreviaPDFOrdenCompra from "../../features/orden-compra/OrdenCompraPdfPreview.jsx";
 
 describe("HU-041.1 & HU-041.2 - Reporte de Orden de Compra y Resumen de Totales", () => {
   const theme = createTheme({ palette: { mode: "light" } });

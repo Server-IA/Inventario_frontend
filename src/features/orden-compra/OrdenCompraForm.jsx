@@ -1,7 +1,7 @@
 // 🔥 ESTE ES EL FORMULARIO FINAL SIN LÓGICA DE “ENVIAR AL PROVEEDOR”
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -15,7 +15,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons.jsx";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
@@ -48,7 +48,7 @@ const OrdenCompraSchema = Yup.object().shape({
 
 const ESTADO_ACTIVO_ID = 23;
 
-export default function FormOrdenCompra({
+export default function OrdenCompraForm({
   setMessage,
   selectedRow,
   setSelectedRow,
@@ -339,7 +339,7 @@ export default function FormOrdenCompra({
   );
 }
 
-FormOrdenCompra.propTypes = {
+OrdenCompraForm.propTypes = {
   setMessage: PropTypes.func.isRequired,
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,

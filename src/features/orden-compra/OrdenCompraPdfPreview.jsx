@@ -1,5 +1,5 @@
 /*=============================================================================
- Nombre del archivo : vistapreviapdfordencompra.jsx
+ Nombre del archivo : OrdenCompraPdfPreview.jsx
  Descripcion        : Tarjeta de resumen de totales y detalles de Orden de Compra.
 ===============================================================================
  CONTROL DE CAMBIOS

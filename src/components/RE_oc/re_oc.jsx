@@ -47,7 +47,7 @@ import axios from "../axiosConfig";
 import MessageSnackBar from "../MessageSnackBar";
 import useUbicacionFilters from "../useUbicacionFilters";
 import AppDataGrid from "../common/AppDataGrid.jsx";
-import VistaPreviaPDFOrdenCompra from "../OrdenCompra/vistapreviapdfordencompra";
+import VistaPreviaPDFOrdenCompra from "@/features/orden-compra/OrdenCompraPdfPreview.jsx";
 
 export default function RE_ordenCompra() {
   const { t, i18n } = useTranslation();

@@ -16,7 +16,7 @@ function Toolbar() {
   );
 }
 
-export default function GridArticuloOrdenCompra({
+export default function OrdenCompraArticuloGrid({
   items = [],
   selectedRow = null,        // lo puedes seguir recibiendo si lo usas en el padre
   setSelectedRow,
@@ -126,7 +126,7 @@ export default function GridArticuloOrdenCompra({
   );
 }
 
-GridArticuloOrdenCompra.propTypes = {
+OrdenCompraArticuloGrid.propTypes = {
   items: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useMemo } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormOrdenCompra from "./FormOrdenCompra";
-import GridOrdenCompra from "./GridOrdenCompra";
-import FormArticuloOrdenCompra from "./FormArticuloOrdenCompra";
-import GridArticuloOrdenCompra from "./GridArticuloOrdenCompra";
-import ReOC from "../RE_oc/re_oc";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import OrdenCompraForm from "./OrdenCompraForm.jsx";
+import OrdenCompraGrid from "./OrdenCompraGrid.jsx";
+import OrdenCompraArticuloForm from "./OrdenCompraArticuloForm.jsx";
+import OrdenCompraArticuloGrid from "./OrdenCompraArticuloGrid.jsx";
+import ReOC from "@/components/RE_oc/re_oc.jsx";
 import { Box, Typography, Button, Dialog, useTheme } from "@mui/material";
 
 export default function OrdenCompra() {
@@ -221,7 +221,7 @@ export default function OrdenCompra() {
           </Button>
         </Box>
 
-        <FormOrdenCompra
+        <OrdenCompraForm
           selectedRow={selectedRow}
           setSelectedRow={setSelectedRow}
           reloadData={reloadData}
@@ -232,7 +232,7 @@ export default function OrdenCompra() {
           <Typography variant="h6" gutterBottom>
             Lista de Órdenes de Compra
           </Typography>
-          <GridOrdenCompra
+          <OrdenCompraGrid
   ordenes={ordenes}
   rowCount={rowCount}
   loading={loading}
@@ -255,7 +255,7 @@ export default function OrdenCompra() {
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
             <Typography variant="h6">Artículos de la Orden de Compra seleccionada</Typography>
             <Box display="flex" gap={2}>
-              <FormArticuloOrdenCompra
+              <OrdenCompraArticuloForm
                 selectedRow={selectedArticulo}
                 ordenCompraId={selectedRow.id}
                 setSelectedRow={setSelectedArticulo}
@@ -265,7 +265,7 @@ export default function OrdenCompra() {
             </Box>
           </Box>
 
-          <GridArticuloOrdenCompra
+          <OrdenCompraArticuloGrid
             items={articuloItems}
             setSelectedRow={setSelectedArticulo}
             presentacionesMap={presentacionesMap}

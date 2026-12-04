@@ -4,8 +4,8 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   Button, TextField, FormControl, InputLabel, Select, MenuItem
 } from "@mui/material";
-import axios from "../axiosConfig";
-import StackButtons from "../StackButtons";
+import axios from "@/lib/http.js";
+import StackButtons from "@/components/StackButtons.jsx";
 import * as Yup from "yup";
 
 // ======== Validación ========
@@ -38,7 +38,7 @@ const isSqlSuspicious = (val) => {
   ].some(tok => s.includes(tok));
 };
 
-export default function FormArticuloOrdenCompra({
+export default function OrdenCompraArticuloForm({
   selectedRow,
   setSelectedRow,
   setMessage,

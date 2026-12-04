@@ -7,7 +7,7 @@ import {
   GridToolbarFilterButton,
   esES,
 } from "@mui/x-data-grid";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
 function CustomToolbar() {
   return (
@@ -17,7 +17,7 @@ function CustomToolbar() {
   );
 }
 
-export default function GridOrdenCompra({
+export default function OrdenCompraGrid({
   ordenes = [],
   rowCount,
   loading = false,
@@ -320,7 +320,7 @@ export default function GridOrdenCompra({
     </Box>
   );
 }
-GridOrdenCompra.propTypes = {
+OrdenCompraGrid.propTypes = {
   ordenes: PropTypes.array,
   rowCount: PropTypes.number,
   loading: PropTypes.bool,
