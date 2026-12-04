@@ -1,10 +1,20 @@
-// src/components/Movimiento/GridMovimineto.jsx
+/*=============================================================================
+ Nombre del archivo : MovimientoGrid.jsx
+ Descripcion        : Grilla del modulo de movimientos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de movimiento.  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridMovimineto({
+export default function MovimientoGrid({
   // Datos
   rows = [],
 
@@ -79,7 +89,7 @@ export default function GridMovimineto({
   );
 }
 
-GridMovimineto.propTypes = {
+MovimientoGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

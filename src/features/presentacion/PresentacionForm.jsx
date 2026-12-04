@@ -1,14 +1,26 @@
+/*=============================================================================
+ Nombre del archivo : PresentacionForm.jsx
+ Descripcion        : Formulario modal del modulo de presentaciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | presentacion.                                 |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import BaseFormCampos from "../common/BaseFormCampos";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import BaseFormCampos from "@/components/common/BaseFormCampos";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormPresentacion({
+export default function PresentacionForm({
   open,
   setOpen,
   selectedRow,
@@ -160,7 +172,7 @@ export default function FormPresentacion({
   );
 }
 
-FormPresentacion.propTypes = {
+PresentacionForm.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
   selectedRow: PropTypes.object.isRequired,

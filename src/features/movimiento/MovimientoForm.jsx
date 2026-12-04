@@ -1,14 +1,26 @@
+/*=============================================================================
+ Nombre del archivo : MovimientoForm.jsx
+ Descripcion        : Formulario modal del modulo de movimientos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | movimiento.                                   |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button, Dialog, DialogActions, DialogContent,
   DialogContentText, DialogTitle, TextField, FormControl,
   InputLabel, Select, MenuItem
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons";
 
-import { validateCamposBase } from "../utils/validations";
+import { validateCamposBase } from "@/components/utils/validations";
 
 export default function FormMovimiento({ selectedRow, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = React.useState(false);

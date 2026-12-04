@@ -1,9 +1,21 @@
+/*=============================================================================
+ Nombre del archivo : PresentacionGrid.jsx
+ Descripcion        : Grilla del modulo de presentaciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de              |
+ |            |         |                      | presentacion.                                 |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridPresentacion({ rows = [], selectedRow = {}, setSelectedRow = () => {} }) {
+export default function PresentacionGrid({ rows = [], selectedRow = {}, setSelectedRow = () => {} }) {
   const [paginationModel, setPaginationModel] = useState({
     pageSize: 5,
     page: 0,
@@ -43,7 +55,7 @@ export default function GridPresentacion({ rows = [], selectedRow = {}, setSelec
   );
 }
 
-GridPresentacion.propTypes = {
+PresentacionGrid.propTypes = {
   rows: PropTypes.array.isRequired,
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,

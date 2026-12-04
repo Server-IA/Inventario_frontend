@@ -204,7 +204,7 @@ import Marca from "@/features/marca/Marca.jsx";
 import Unidad from "@/features/unidad/Unidad.jsx";
 import TipoMovimiento from "@/features/tipo-movimiento/TipoMovimiento.jsx";
 import TipoProduccion from "@/features/tipo-produccion/TipoProduccion.jsx";
-import Presentacion from "../Presentacion/Presentacion.jsx";
+import Presentacion from "@/features/presentacion/Presentacion.jsx";
 import TipoBloque from "@/features/tipo-bloque/TipoBloque.jsx";
 import TipoSedes from "@/features/tipo-sede/TipoSede.jsx";
 import TipoEspacio from "@/features/tipo-espacio/TipoEspacio.jsx";
@@ -218,7 +218,7 @@ import OrdenCompra from "../OrdenCompra/OrdenCompra.jsx";
 import Ocupacion from "@/features/ocupacion/Ocupacion.jsx";
 import EvaluacionItem from "../Evaluacion_item/Evaluacion_item.jsx";
 import Grupo from "@/features/grupo/Grupo.jsx";
-import Movimineto from "../Movimiento/Movimiento.jsx";
+import Movimiento from "@/features/movimiento/Movimiento.jsx";
 import Proceso from "../Proceso/Proceso.jsx";
 import Ingrediente from "../ingrediente/ingrediente.jsx";
 import Seccion from "../seccion/Seccion.jsx";
@@ -455,7 +455,7 @@ export const components = {
   OrdenCompra: OrdenCompra,
   Ocupacion: Ocupacion,
   grupo: Grupo,
-  movimiento: Movimineto,
+  movimiento: Movimiento,
   Proceso: Proceso,
   ingrediente: Ingrediente,
   seccion: Seccion,

@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Presentacion.jsx
+ Descripcion        : Modulo principal para la gestion de presentaciones.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/presentacion.|
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormPresentacion from "./FormPresentacion";
-import GridPresentacion from "./GridPresentacion";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import PresentacionForm from "./PresentacionForm.jsx";
+import PresentacionGrid from "./PresentacionGrid.jsx";
 
 export default function Presentacion() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -39,7 +50,7 @@ export default function Presentacion() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormPresentacion
+      <PresentacionForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -48,7 +59,7 @@ export default function Presentacion() {
         reloadData={reloadData}
       />
 
-      <GridPresentacion
+      <PresentacionGrid
         rows={presentaciones}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
