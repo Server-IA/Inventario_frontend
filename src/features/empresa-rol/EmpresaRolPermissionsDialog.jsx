@@ -18,7 +18,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTheme, alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 
-export default function ModalVerPermisos({
+export default function EmpresaRolPermissionsDialog({
   open,
   onClose,
   permisos = [],
@@ -167,7 +167,7 @@ export default function ModalVerPermisos({
   );
 }
 
-ModalVerPermisos.propTypes = {
+EmpresaRolPermissionsDialog.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   permisos: PropTypes.array,

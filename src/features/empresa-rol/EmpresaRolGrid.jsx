@@ -2,9 +2,9 @@ import React from "react";
 import PropTypes from "prop-types";
 import { Chip } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
-import AppDataGrid from "../common/AppDataGrid.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 
-export default function GridEmpresaRol({
+export default function EmpresaRolGrid({
   rows,
   loading,
   selectedRow,
@@ -129,7 +129,7 @@ return (
 );
 }
 
-GridEmpresaRol.propTypes = {
+EmpresaRolGrid.propTypes = {
   rows: PropTypes.array,
   loading: PropTypes.bool,
   selectedRow: PropTypes.object,

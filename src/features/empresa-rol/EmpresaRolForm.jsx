@@ -1,5 +1,5 @@
 /*=============================================================================
-Nombre del archivo : FormEmpresaRol.jsx
+Nombre del archivo : EmpresaRolForm.jsx
 Descripción        : Formulario modal para crear y editar asignaciones de Empresa Rol.
 ===============================================================================
 CONTROL DE CAMBIOS
@@ -15,7 +15,7 @@ CONTROL DE CAMBIOS
 =============================================================================*/
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Dialog,
   DialogTitle,
@@ -39,7 +39,7 @@ import { useTheme, alpha } from "@mui/material/styles";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
 
-export default function FormEmpresaRol({
+export default function EmpresaRolForm({
   open,
   setOpen,
   selectedRow,
@@ -713,7 +713,7 @@ const subsistemasAgrupados = agruparPorSubsistema(modulos);
   );
 }
 
-FormEmpresaRol.propTypes = {
+EmpresaRolForm.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
   selectedRow: PropTypes.shape({

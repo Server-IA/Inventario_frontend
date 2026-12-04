@@ -237,7 +237,7 @@ import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCosto
 import Estado from "@/features/estado/Estado.jsx";
 import PedidoCotizacion from "../p_cotizacion/PedidoCotizacion.jsx";
 import Usuario from "../Usuario/Usuario.jsx";
-import EmpresaRol from "../EmpresaRol/EmpresaRol.jsx";
+import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 // ImÃ¡genes
 import img1 from "/images/cards/1.jpg";
 import img2 from "/images/cards/2.jpg";

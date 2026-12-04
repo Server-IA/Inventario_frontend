@@ -26,14 +26,14 @@ import {
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { useTheme, alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar.jsx";
-import FormEmpresaRol from "./FormEmpresaRol.jsx";
-import ModalVerPermisos from "./ModalVerPermisos";
-import SectionHeader from "../common/SectionHeader.jsx";
-import GridActionBar from "../common/GridActionBar.jsx";
-import AppDataGrid from "../common/AppDataGrid.jsx";
-import CrudFilterModal from "../common/CrudFilterModal.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import EmpresaRolForm from "./EmpresaRolForm.jsx";
+import EmpresaRolPermissionsDialog from "./EmpresaRolPermissionsDialog.jsx";
+import SectionHeader from "@/components/common/SectionHeader.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import CrudFilterModal from "@/components/common/CrudFilterModal.jsx";
 
 const SYSTEM_ROLE_REGEX = /(ROLE_ADMINISTRADOR_SISTEMA|ADMINISTRADOR[_\s-]*SISTEMA|ADMIN\s*SISTEMA)/i;
 
@@ -525,7 +525,7 @@ export default function EmpresaRol() {
         }
       />
 
-      <FormEmpresaRol
+      <EmpresaRolForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -537,7 +537,7 @@ export default function EmpresaRol() {
         isSystemAdmin={isSystemAdmin}
       />
 
-      <ModalVerPermisos
+      <EmpresaRolPermissionsDialog
         open={modalPermisosOpen}
         onClose={() => setModalPermisosOpen(false)}
         permisos={selectedRow?.permisos || []}
