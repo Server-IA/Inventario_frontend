@@ -43,6 +43,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte factura       |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte vencimiento   |
+ |            |         |                      | de producto a src/features. |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -253,7 +256,7 @@ import IngredientePresentacionProducto from "@/features/ingrediente-presentacion
 import TipoEvaluacion from "@/features/tipo-evaluacion/TipoEvaluacion.jsx";
 import ReportePedido from "@/features/re-pedido/ReportePedido.jsx";
 import RE_kardex from "../RKardex/Rkardex.jsx";
-import RE_productoVencimiento from "../RE_pv/re_pvn.jsx";
+import ReporteProductoVencimiento from "@/features/re-producto-vencimiento/ReporteProductoVencimiento.jsx";
 import ReporteOrdenCompra from "@/features/re-orden-compra/ReporteOrdenCompra.jsx";
 import ReporteFactura from "@/features/re-factura/ReporteFactura.jsx";
 import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
@@ -489,7 +492,7 @@ export const components = {
   IngredientePresentacionProducto: IngredientePresentacionProducto,
   RE_pedido: ReportePedido,
   RE_kardex: RE_kardex,
-  RE_pv: RE_productoVencimiento,
+  RE_pv: ReporteProductoVencimiento,
   RE_oc: ReporteOrdenCompra,
   RE_fc: ReporteFactura,
   tipo_unidad: TipoUnidad,

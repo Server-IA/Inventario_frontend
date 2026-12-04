@@ -1,10 +1,13 @@
 /*=============================================================================
- Nombre del archivo : re_pvn.jsx
+ Nombre del archivo : ReporteProductoVencimiento.jsx
  Descripcion        : Módulo de Reportes de Vencimiento de Productos.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte vencimiento   |
+ |            |         |                      | de producto a src/features. |
  +------------+---------+----------------------+-----------------------------+
  | 2026-07-09 | 0.4.0   | Jeisson Sanchez      | Refactor UI/UX filtros, HU  |
  +------------+---------+----------------------+-----------------------------+
@@ -40,12 +43,12 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { es, enUS } from "date-fns/locale";
 
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import useUbicacionFilters from "../useUbicacionFilters";
-import AppDataGrid from "../common/AppDataGrid.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import useUbicacionFilters from "@/components/useUbicacionFilters.js";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 
-export default function RE_productoVencimiento() {
+export default function ReporteProductoVencimiento() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
