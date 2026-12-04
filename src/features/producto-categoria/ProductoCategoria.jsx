@@ -1,8 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : ProductoCategoria.jsx
+ Descripcion        : Modulo principal para la gestion de categorias de producto.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a                          |
+ |            |         |                      | src/features/producto-categoria.              |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormProductoCategoria from "./FormProductoCategoria";
-import GridProductoCategoria from "./GridProductoCategoria";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import ProductoCategoriaForm from "./ProductoCategoriaForm.jsx";
+import ProductoCategoriaGrid from "./ProductoCategoriaGrid.jsx";
 
 export default function ProductoCategoria() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -38,7 +50,7 @@ export default function ProductoCategoria() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormProductoCategoria
+      <ProductoCategoriaForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}
@@ -47,7 +59,7 @@ export default function ProductoCategoria() {
         reloadData={reloadData}
       />
 
-      <GridProductoCategoria
+      <ProductoCategoriaGrid
         rows={categorias}
         selectedRow={selectedRow}
         setSelectedRow={(row) => {

@@ -1,14 +1,26 @@
+/*=============================================================================
+ Nombre del archivo : PresentacionProductoForm.jsx
+ Descripcion        : Formulario modal del modulo de producto presentacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | producto presentacion.                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, Button, FormControl, InputLabel, Select, MenuItem, Grid, FormHelperText, FormControlLabel, Switch
 } from "@mui/material";
-import StackButtons from "../StackButtons";
-import { validateCamposBase } from "../utils/validations";
+import StackButtons from "@/components/StackButtons";
+import { validateCamposBase } from "@/components/utils/validations";
 
-export default function FormPresentacionproducto({
+export default function PresentacionProductoForm({
   selectedRow = {},
   setSelectedRow = () => {},
   setMessage = () => {},
@@ -308,7 +320,7 @@ export default function FormPresentacionproducto({
   );
 }
 
-FormPresentacionproducto.propTypes = {
+PresentacionProductoForm.propTypes = {
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

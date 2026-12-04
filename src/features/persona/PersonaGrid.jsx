@@ -1,4 +1,14 @@
-// src/components/Persona/GridPersona.jsx
+/*=============================================================================
+ Nombre del archivo : PersonaGrid.jsx
+ Descripcion        : Grilla del modulo de personas.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de persona.     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -43,7 +53,7 @@ function PersonaToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridPersona({
+export default function PersonaGrid({
   // Datos
   personas = [],
 
@@ -190,7 +200,7 @@ export default function GridPersona({
   );
 }
 
-GridPersona.propTypes = {
+PersonaGrid.propTypes = {
   personas: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

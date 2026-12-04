@@ -1,4 +1,15 @@
-// src/components/Presentacionproducto/GridPresentacionproducto.jsx
+/*=============================================================================
+ Nombre del archivo : PresentacionProductoGrid.jsx
+ Descripcion        : Grilla del modulo de producto presentacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de              |
+ |            |         |                      | producto presentacion.                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -38,7 +49,7 @@ function PPToolbar({ onResetColumns }) {
   );
 }
 
-export default function GridPresentacionproducto({
+export default function PresentacionProductoGrid({
   // nombres nuevos (preferidos)
   rows,
   onPaginationModelChange,
@@ -241,7 +252,7 @@ export default function GridPresentacionproducto({
   );
 }
 
-GridPresentacionproducto.propTypes = {
+PresentacionProductoGrid.propTypes = {
   // nuevos
   rows: PropTypes.array,
   onPaginationModelChange: PropTypes.func,

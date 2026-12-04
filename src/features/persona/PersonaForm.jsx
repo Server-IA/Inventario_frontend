@@ -1,6 +1,17 @@
+/*=============================================================================
+ Nombre del archivo : PersonaForm.jsx
+ Descripcion        : Formulario modal del modulo de personas.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de persona. |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -15,9 +26,9 @@ import {
   MenuItem,
   FormHelperText,
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons";
 
-export default function FormPersona({ selectedRow, setSelectedRow, setMessage, reloadData }) {
+export default function PersonaForm({ selectedRow, setSelectedRow, setMessage, reloadData }) {
   const [open, setOpen] = React.useState(false);
   const [methodName, setMethodName] = React.useState("");
 
@@ -480,7 +491,7 @@ export default function FormPersona({ selectedRow, setSelectedRow, setMessage, r
   );
 }
 
-FormPersona.propTypes = {
+PersonaForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

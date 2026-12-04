@@ -1,8 +1,19 @@
+/*=============================================================================
+ Nombre del archivo : Persona.jsx
+ Descripcion        : Modulo principal para la gestion de personas.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/persona.    |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormPersona from "./FormPersona";
-import GridPersona from "./GridPersona";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import PersonaForm from "./PersonaForm.jsx";
+import PersonaGrid from "./PersonaGrid.jsx";
 
 export default function Persona() {
   const [selectedRow, setSelectedRow] = useState({ id: 0 });
@@ -43,13 +54,13 @@ export default function Persona() {
     <div>
       <h1>Gestión de Personas</h1>
       <MessageSnackBar message={message} setMessage={setMessage} />
-      <FormPersona
+      <PersonaForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={reloadData}
       />
-      <GridPersona
+      <PersonaGrid
         personas={personas}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

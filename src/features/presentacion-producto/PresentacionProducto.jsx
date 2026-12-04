@@ -1,9 +1,20 @@
-// src/components/Presentacionproducto.jsx
+/*=============================================================================
+ Nombre del archivo : PresentacionProducto.jsx
+ Descripcion        : Modulo principal para la gestion de producto presentacion.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a                          |
+ |            |         |                      | src/features/presentacion-producto.           |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormPresentacionproducto from "./FormPresentacionproducto";
-import GridPresentacionproducto from "./GridPresentacionproducto";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import PresentacionProductoForm from "./PresentacionProductoForm.jsx";
+import PresentacionProductoGrid from "./PresentacionProductoGrid.jsx";
 
 // Convierte respuesta en array: [], {content:[]}, {data:[]}
 const toList = (data) =>
@@ -19,7 +30,7 @@ const toList = (data) =>
 const labelOf = (obj) =>
   obj?.nombre ?? obj?.name ?? obj?.descripcion ?? `#${obj?.id ?? ""}`;
 
-export default function Presentacionproducto() {
+export default function PresentacionProducto() {
   const [selectedRow, setSelectedRow] = useState({});
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
   const [rows, setRows] = useState([]);
@@ -109,14 +120,14 @@ export default function Presentacionproducto() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormPresentacionproducto
+      <PresentacionProductoForm
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
         setMessage={setMessage}
         reloadData={() => reloadData(paginationModel.page, paginationModel.pageSize)}
       />
 
-      <GridPresentacionproducto
+      <PresentacionProductoGrid
         rows={rows}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}

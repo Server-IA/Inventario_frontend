@@ -1,8 +1,20 @@
+/*=============================================================================
+ Nombre del archivo : IngredientePresentacionProducto.jsx
+ Descripcion        : Modulo principal para la gestion de ingrediente presentacion producto.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features y se        |
+ |            |         |                      | estandarizan imports.                         |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar.jsx";
-import FormIngredientePresentacionP from "./FormIngredientePresentacionP.jsx";
-import GridIngredientePresentacionP from "./GridIngredientePresentacionP.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import IngredientePresentacionProductoForm from "./IngredientePresentacionProductoForm.jsx";
+import IngredientePresentacionProductoGrid from "./IngredientePresentacionProductoGrid.jsx";
 import { Box, Typography, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
@@ -283,7 +295,7 @@ export default function IngredientePresentacionProducto() {
         </Button>
       </Box>
 
-      <GridIngredientePresentacionP
+      <IngredientePresentacionProductoGrid
         rows={rowsConJoin}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
@@ -296,7 +308,7 @@ export default function IngredientePresentacionProducto() {
         onRowsPerPageChange={handleChangeRowsPerPage}
       />
 
-      <FormIngredientePresentacionP
+      <IngredientePresentacionProductoForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow}

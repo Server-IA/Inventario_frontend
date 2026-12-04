@@ -1,10 +1,21 @@
-// src/components/ProductoCategoria/GridProductoCategoria.jsx
+/*=============================================================================
+ Nombre del archivo : ProductoCategoriaGrid.jsx
+ Descripcion        : Grilla del modulo de categorias de producto.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de categoria    |
+ |            |         |                      | de producto.                                  |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridProductoCategoria({
+export default function ProductoCategoriaGrid({
   // Datos
   rows = [],
 
@@ -81,7 +92,7 @@ export default function GridProductoCategoria({
   );
 }
 
-GridProductoCategoria.propTypes = {
+ProductoCategoriaGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,

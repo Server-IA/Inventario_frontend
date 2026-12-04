@@ -1,7 +1,18 @@
-// src/components/IngredientePP/FormIngredientePresentacionP.jsx
+/*=============================================================================
+ Nombre del archivo : IngredientePresentacionProductoForm.jsx
+ Descripcion        : Formulario modal del modulo de ingrediente presentacion producto.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ |            |         |                      | ingrediente presentacion producto.            |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Dialog,
   DialogTitle,
@@ -16,7 +27,7 @@ import {
   FormHelperText,
 } from "@mui/material";
 
-export default function FormIngredientePresentacionP({
+export default function IngredientePresentacionProductoForm({
   open = false,
   setOpen = () => {},
   selectedRow = null,
@@ -320,7 +331,7 @@ export default function FormIngredientePresentacionP({
   );
 }
 
-FormIngredientePresentacionP.propTypes = {
+IngredientePresentacionProductoForm.propTypes = {
   open: PropTypes.bool,
   setOpen: PropTypes.func,
   selectedRow: PropTypes.object,

@@ -1,4 +1,15 @@
-// src/components/IngredientePP/GridIngredientePresentacionP.jsx
+/*=============================================================================
+ Nombre del archivo : IngredientePresentacionProductoGrid.jsx
+ Descripcion        : Grilla del modulo de ingrediente presentacion producto.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de              |
+ |            |         |                      | ingrediente presentacion producto.            |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -54,7 +65,7 @@ IngredientePPToolbar.propTypes = {
 };
 
 /* ---------- Grid principal ---------- */
-export default function GridIngredientePresentacionP({
+export default function IngredientePresentacionProductoGrid({
   rows = [],
   selectedRow = null,
   setSelectedRow = () => {},
@@ -209,7 +220,7 @@ export default function GridIngredientePresentacionP({
   );
 }
 
-GridIngredientePresentacionP.propTypes = {
+IngredientePresentacionProductoGrid.propTypes = {
   rows: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func,
