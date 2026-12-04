@@ -27,7 +27,7 @@ import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useTranslation } from "react-i18next";
 import axios from "./components/axiosConfig";
-import Login from "./components/Login";
+import Login from "@/features/seguridad/Login.jsx";
 
 export default function ForgotPassword({ setCurrentModule }) {
   const { t } = useTranslation();

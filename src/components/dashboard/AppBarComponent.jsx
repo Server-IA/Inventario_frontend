@@ -37,8 +37,8 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "react-i18next";
 
-import Login from "../Login";
-import Register from "../Register";
+import Login from "@/features/seguridad/Login.jsx";
+import Register from "@/features/seguridad/Register.jsx";
 import ProfileMenu from "../ProfileMenu";
 import Inicio from "../Inicio.jsx";
 import { useThemeToggle } from "./ThemeToggleProvider";

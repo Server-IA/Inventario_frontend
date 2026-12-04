@@ -12,7 +12,7 @@ vi.mock("../components/axiosConfig", () => ({
 }));
 
 // Mock the Login component since ForgotPassword imports it for navigation
-vi.mock("../components/Login", () => ({
+vi.mock("../features/seguridad/Login.jsx", () => ({
   default: () => <div data-testid="mock-login">Login Component</div>,
 }));
 

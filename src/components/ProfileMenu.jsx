@@ -19,7 +19,7 @@ import { Button, Menu, MenuItem, Divider, Box, Typography } from "@mui/material"
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import ChangePasswordDialog from "./ChangePasswordDialog";
 import MessageSnackBar from "./MessageSnackBar";
-import Login from "./Login";
+import Login from "@/features/seguridad/Login.jsx";
 import RoleSwitcherModal from "./RoleSwitcherModal";
 import ChangeLogoDialog from "./ChangeLogoDialog.jsx";
 import { useLocation } from "react-router-dom";

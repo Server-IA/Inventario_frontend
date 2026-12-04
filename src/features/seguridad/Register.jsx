@@ -8,6 +8,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-05-08 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
  | 2026-09-08 | 0.4.0   | Jeisson Sanchez      | [Issue #288] Contraste en modo oscuro y navegación a Login. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra register              |
+|            |         |                      | a src/features/seguridad.   |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -31,8 +33,8 @@ import { useTheme, alpha } from "@mui/material/styles";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
-import { resolveAppLanguage } from "../i18n.js";
-import Login from "./Login";
+import { resolveAppLanguage } from "@/i18n.js";
+import Login from "./Login.jsx";
 
 export default function Register(props) {
   const { t } = useTranslation();

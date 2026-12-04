@@ -21,8 +21,8 @@ import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 
 // Navegación a pantallas públicas
-import Login from './Login';
-import Register from './Register';
+import Login from '@/features/seguridad/Login.jsx';
+import Register from '@/features/seguridad/Register.jsx';
 import ResetPassword from '@/features/seguridad/ResetPassword.jsx';
 
 // Imágenes (desde public/images/carousel)

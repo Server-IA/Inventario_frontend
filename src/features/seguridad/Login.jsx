@@ -8,6 +8,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-05-08 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
  | 2026-09-08 | 0.4.0   | Jeisson Sanchez      | [Issue #288] Contraste en modo oscuro y navegación a Registro. |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra login                 |
+|            |         |                      | a src/features/seguridad.   |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -28,10 +30,10 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import axios from "axios";
-import { resolveAppLanguage } from "../i18n.js";
+import { resolveAppLanguage } from "@/i18n.js";
 
-import ForgotPassword from "../ForgotPassword";
-import Register from "./Register";
+import ForgotPassword from "@/ForgotPassword.jsx";
+import Register from "./Register.jsx";
 
 // === decodeJwt robusto (base64url + normalización numérica)
 const decodeJwt = (jwt = "") => {
