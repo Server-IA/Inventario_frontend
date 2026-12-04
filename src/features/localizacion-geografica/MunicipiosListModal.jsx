@@ -9,6 +9,7 @@
  | 2026-05-23 | 1.0.0   | Jeisson Sanchez      | Creación del archivo.       |
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Ajuste i18n y estilos.      |
  | 2026-08-25 | 0.4.0   | Jeisson Sanchez      | [Issue #273] Agregar PropTypes |
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Actualiza imports compartidos tras la migración a src/features. |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -17,8 +18,8 @@ import PropTypes from "prop-types";
 import { Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useTranslation } from "react-i18next";
-import AppDataGrid from "../common/AppDataGrid.jsx";
-import GridActionBar from "../common/GridActionBar.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
 
 const INACTIVE_STATUS = "Inactivo";
 

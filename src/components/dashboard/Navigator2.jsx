@@ -16,9 +16,12 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Corrección texto menú.      |
  +------------+---------+----------------------+-----------------------------+
-| 2026-12-03 | 0.4.0   | Cesar Medina         | Migra almacen y marca a     |
-|            |         |                      | src/features.               |
-+------------+---------+----------------------+-----------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Migra almacen y marca a     |
+ |            |         |                      | src/features.               |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra localizacion          |
+ |            |         |                      | geografica a src/features.  |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -190,7 +193,7 @@ import axios from "../axiosConfig.js";
 import { useTranslation } from "react-i18next";
 import CategoriaEstado from "@/features/categoria-estado/CategoriaEstado.jsx";
 import Persona from "@/features/persona/Persona.jsx";
-import LocalizacionGeografica from "../localizacion_geografica/LocalizacionGeografica";
+import LocalizacionGeografica from "@/features/localizacion-geografica/LocalizacionGeografica.jsx";
 import Presentacionproducto from "@/features/presentacion-producto/PresentacionProducto.jsx";
 import Produccion from "@/features/produccion/Produccion.jsx";
 import Empresa from "@/features/empresa/Empresa.jsx";

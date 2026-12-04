@@ -9,6 +9,7 @@
  | 2026-05-23 | 1.0.0   | Jeisson Sanchez      | Creación del archivo.       |
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Ajuste i18n y estilos.      |
  | 2026-08-25 | 0.4.0   | Jeisson Sanchez      | [Issue #273] Conectar modulo a endpoints reales de backend |
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra el dominio a src/features y actualiza imports compartidos. |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -17,12 +18,12 @@ import { Box, Button, MenuItem, Select, Tooltip } from "@mui/material";
 import { Add, Check, Close, Edit } from "@mui/icons-material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
 
-import AppDataGrid from "../common/AppDataGrid.jsx";
-import GridActionBar from "../common/GridActionBar.jsx";
-import SectionHeader from "../common/SectionHeader.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
+import SectionHeader from "@/components/common/SectionHeader.jsx";
 import ConfirmInactivateModal from "./ConfirmInactivateModal";
 import DepartamentoModal from "./DepartamentoModal";
 import FiltroModal from "./FiltroModal";
