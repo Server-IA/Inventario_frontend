@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import { useNavigate } from "react-router-dom";
 
 import {

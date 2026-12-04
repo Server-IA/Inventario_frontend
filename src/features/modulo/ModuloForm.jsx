@@ -5,9 +5,9 @@ import {
   Checkbox, FormControlLabel,
   Box, Typography
 } from "@mui/material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-export default function FormModulo({
+export default function ModuloForm({
   open,
   setOpen,
   formMode,

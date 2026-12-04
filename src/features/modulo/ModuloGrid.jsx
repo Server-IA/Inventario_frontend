@@ -3,9 +3,9 @@ import { Switch, Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { DataGrid } from "@mui/x-data-grid";
 import * as MuiIcons from "@mui/icons-material";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-export default function GridModulo({
+export default function ModuloGrid({
   modulos = {},
   setSelectedRow,
   authHeaders,

@@ -148,7 +148,7 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ViewCarouselIcon from "@mui/icons-material/ViewCarousel";
 import FactoryIcon from "@mui/icons-material/Factory";
 import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
-import modulo from "../modulo/modulos.jsx";
+import Modulo from "@/features/modulo/Modulo.jsx";
 
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 
@@ -420,7 +420,7 @@ const icons = {
 };
 
 export const components = {
-  modulo: modulo,
+  modulo: Modulo,
   EmpresaRol: EmpresaRol,
   Usuario: Usuario,
   PedidoCotizacion: PedidoCotizacion,

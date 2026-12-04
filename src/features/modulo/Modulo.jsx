@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormModulo from "./FormModulo";
-import GridModulo from "./GridModulo";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar";
+import ModuloForm from "./ModuloForm.jsx";
+import ModuloGrid from "./ModuloGrid.jsx";
 import ModuloDetalleDialog from "./ModuloDetalleDialog";
 import ModuloDisponiblesMenu from "./ModuloDisponiblesMenu.jsx";
 
@@ -133,7 +133,7 @@ export default function Modulo() {
 
       </Box>
 
-      <GridModulo
+      <ModuloGrid
         modulos={modulos}
         setSelectedRow={setSelectedRow}
         reloadData={reloadData}
@@ -142,7 +142,7 @@ export default function Modulo() {
         loading={loading}
       />
 
-      <FormModulo
+      <ModuloForm
         open={formOpen}
         setOpen={setFormOpen}
         formMode={formMode}
