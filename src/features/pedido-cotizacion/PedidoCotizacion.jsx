@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
-import axios from "../axiosConfig";
-import MessageSnackBar from "../MessageSnackBar";
-import FormPedidoCotizacion from "./FormPedidoCotizacion.jsx";
-import GridPedidoCotizacion from "./GridPedidoCotizacion.jsx";
+import axios from "@/lib/http.js";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import PedidoCotizacionForm from "./PedidoCotizacionForm.jsx";
+import PedidoCotizacionGrid from "./PedidoCotizacionGrid.jsx";
 
 export default function PedidoCotizacion() {
   const [selectedRow, setSelectedRow] = useState({});
@@ -73,7 +73,7 @@ export default function PedidoCotizacion() {
 
       <MessageSnackBar message={message} setMessage={setMessage} />
 
-      <FormPedidoCotizacion
+      <PedidoCotizacionForm
         open={formOpen}
         setOpen={setFormOpen}
         selectedRow={selectedRow || {}}
@@ -84,7 +84,7 @@ export default function PedidoCotizacion() {
         proveedores={proveedores}
       />
 
-      <GridPedidoCotizacion
+      <PedidoCotizacionGrid
         rows={rows}
         setSelectedRow={setSelectedRow}
       />

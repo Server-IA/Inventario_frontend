@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function GridPedidoCotizacion({
+export default function PedidoCotizacionGrid({
   rows = [],
   setSelectedRow = () => {},
 }) {
@@ -67,7 +67,7 @@ export default function GridPedidoCotizacion({
   );
 }
 
-GridPedidoCotizacion.propTypes = {
+PedidoCotizacionGrid.propTypes = {
   rows: PropTypes.array.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
 };

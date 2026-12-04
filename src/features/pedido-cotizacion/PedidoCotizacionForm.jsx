@@ -1,6 +1,6 @@
 import * as React from "react";
 import PropTypes from "prop-types";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 import {
   Button,
   Dialog,
@@ -15,7 +15,7 @@ import {
   MenuItem,
   FormHelperText,
 } from "@mui/material";
-import StackButtons from "../StackButtons";
+import StackButtons from "@/components/StackButtons.jsx";
 
 // Estados fijos: activo / inactivo
 const estados = [
@@ -23,7 +23,7 @@ const estados = [
   { id: 2, nombre: "Inactivo" },
 ];
 
-export default function FormPedidoCotizacion({
+export default function PedidoCotizacionForm({
   selectedRow,
   setSelectedRow,
   setMessage,
@@ -353,7 +353,7 @@ export default function FormPedidoCotizacion({
   );
 }
 
-FormPedidoCotizacion.propTypes = {
+PedidoCotizacionForm.propTypes = {
   selectedRow: PropTypes.object.isRequired,
   setSelectedRow: PropTypes.func.isRequired,
   setMessage: PropTypes.func.isRequired,

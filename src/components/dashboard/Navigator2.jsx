@@ -22,6 +22,9 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra localizacion          |
  |            |         |                      | geografica a src/features.  |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido cotizacion     |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -238,7 +241,7 @@ import RE_fc from "../RE_fc/re_fc.jsx";
 import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
 import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto.jsx";
 import Estado from "@/features/estado/Estado.jsx";
-import PedidoCotizacion from "../p_cotizacion/PedidoCotizacion.jsx";
+import PedidoCotizacion from "@/features/pedido-cotizacion/PedidoCotizacion.jsx";
 import Usuario from "../Usuario/Usuario.jsx";
 import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 // ImÃ¡genes
