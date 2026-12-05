@@ -11,6 +11,9 @@
  |            |         |                      | (HU-048.1).                 |
  | 2026-12-04 | 0.5.0   | Alexander Lozada     | Botón Agregar y formulario  |
  |            |         |                      | de registro (HU-048.2).     |
+ | 2026-12-04 | 0.6.0   | Alexander Lozada     | Botón Actualizar con la     |
+ |            |         |                      | fila seleccionada           |
+ |            |         |                      | (HU-048.3).                 |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
@@ -130,8 +133,12 @@ export default function CategoriaActividad() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       <GridActionBar
-        onAdd={() => setFormOpen(true)}
-        canUpdate={false}
+        onAdd={() => {
+          setSelectedRow(null);
+          setFormOpen(true);
+        }}
+        onUpdate={() => setFormOpen(true)}
+        canUpdate={Boolean(selectedRow)}
         showDelete={false}
         onFilters={() => setFiltersOpen(true)}
         onClearFilters={() => applyFilters(filtrosVacios)}
@@ -156,6 +163,7 @@ export default function CategoriaActividad() {
       <FormCategoriaActividad
         open={formOpen}
         setOpen={setFormOpen}
+        selectedRow={selectedRow}
         setMessage={setMessage}
         onSaved={() => {
           setSelectedRow(null);
