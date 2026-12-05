@@ -138,6 +138,7 @@
     },
     "form": {
       "title": "New Activity Category",
+      "editTitle": "Update Activity Category",
       "fields": {
         "nombre": "Name",
         "descripcion": "Description"
@@ -154,6 +155,7 @@
     "messages": {
       "listError": "The activity category list could not be loaded. Please try again later.",
       "created": "The activity category was registered successfully.",
+      "updated": "The activity category was updated successfully.",
       "saveError": "The activity category could not be saved. Please try again later."
     }
   }

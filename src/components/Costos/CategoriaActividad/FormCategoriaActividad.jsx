@@ -8,6 +8,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-12-04 | 0.5.0   | Alexander Lozada     | Registro de categoría de    |
  |            |         |                      | actividad (HU-048.2).       |
+ | 2026-12-04 | 0.6.0   | Alexander Lozada     | Modo edición con datos      |
+ |            |         |                      | precargados (HU-048.3).     |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useState } from "react";
@@ -31,8 +33,9 @@ import {
   parseServerError,
 } from "./categoriaActividadValidation";
 
-export default function FormCategoriaActividad({ open, setOpen, setMessage, onSaved }) {
+export default function FormCategoriaActividad({ open, setOpen, selectedRow = null, setMessage, onSaved }) {
   const { t } = useTranslation();
+  const isEdit = Boolean(selectedRow?.id);
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [formAlert, setFormAlert] = useState("");
@@ -40,10 +43,14 @@ export default function FormCategoriaActividad({ open, setOpen, setMessage, onSa
 
   useEffect(() => {
     if (!open) return;
-    setForm(emptyForm);
+    setForm(
+      isEdit
+        ? { nombre: selectedRow.nombre || "", descripcion: selectedRow.descripcion || "" }
+        : emptyForm
+    );
     setErrors({});
     setFormAlert("");
-  }, [open]);
+  }, [open, isEdit, selectedRow]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -74,11 +81,14 @@ export default function FormCategoriaActividad({ open, setOpen, setMessage, onSa
     setFormAlert("");
 
     try {
-      const { data } = await axios.post("/v1/categorias-actividad", buildPayload(form));
+      const payload = buildPayload(form);
+      const { data } = isEdit
+        ? await axios.put(`/v1/categorias-actividad/${selectedRow.id}`, payload)
+        : await axios.post("/v1/categorias-actividad", payload);
       setMessage({
         open: true,
         severity: "success",
-        text: data?.mensaje || t("costos.categoriaActividad.messages.created"),
+        text: data?.mensaje || t(`costos.categoriaActividad.messages.${isEdit ? "updated" : "created"}`),
       });
       setOpen(false);
       onSaved?.();
@@ -100,7 +110,9 @@ export default function FormCategoriaActividad({ open, setOpen, setMessage, onSa
       fullWidth
       PaperProps={{ component: "form", onSubmit: handleSubmit, noValidate: true }}
     >
-      <DialogTitle>{t("costos.categoriaActividad.form.title")}</DialogTitle>
+      <DialogTitle>
+        {t(isEdit ? "costos.categoriaActividad.form.editTitle" : "costos.categoriaActividad.form.title")}
+      </DialogTitle>
 
       <DialogContent dividers>
         {formAlert && (
@@ -161,6 +173,7 @@ export default function FormCategoriaActividad({ open, setOpen, setMessage, onSa
 FormCategoriaActividad.propTypes = {
   open: PropTypes.bool.isRequired,
   setOpen: PropTypes.func.isRequired,
+  selectedRow: PropTypes.object,
   setMessage: PropTypes.func.isRequired,
   onSaved: PropTypes.func,
 };
