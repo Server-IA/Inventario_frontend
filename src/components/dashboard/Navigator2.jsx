@@ -14,6 +14,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-09-25 | 0.4.0   | Alexander Lozada     | Módulo Costo Indirecto      |
  |            |         |                      | (HU-045.1).                 |
+ | 2026-12-04 | 0.4.0   | Alexander Lozada     | Módulo Categorías de        |
+ |            |         |                      | Actividad (HU-048.1).       |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
@@ -237,6 +239,7 @@ import UsuarioRoles from "../UsuarioRoles/UsuarioRoles.jsx";
 import Usuario from "../Usuario/Usuario.jsx";
 import EmpresaRol from "../EmpresaRol/EmpresaRol.jsx";
 import CostoIndirecto from "../Costos/CostoIndirecto/CostoIndirecto.jsx";
+import CategoriaActividad from "../Costos/CategoriaActividad/CategoriaActividad.jsx";
 import Rol_usuario from "../Rol_usuario/Rol_usuario.jsx";
 // ImÃ¡genes
 import img1 from "/images/cards/1.jpg";
@@ -476,6 +479,7 @@ export const components = {
   RE_fc: RE_fc,
   tipo_unidad: TipoUnida,
   "tipo-costo-indirecto": TipoCostoIndirecto,
+  "categoria-actividad": CategoriaActividad,
   CategoriaEstado: CategoriaEstado,
   rol: Rol,
 };

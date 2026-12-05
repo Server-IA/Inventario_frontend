@@ -119,5 +119,25 @@
       "duplicateName": "An indirect cost type with that name already exists for the company.",
       "hasActiveCosts": "Cannot be inactivated because it has active associated indirect costs."
     }
+  },
+  "categoriaActividad": {
+    "title": "Activity Category Management",
+    "columns": {
+      "nombre": "Name",
+      "descripcion": "Description",
+      "estado": "Status"
+    },
+    "grid": {
+      "empty": "There are no activity categories to display.",
+      "noResults": "No activity categories match the applied filters."
+    },
+    "filters": {
+      "title": "Filter activity categories",
+      "nombre": "Name",
+      "estado": "Status"
+    },
+    "messages": {
+      "listError": "The activity category list could not be loaded. Please try again later."
+    }
   }
 }
