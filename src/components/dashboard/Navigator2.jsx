@@ -59,6 +59,10 @@
  |            |         |                      | de imágenes públicas por    |
  |            |         |                      | rutas directas para tests.  |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-06 | 0.4.0   | Cesar Medina         | Ajusta las rutas de tarjetas|
+ |            |         |                      | para respetar la base pública|
+ |            |         |                      | de la aplicación.           |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -194,6 +198,19 @@ import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 
 const APPBAR_HEIGHT = 72;
 
+export const buildPublicAssetUrl = (
+  assetPath,
+  basePath =
+    (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) ||
+    process.env.PUBLIC_URL ||
+    "/",
+) => {
+  const normalizedBase = String(basePath || "/").replace(/\/+$/, "");
+  const normalizedAssetPath = String(assetPath || "").replace(/^\/+/, "");
+
+  return `${normalizedBase}/${normalizedAssetPath}`.replace(/^\/\//, "/");
+};
+
 const sidebarToBottom = keyframes`
   0% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -280,7 +297,8 @@ import Usuario from "@/features/usuario/Usuario.jsx";
 import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 import { es } from "date-fns/locale";
 
-const cardImage = (name) => `/images/cards/${name}`;
+export const cardImage = (name, basePath) =>
+  buildPublicAssetUrl(`images/cards/${name}`, basePath);
 const img1 = cardImage("1.jpg");
 const img2 = cardImage("2.jpg");
 const img3 = cardImage("3.jpg");
