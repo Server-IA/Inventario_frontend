@@ -2,18 +2,16 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../../lib/http.js";
+import axios from "@/lib/http.js";
 
-const mockHttp = {
-  get: vi.fn(),
-  post: vi.fn(),
-};
-
-vi.mock("../../lib/http.js", () => ({
-  default: mockHttp,
+const { mockHttp } = vi.hoisted(() => ({
+  mockHttp: {
+    get: vi.fn(),
+    post: vi.fn(),
+  },
 }));
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: mockHttp,
 }));
 

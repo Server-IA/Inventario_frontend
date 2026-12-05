@@ -2,9 +2,9 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(() => Promise.resolve({ data: { header: {}, data: [] } })),
     post: vi.fn(() => Promise.resolve({ data: {} })),
@@ -25,7 +25,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("../MessageSnackBar.jsx", () => ({
+vi.mock("@/components/MessageSnackBar.jsx", () => ({
   default: ({ message = {} }) =>
     message.open ? (
       <div data-testid="mock-message-snackbar" role="alert">
@@ -35,7 +35,7 @@ vi.mock("../MessageSnackBar.jsx", () => ({
 }));
 
 // Mock simple de AppDataGrid con botón para seleccionar la fila
-vi.mock("../common/AppDataGrid.jsx", () => ({
+vi.mock("@/components/common/AppDataGrid.jsx", () => ({
   default: ({ rows = [], setSelectedRow }) => (
     <div data-testid="mock-app-data-grid">
       {rows.map((row) => (

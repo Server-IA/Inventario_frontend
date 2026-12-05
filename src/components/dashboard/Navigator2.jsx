@@ -55,6 +55,10 @@
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario               |
  |            |         |                      | a src/features.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Reemplaza imports estáticos |
+ |            |         |                      | de imágenes públicas por    |
+ |            |         |                      | rutas directas para tests.  |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -274,72 +278,67 @@ import Estado from "@/features/estado/Estado.jsx";
 import PedidoCotizacion from "@/features/pedido-cotizacion/PedidoCotizacion.jsx";
 import Usuario from "@/features/usuario/Usuario.jsx";
 import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
-// ImÃ¡genes
-import img1 from "/images/cards/1.jpg";
-import img2 from "/images/cards/2.jpg";
-import img3 from "/images/cards/3.jpg";
-import img4 from "/images/cards/4.jpg";
-import img5 from "/images/cards/5.jpg";
-import img6 from "/images/cards/6.jpg";
-import img7 from "/images/cards/7.jpg";
-import img8 from "/images/cards/8.jpg";
-import img9 from "/images/cards/9.jpg";
-import img10 from "/images/cards/10.jpg";
-
-// seguridad
-import persona from "/images/cards/persona.webp";
-import rol from "/images/cards/rol.webp";
-import tipo_identificacion from "/images/cards/tipo_identificacion.webp";
-import empresa from "/images/cards/empresa.webp";
-import tipo_evaluacion from "/images/cards/tipo_evaluacion.webp";
-// parametrizaciÃ³n
-import pais from "/images/cards/pais.webp";
-import departamento from "/images/cards/departamento.webp";
-import municipio from "/images/cards/municipio.webp";
-import tipo_sede from "/images/cards/tipo_sede.webp";
-import sede from "/images/cards/sede.webp";
-import tipo_bloque from "/images/cards/tipo_bloque.webp";
-import bloque from "/images/cards/bloque.webp";
-import grupo from "/images/cards/grupo.webp";
-import tipo_espacio from "/images/cards/tipo_espacio.webp";
-import espacio from "/images/cards/espacio.webp";
-import almacen from "/images/cards/almacen.webp";
-import seccion from "/images/cards/seccion.webp";
-import subseccion from "/images/cards/subseccion.webp";
-import tip_inventario from "/images/cards/tip_inventario.webp";
-import inventario from "/images/cards/inventario.webp";
-// inventario
-import ingredienteproductopresentacion from "/images/cards/ingredienteproductopresentacion.webp";
-import presentacion_producto from "/images/cards/presentacion_producto.webp";
-import presentacion from "/images/cards/presentacion.webp";
-import producto_categoria from "/images/cards/producto_categoria.webp";
-import marca from "/images/cards/marca.webp";
-import ingrediente from "/images/cards/ingrediente.webp";
-import tipo_produccion from "/images/cards/tipo_produccion.webp";
-import produccion from "/images/cards/produccion.webp";
-import proceso from "/images/cards/proceso.webp";
-import tipo_movimiento from "/images/cards/tipo_movimiento.webp";
-import movimiento from "/images/cards/movimiento.webp";
-import unidad from "/images/cards/unidad.webp";
-import productos from "/images/cards/productos.webp";
-import proveedor from "/images/cards/proveedor.webp";
-import pedido from "/images/cards/pedido.webp";
-import orde_compra from "/images/cards/orde_compra.webp";
-import kardexx from "/images/cards/kardexx.webp";
-import ocupacion from "/images/cards/ocupacion.webp";
-// reportes
-import r_pedidoo from "/images/cards/r_pedidoo.webp";
-import r_kardexx from "/images/cards/r_kardexx.webp";
-import r_factura from "/images/cards/r_factura.webp";
-import prodcutos_vencidos from "/images/cards/prodcutos_vencidos.webp";
-import r_orden_compra from "/images/cards/r_orden_compra.webp";
-import pedido_coti from "/images/cards/pedido_coti.webp";
-import rol_empresa from "/images/cards/rol_empresa.webp";
-
-import tipo_unidad from "/images/cards/tipo_unidad.webp";
-import categoria_estado from "/images/cards/categoria_estado.webp";
-import estado from "/images/cards/estado.webp";
 import { es } from "date-fns/locale";
+
+const cardImage = (name) => `/images/cards/${name}`;
+const img1 = cardImage("1.jpg");
+const img2 = cardImage("2.jpg");
+const img3 = cardImage("3.jpg");
+const img4 = cardImage("4.jpg");
+const img5 = cardImage("5.jpg");
+const img6 = cardImage("6.jpg");
+const img7 = cardImage("7.jpg");
+const img8 = cardImage("8.jpg");
+const img9 = cardImage("9.jpg");
+const img10 = cardImage("10.jpg");
+const persona = cardImage("persona.webp");
+const rol = cardImage("rol.webp");
+const tipo_identificacion = cardImage("tipo_identificacion.webp");
+const empresa = cardImage("empresa.webp");
+const tipo_evaluacion = cardImage("tipo_evaluacion.webp");
+const pais = cardImage("pais.webp");
+const departamento = cardImage("departamento.webp");
+const municipio = cardImage("municipio.webp");
+const tipo_sede = cardImage("tipo_sede.webp");
+const sede = cardImage("sede.webp");
+const tipo_bloque = cardImage("tipo_bloque.webp");
+const bloque = cardImage("bloque.webp");
+const grupo = cardImage("grupo.webp");
+const tipo_espacio = cardImage("tipo_espacio.webp");
+const espacio = cardImage("espacio.webp");
+const almacen = cardImage("almacen.webp");
+const seccion = cardImage("seccion.webp");
+const subseccion = cardImage("subseccion.webp");
+const tip_inventario = cardImage("tip_inventario.webp");
+const inventario = cardImage("inventario.webp");
+const ingredienteproductopresentacion = cardImage("ingredienteproductopresentacion.webp");
+const presentacion_producto = cardImage("presentacion_producto.webp");
+const presentacion = cardImage("presentacion.webp");
+const producto_categoria = cardImage("producto_categoria.webp");
+const marca = cardImage("marca.webp");
+const ingrediente = cardImage("ingrediente.webp");
+const tipo_produccion = cardImage("tipo_produccion.webp");
+const produccion = cardImage("produccion.webp");
+const proceso = cardImage("proceso.webp");
+const tipo_movimiento = cardImage("tipo_movimiento.webp");
+const movimiento = cardImage("movimiento.webp");
+const unidad = cardImage("unidad.webp");
+const productos = cardImage("productos.webp");
+const proveedor = cardImage("proveedor.webp");
+const pedido = cardImage("pedido.webp");
+const orde_compra = cardImage("orde_compra.webp");
+const kardexx = cardImage("kardexx.webp");
+const ocupacion = cardImage("ocupacion.webp");
+const r_pedidoo = cardImage("r_pedidoo.webp");
+const r_kardexx = cardImage("r_kardexx.webp");
+const r_factura = cardImage("r_factura.webp");
+const prodcutos_vencidos = cardImage("prodcutos_vencidos.webp");
+const r_orden_compra = cardImage("r_orden_compra.webp");
+const pedido_coti = cardImage("pedido_coti.webp");
+const rol_empresa = cardImage("rol_empresa.webp");
+const tipo_unidad = cardImage("tipo_unidad.webp");
+const categoria_estado = cardImage("categoria_estado.webp");
+const estado = cardImage("estado.webp");
 
 const icons = {
   AccountBoxIcon: <AccountBoxIcon />,

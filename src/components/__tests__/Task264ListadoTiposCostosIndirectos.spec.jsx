@@ -2,9 +2,9 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(() => Promise.resolve({ data: { header: {}, data: [] } })),
     post: vi.fn(() => Promise.resolve({ data: {} })),
@@ -26,7 +26,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 // Mock simple de MessageSnackBar y AppDataGrid para evitar la virtualización pesada de MUI X en test
-vi.mock("../MessageSnackBar.jsx", () => ({
+vi.mock("@/components/MessageSnackBar.jsx", () => ({
   default: ({ message = {} }) =>
     message.open ? (
       <div data-testid="mock-message-snackbar" role="alert">
@@ -35,7 +35,7 @@ vi.mock("../MessageSnackBar.jsx", () => ({
     ) : null,
 }));
 
-vi.mock("../common/AppDataGrid.jsx", () => ({
+vi.mock("@/components/common/AppDataGrid.jsx", () => ({
   default: ({ rows = [], columns = [], loading = false }) => (
     <div data-testid="mock-app-data-grid">
       {loading ? (
