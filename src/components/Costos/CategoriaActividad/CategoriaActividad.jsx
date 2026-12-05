@@ -9,6 +9,8 @@
  | 2026-12-04 | 0.4.0   | Alexander Lozada     | Listado paginado con        |
  |            |         |                      | filtros por nombre y estado |
  |            |         |                      | (HU-048.1).                 |
+ | 2026-12-04 | 0.5.0   | Alexander Lozada     | Botón Agregar y formulario  |
+ |            |         |                      | de registro (HU-048.2).     |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
@@ -20,10 +22,12 @@ import GridActionBar from "../../common/GridActionBar.jsx";
 import AppDataGrid from "../../common/AppDataGrid.jsx";
 import MessageSnackBar from "../../MessageSnackBar.jsx";
 import FiltroCategoriaActividad from "./FiltroCategoriaActividad.jsx";
+import FormCategoriaActividad from "./FormCategoriaActividad.jsx";
 import { filtrosVacios, toParams, parseServerError } from "./categoriaActividadValidation";
 
 export default function CategoriaActividad() {
   const { t } = useTranslation();
+  const [formOpen, setFormOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filtros, setFiltros] = useState(filtrosVacios);
@@ -31,6 +35,7 @@ export default function CategoriaActividad() {
   const [rows, setRows] = useState([]);
   const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
 
   const params = useMemo(() => toParams(filtros), [filtros]);
@@ -65,7 +70,7 @@ export default function CategoriaActividad() {
     return () => {
       cancelled = true;
     };
-  }, [paginationModel, params, t]);
+  }, [paginationModel, params, refreshKey, t]);
 
   const applyFilters = (nuevosFiltros) => {
     setFiltros(nuevosFiltros);
@@ -125,7 +130,7 @@ export default function CategoriaActividad() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       <GridActionBar
-        canAdd={false}
+        onAdd={() => setFormOpen(true)}
         canUpdate={false}
         showDelete={false}
         onFilters={() => setFiltersOpen(true)}
@@ -147,6 +152,16 @@ export default function CategoriaActividad() {
           ))}
         </Stack>
       )}
+
+      <FormCategoriaActividad
+        open={formOpen}
+        setOpen={setFormOpen}
+        setMessage={setMessage}
+        onSaved={() => {
+          setSelectedRow(null);
+          setRefreshKey((key) => key + 1);
+        }}
+      />
 
       <FiltroCategoriaActividad
         open={filtersOpen}

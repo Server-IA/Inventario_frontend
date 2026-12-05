@@ -136,8 +136,25 @@
       "nombre": "Name",
       "estado": "Status"
     },
+    "form": {
+      "title": "New Activity Category",
+      "fields": {
+        "nombre": "Name",
+        "descripcion": "Description"
+      },
+      "helpers": {
+        "charLimit": "{{count}} / {{max}} characters"
+      },
+      "validation": {
+        "nombreRequired": "The name is required.",
+        "nombreMaxLength": "The name cannot exceed 100 characters.",
+        "descripcionMaxLength": "The description cannot exceed 1000 characters."
+      }
+    },
     "messages": {
-      "listError": "The activity category list could not be loaded. Please try again later."
+      "listError": "The activity category list could not be loaded. Please try again later.",
+      "created": "The activity category was registered successfully.",
+      "saveError": "The activity category could not be saved. Please try again later."
     }
   }
 }
