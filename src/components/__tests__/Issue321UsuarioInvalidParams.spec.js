@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveBackendMessage } from "../Usuario/Usuario";
+import { resolveBackendMessage } from "../../features/usuario/Usuario.jsx";
 
 describe("Issue #321 - Interpretación de invalid_params en errores de asignaciones", () => {
   it("Criterio QA 1: interpreta invalid_params como objeto y muestra el mensaje funcional de rol y empresa", () => {

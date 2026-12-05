@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getServerErrorMessageKey,
   parseServerError,
-} from "../Costos/TipoCostoIndirecto/tipoCostoIndirectoValidation";
+} from "@/features/costos/tipo-costo-indirecto/tipoCostoIndirectoValidation";
 
 describe("tipoCostoIndirectoValidation", () => {
   it("maps known HTTP statuses to translatable message keys", () => {
