@@ -14,10 +14,23 @@
  | 2026-12-04 | 0.6.0   | Alexander Lozada     | Botón Actualizar con la     |
  |            |         |                      | fila seleccionada           |
  |            |         |                      | (HU-048.3).                 |
+ | 2026-12-04 | 0.7.0   | Alexander Lozada     | Inactivar y activar con     |
+ |            |         |                      | ventana de confirmación     |
+ |            |         |                      | (HU-048.4).                 |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Chip, Stack } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useTranslation } from "react-i18next";
 import axios from "../../axiosConfig";
 import SectionHeader from "../../common/SectionHeader.jsx";
@@ -32,6 +45,8 @@ export default function CategoriaActividad() {
   const { t } = useTranslation();
   const [formOpen, setFormOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toggling, setToggling] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filtros, setFiltros] = useState(filtrosVacios);
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
@@ -80,6 +95,36 @@ export default function CategoriaActividad() {
     setSelectedRow(null);
     setPaginationModel((prev) => ({ ...prev, page: 0 }));
     setFiltersOpen(false);
+  };
+
+  const isSelectedActive = Number(selectedRow?.estadoId) === 1;
+  const estadoActionLabel = isSelectedActive
+    ? t("common.actions.inactivate", "Inactivar")
+    : t("common.actions.activate", "Activar");
+
+  const handleConfirmEstado = async () => {
+    setToggling(true);
+    try {
+      const { data } = await axios.patch(`/v1/categorias-actividad/${selectedRow.id}/estado`, {
+        activo: !isSelectedActive,
+      });
+      setMessage({
+        open: true,
+        severity: "success",
+        text: data?.mensaje || t("costos.categoriaActividad.messages.stateChanged"),
+      });
+      setSelectedRow(null);
+      setRefreshKey((key) => key + 1);
+    } catch (error) {
+      setMessage({
+        open: true,
+        severity: "error",
+        text: parseServerError(error).detail || t("costos.categoriaActividad.messages.stateError"),
+      });
+    } finally {
+      setConfirmOpen(false);
+      setToggling(false);
+    }
   };
 
   const columns = useMemo(
@@ -139,7 +184,9 @@ export default function CategoriaActividad() {
         }}
         onUpdate={() => setFormOpen(true)}
         canUpdate={Boolean(selectedRow)}
-        showDelete={false}
+        onDelete={() => setConfirmOpen(true)}
+        canDelete={Boolean(selectedRow)}
+        labels={{ delete: estadoActionLabel }}
         onFilters={() => setFiltersOpen(true)}
         onClearFilters={() => applyFilters(filtrosVacios)}
         hasActiveFilters={chips.length > 0}
@@ -191,6 +238,39 @@ export default function CategoriaActividad() {
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
       />
+
+      <Dialog open={confirmOpen} onClose={() => !toggling && setConfirmOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>
+          {t(
+            isSelectedActive
+              ? "costos.categoriaActividad.confirmState.inactivateTitle"
+              : "costos.categoriaActividad.confirmState.activateTitle"
+          )}
+        </DialogTitle>
+        <DialogContent dividers>
+          <Typography variant="body1">
+            {t(
+              isSelectedActive
+                ? "costos.categoriaActividad.confirmState.inactivateText"
+                : "costos.categoriaActividad.confirmState.activateText",
+              { nombre: selectedRow?.nombre || "" }
+            )}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 2.5, py: 1.5 }}>
+          <Button onClick={() => setConfirmOpen(false)} disabled={toggling} color="inherit">
+            {t("common.actions.cancel", "Cancelar")}
+          </Button>
+          <Button
+            onClick={handleConfirmEstado}
+            variant="contained"
+            color={isSelectedActive ? "error" : "success"}
+            disabled={toggling}
+          >
+            {toggling ? t("common.actions.saving", "Guardando...") : estadoActionLabel}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
