@@ -152,11 +152,19 @@
         "descripcionMaxLength": "La descripción no puede superar los 1000 caracteres."
       }
     },
+    "confirmState": {
+      "activateTitle": "Activar Categoría de Actividad",
+      "inactivateTitle": "Inactivar Categoría de Actividad",
+      "activateText": "¿Está seguro que desea activar la categoría \"{{nombre}}\"? Volverá a estar disponible en los demás módulos.",
+      "inactivateText": "¿Está seguro que desea inactivar la categoría \"{{nombre}}\"? Dejará de estar disponible en los demás módulos."
+    },
     "messages": {
       "listError": "No se pudo cargar el listado de categorías de actividad. Intenta de nuevo más tarde.",
       "created": "La categoría de actividad fue registrada correctamente.",
       "updated": "La categoría de actividad fue actualizada correctamente.",
-      "saveError": "No se pudo guardar la categoría de actividad. Intenta de nuevo más tarde."
+      "saveError": "No se pudo guardar la categoría de actividad. Intenta de nuevo más tarde.",
+      "stateChanged": "El estado de la categoría de actividad fue actualizado correctamente.",
+      "stateError": "No se pudo cambiar el estado de la categoría de actividad. Intenta de nuevo más tarde."
     }
   }
 }

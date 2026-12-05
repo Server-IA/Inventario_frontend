@@ -152,11 +152,19 @@
         "descripcionMaxLength": "The description cannot exceed 1000 characters."
       }
     },
+    "confirmState": {
+      "activateTitle": "Activate Activity Category",
+      "inactivateTitle": "Inactivate Activity Category",
+      "activateText": "Are you sure you want to activate the category \"{{nombre}}\"? It will be available again in the other modules.",
+      "inactivateText": "Are you sure you want to inactivate the category \"{{nombre}}\"? It will no longer be available in the other modules."
+    },
     "messages": {
       "listError": "The activity category list could not be loaded. Please try again later.",
       "created": "The activity category was registered successfully.",
       "updated": "The activity category was updated successfully.",
-      "saveError": "The activity category could not be saved. Please try again later."
+      "saveError": "The activity category could not be saved. Please try again later.",
+      "stateChanged": "The activity category status was updated successfully.",
+      "stateError": "The activity category status could not be changed. Please try again later."
     }
   }
 }
