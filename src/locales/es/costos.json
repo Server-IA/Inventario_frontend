@@ -136,8 +136,25 @@
       "nombre": "Nombre",
       "estado": "Estado"
     },
+    "form": {
+      "title": "Nueva Categoría de Actividad",
+      "fields": {
+        "nombre": "Nombre",
+        "descripcion": "Descripción"
+      },
+      "helpers": {
+        "charLimit": "{{count}} / {{max}} caracteres"
+      },
+      "validation": {
+        "nombreRequired": "El nombre es obligatorio.",
+        "nombreMaxLength": "El nombre no puede superar los 100 caracteres.",
+        "descripcionMaxLength": "La descripción no puede superar los 1000 caracteres."
+      }
+    },
     "messages": {
-      "listError": "No se pudo cargar el listado de categorías de actividad. Intenta de nuevo más tarde."
+      "listError": "No se pudo cargar el listado de categorías de actividad. Intenta de nuevo más tarde.",
+      "created": "La categoría de actividad fue registrada correctamente.",
+      "saveError": "No se pudo guardar la categoría de actividad. Intenta de nuevo más tarde."
     }
   }
 }

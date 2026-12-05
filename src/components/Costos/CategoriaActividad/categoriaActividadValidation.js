@@ -8,6 +8,9 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-12-04 | 0.4.0   | Alexander Lozada     | Filtros y parseo de errores |
  |            |         |                      | del listado (HU-048.1).     |
+ | 2026-12-04 | 0.5.0   | Alexander Lozada     | Validación y payload del    |
+ |            |         |                      | formulario de registro      |
+ |            |         |                      | (HU-048.2).                 |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -44,3 +47,31 @@ export const parseServerError = (error) => {
     detail: serverError ? null : data.detail || data.message || null,
   };
 };
+
+export const emptyForm = {
+  nombre: "",
+  descripcion: "",
+};
+
+/**
+ * Valida el formulario y devuelve, por campo, la clave del mensaje de validación.
+ */
+export const validateCategoriaActividad = (form = {}) => {
+  const errors = {};
+  const nombre = (form.nombre || "").trim();
+
+  if (!nombre) {
+    errors.nombre = "nombreRequired";
+  } else if (nombre.length > 100) {
+    errors.nombre = "nombreMaxLength";
+  }
+  if ((form.descripcion || "").trim().length > 1000) {
+    errors.descripcion = "descripcionMaxLength";
+  }
+  return errors;
+};
+
+export const buildPayload = (form = {}) => ({
+  nombre: (form.nombre || "").trim(),
+  descripcion: (form.descripcion || "").trim(),
+});
