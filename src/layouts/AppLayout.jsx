@@ -8,14 +8,23 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Crea el layout protegido    |
  |            |         |                      | para la Fase 04.            |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Renderiza contenido del     |
+ |            |         |                      | dashboard mediante rutas    |
+ |            |         |                      | hijas con fallback a inicio.|
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-import React, { useEffect, useState } from "react";
-import { Box, Container, CssBaseline, Toolbar } from "@mui/material";
+import React, { Suspense, useEffect, useState } from "react";
+import { Box, CircularProgress, Container, CssBaseline, Toolbar, Typography } from "@mui/material";
+import { useOutlet } from "react-router-dom";
 
+import axios from "@/components/axiosConfig.js";
 import AppBarComponent from "@/components/dashboard/AppBarComponent.jsx";
 import Copyright from "@/components/dashboard/Copyright.jsx";
 import Contenido from "@/components/dashboard/Contenido.jsx";
+import {
+  adaptDashboardMenuData,
+  normalizeDashboardTipoAplicacion,
+} from "@/routes/dashboardMenu.js";
 import Navigator2 from "@/components/dashboard/Navigator2.jsx";
 import { useThemeToggle } from "@/theme/ThemeToggleProvider.jsx";
 import { useTranslation } from "react-i18next";
@@ -23,11 +32,33 @@ import { useTranslation } from "react-i18next";
 const APPBAR_GREEN = "#0F2327";
 const APPBAR_HEIGHT = 72;
 
+function ModuleLoadingFallback() {
+  const { t } = useTranslation();
+
+  return (
+    <Box
+      sx={{
+        minHeight: { xs: 220, sm: "calc(100vh - 260px)" },
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 1.5,
+      }}
+    >
+      <CircularProgress size={32} />
+      <Typography variant="body2" color="text.secondary">
+        {t("dashboard.loadingModule", { defaultValue: "Cargando modulo..." })}
+      </Typography>
+    </Box>
+  );
+}
+
 export default function AppLayout() {
   useTranslation();
   useThemeToggle();
 
-  const [currentModule, setCurrentModule] = useState(<Contenido />);
+  const [menuItems, setMenuItems] = useState([]);
   const [menuOpen, setMenuOpen] = useState(() => {
     const saved = localStorage.getItem("sidebarOpen");
     return saved ? JSON.parse(saved) : true;
@@ -42,13 +73,29 @@ export default function AppLayout() {
     return () => timers.forEach(clearTimeout);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    const tipo = normalizeDashboardTipoAplicacion(
+      localStorage.getItem("tipoAplicacion") || "web",
+    );
+
+    axios
+      .get("/v2/menu", { params: { tipoAplicacion: tipo } })
+      .then(({ data }) => setMenuItems(adaptDashboardMenuData(data)))
+      .catch(console.error);
+  }, [isAuthenticated]);
+  const renderedModule = useOutlet({ menuItems }) || <Contenido />;
+
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
       <CssBaseline />
 
       {isAuthenticated && (
         <Navigator2
-          setCurrentModuleItem={setCurrentModule}
+          menuItems={menuItems}
           setMenuOpen={setMenuOpen}
           isAuthenticated={isAuthenticated}
         />
@@ -121,7 +168,9 @@ export default function AppLayout() {
               bgcolor: "transparent",
             }}
           >
-            {currentModule}
+            <Suspense fallback={<ModuleLoadingFallback />}>
+              {renderedModule}
+            </Suspense>
           </Box>
           <Box
             sx={{ pt: { xs: 1.5, sm: 2.25, md: 2 }, pb: { xs: 1.25, sm: 0 } }}

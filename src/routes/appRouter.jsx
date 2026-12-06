@@ -8,6 +8,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Crea el router central de   |
  |            |         |                      | la Fase 04.                 |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Migra el dashboard a rutas  |
+ |            |         |                      | hijas protegidas.           |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React from "react";
@@ -29,6 +31,14 @@ import AppLayout from "@/layouts/AppLayout.jsx";
 import OnboardingLayout from "@/layouts/OnboardingLayout.jsx";
 import PublicLayout from "@/layouts/PublicLayout.jsx";
 import { hasValidToken } from "@/lib/auth.js";
+import moduleRegistry from "@/routes/moduleRegistry.js";
+import DashboardHomePage from "@/routes/DashboardHomePage.jsx";
+import DashboardModulePage from "@/routes/DashboardModulePage.jsx";
+import DashboardSectionPage from "@/routes/DashboardSectionPage.jsx";
+import {
+  buildDashboardModulePaths,
+  buildDashboardModuleRouteKeys,
+} from "@/routes/dashboardRouting.js";
 
 function ProtectedRoute({ children }) {
   if (!hasValidToken()) {
@@ -128,6 +138,9 @@ function ProtectedDashboardPage() {
   );
 }
 
+export const dashboardModulePaths = buildDashboardModulePaths(moduleRegistry);
+export const dashboardModuleRouteKeys = buildDashboardModuleRouteKeys(moduleRegistry);
+
 const basename =
   (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) ||
   "/inventario/";
@@ -146,7 +159,17 @@ export const appRouter = createBrowserRouter(
       path: "/auth/change-password-initial",
       element: <ChangePasswordInitialPage />,
     },
-    { path: "*", element: <ProtectedDashboardPage /> },
+    {
+      element: <ProtectedDashboardPage />,
+      children: [
+        ...dashboardModuleRouteKeys.map((moduleKey) => ({
+          path: moduleKey,
+          element: <DashboardModulePage moduleKey={moduleKey} />,
+        })),
+        { path: ":dashboardSection", element: <DashboardSectionPage /> },
+        { path: "*", element: <DashboardHomePage /> },
+      ],
+    },
   ],
   { basename },
 );
