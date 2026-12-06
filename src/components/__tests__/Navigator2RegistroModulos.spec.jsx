@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDashboardModuleRouteKeys,
+  buildDashboardModulePath,
   buildDashboardModulePaths,
+  getPathSegments,
   getPathKey,
   resolveDashboardModuleKey,
   resolveDashboardSection,
@@ -30,6 +32,10 @@ describe("Navigator2 module registry", () => {
     expect(getPathKey("/inventario/localizacion_geografica", "/inventario")).toBe(
       "localizacion_geografica",
     );
+    expect(getPathSegments("/inventario/Inventario/Inventario", "/inventario")).toEqual([
+      "Inventario",
+      "Inventario",
+    ]);
     expect(getPathKey("/empresa")).toBe("empresa");
     expect(getPathKey("/")).toBe("");
   });
@@ -59,6 +65,13 @@ describe("Navigator2 module registry", () => {
       parentMenuId: "Parametrizacion",
       showSubmenu: true,
     });
+
+    expect(resolveRouteSelection(items, "/Seguridad/Usuario")).toEqual({
+      selectedMenu: "Seguridad",
+      activeModule: "Usuario",
+      parentMenuId: "Seguridad",
+      showSubmenu: false,
+    });
   });
 
   it("resolves dashboard modules that already have a registered component", () => {
@@ -81,6 +94,12 @@ describe("Navigator2 module registry", () => {
     expect(dashboardPaths).toContain("/Usuario");
     expect(dashboardRouteKeys).toContain("tipo-costo-indirecto");
     expect(dashboardRouteKeys).toContain("Usuario");
+    expect(buildDashboardModulePath("Inventario", "Inventario")).toBe(
+      "/Inventario/Inventario",
+    );
+    expect(buildDashboardModulePath("Usuario", "Seguridad")).toBe(
+      "/Seguridad/Usuario",
+    );
   });
 
   it("adapts backend menu data with injected and filtered dashboard modules", () => {
@@ -125,5 +144,17 @@ describe("Navigator2 module registry", () => {
 
     expect(resolveDashboardSection(menuItems, "Inventario")).toEqual(menuItems[0]);
     expect(resolveDashboardSection(menuItems, "Usuario")).toBeNull();
+  });
+
+  it("keeps the section route and the module route separated for inventory", () => {
+    const menuItems = [{ id: "Inventario", children: [{ id: "Inventario" }] }];
+
+    expect(resolveDashboardSection(menuItems, "Inventario")).toEqual(menuItems[0]);
+    expect(resolveRouteSelection(menuItems, "/Inventario/Inventario")).toEqual({
+      selectedMenu: "Inventario",
+      activeModule: "Inventario",
+      parentMenuId: "Inventario",
+      showSubmenu: false,
+    });
   });
 });

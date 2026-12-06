@@ -14,12 +14,12 @@
 export const toMenuKey = (value) => String(value ?? "").trim();
 
 export const buildDashboardModulePaths = (registry) =>
-  Object.keys(registry || {}).map((moduleKey) => `/${moduleKey}`);
+  Object.keys(registry || {}).map((moduleKey) => buildDashboardModulePath(moduleKey));
 
 export const buildDashboardModuleRouteKeys = (registry) =>
   Object.keys(registry || {});
 
-export const getPathKey = (
+export const getPathSegments = (
   pathname,
   basePath =
     (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) ||
@@ -34,18 +34,62 @@ export const getPathKey = (
   const normalizedPath = pathWithoutBase.replace(/^\/+|\/+$/g, "");
 
   if (!normalizedPath) {
+    return [];
+  }
+
+  return normalizedPath.split("/").filter(Boolean).map((segment) => decodeURIComponent(segment));
+};
+
+export const buildDashboardModulePath = (moduleKey, sectionKey) => {
+  const normalizedModuleKey = toMenuKey(moduleKey);
+  const normalizedSectionKey = toMenuKey(sectionKey);
+
+  if (normalizedSectionKey) {
+    return `/${normalizedSectionKey}/${normalizedModuleKey}`;
+  }
+
+  return `/${normalizedModuleKey}`;
+};
+
+export const getPathKey = (
+  pathname,
+  basePath =
+    (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) ||
+    "/",
+) => {
+  const segments = getPathSegments(pathname, basePath);
+
+  if (!segments.length) {
     return "";
   }
 
-  const segments = normalizedPath.split("/").filter(Boolean);
   return decodeURIComponent(segments[segments.length - 1] || "");
 };
 
 export const resolveRouteSelection = (items, pathname, basePath) => {
+  const segments = getPathSegments(pathname, basePath);
   const routeKey = getPathKey(pathname, basePath);
 
   if (!routeKey) {
     return null;
+  }
+
+  if (segments.length >= 2) {
+    const parentRouteKey = toMenuKey(segments[segments.length - 2]);
+    const parentMenu = items.find(
+      (item) =>
+        toMenuKey(item.id) === parentRouteKey &&
+        item.children?.some((child) => toMenuKey(child.id) === routeKey),
+    );
+
+    if (parentMenu) {
+      return {
+        selectedMenu: toMenuKey(parentMenu.id),
+        activeModule: routeKey,
+        parentMenuId: toMenuKey(parentMenu.id),
+        showSubmenu: false,
+      };
+    }
   }
 
   const directMenu = items.find((item) => toMenuKey(item.id) === routeKey);

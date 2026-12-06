@@ -37,7 +37,6 @@ import DashboardModulePage from "@/routes/DashboardModulePage.jsx";
 import DashboardSectionPage from "@/routes/DashboardSectionPage.jsx";
 import {
   buildDashboardModulePaths,
-  buildDashboardModuleRouteKeys,
 } from "@/routes/dashboardRouting.js";
 
 function ProtectedRoute({ children }) {
@@ -139,7 +138,6 @@ function ProtectedDashboardPage() {
 }
 
 export const dashboardModulePaths = buildDashboardModulePaths(moduleRegistry);
-export const dashboardModuleRouteKeys = buildDashboardModuleRouteKeys(moduleRegistry);
 
 const basename =
   (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) ||
@@ -162,11 +160,8 @@ export const appRouter = createBrowserRouter(
     {
       element: <ProtectedDashboardPage />,
       children: [
-        ...dashboardModuleRouteKeys.map((moduleKey) => ({
-          path: moduleKey,
-          element: <DashboardModulePage moduleKey={moduleKey} />,
-        })),
-        { path: ":dashboardSection", element: <DashboardSectionPage /> },
+        { path: ":dashboardSection/:moduleKey", element: <DashboardModulePage /> },
+        { path: ":dashboardEntry", element: <DashboardSectionPage /> },
         { path: "*", element: <DashboardHomePage /> },
       ],
     },

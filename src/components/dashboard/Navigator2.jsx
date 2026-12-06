@@ -91,6 +91,7 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { keyframes } from "@mui/system";
 import moduleRegistry from "@/routes/moduleRegistry.js";
 import {
+  buildDashboardModulePath,
   getPathKey,
   resolveRouteSelection,
   toMenuKey,
@@ -400,8 +401,8 @@ export default function Navigator2({
   const toKey = toMenuKey;
 
   const openModuleRoute = React.useCallback(
-    (key, options) => {
-      navigate(`/${key}`, options);
+    (key, parentMenuId, options) => {
+      navigate(buildDashboardModulePath(key, parentMenuId), options);
     },
     [navigate],
   );
@@ -450,9 +451,9 @@ export default function Navigator2({
     const menu = menuItems.find((item) => toKey(item.id) === key);
 
     if (menu?.children?.length) {
-      openModuleRoute(key);
+      navigate(`/${key}`);
     } else {
-      openModuleRoute(key);
+      openModuleRoute(key, key);
     }
   };
 
@@ -460,7 +461,7 @@ export default function Navigator2({
     const key = toKey(subMenuId);
 
     setSelectedMenu(toKey(parentMenuId));
-    openModuleRoute(key);
+    openModuleRoute(key, parentMenuId);
   };
 
   const toggleDrawer = () => {
@@ -504,12 +505,18 @@ export default function Navigator2({
     if (!menuToOpen) return;
 
     setSelectedMenu(toKey(menuToOpen.id));
-    openModuleRoute(toKey(menuToOpen.id), { replace: true });
+    if (menuToOpen.children?.length) {
+      navigate(`/${toKey(menuToOpen.id)}`, { replace: true });
+      return;
+    }
+
+    openModuleRoute(toKey(menuToOpen.id), toKey(menuToOpen.id), { replace: true });
   }, [
     applyResolvedSelection,
     isAuthenticated,
     location.pathname,
     menuItems,
+    navigate,
     openModuleRoute,
   ]);
 
