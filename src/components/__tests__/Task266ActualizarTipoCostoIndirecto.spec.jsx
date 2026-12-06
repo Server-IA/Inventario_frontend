@@ -2,9 +2,9 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(() => Promise.resolve({ data: {} })),
     post: vi.fn(() => Promise.resolve({ data: {} })),
@@ -21,7 +21,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-import FormTipoCostoIndirecto from "../Costos/TipoCostoIndirecto/FormTipoCostoIndirecto";
+import FormTipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirectoForm";
 
 describe("Task #266 - HU-044.3 Actualizar tipo de costo indirecto", () => {
   const theme = createTheme({ palette: { mode: "light" } });

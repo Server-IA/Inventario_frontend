@@ -2,8 +2,8 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import GridRol from "../Rol/GridRol";
-import FormRol from "../Rol/FormRol";
+import RolGrid from "@/features/rol/RolGrid.jsx";
+import RolForm from "@/features/rol/RolForm.jsx";
 
 describe("Issue #320 - Gestión de Rol diseño, contraste y formularios", () => {
   const lightTheme = createTheme({ palette: { mode: "light" } });
@@ -22,7 +22,7 @@ describe("Issue #320 - Gestión de Rol diseño, contraste y formularios", () => 
   it("Criterio 1: en modo oscuro, la grilla no usa fondo blanco hardcodeado para mantener contraste legible", () => {
     const { container } = render(
       <ThemeProvider theme={darkTheme}>
-        <GridRol rows={mockRows} loading={false} />
+        <RolGrid rows={mockRows} loading={false} />
       </ThemeProvider>
     );
 
@@ -38,7 +38,7 @@ describe("Issue #320 - Gestión de Rol diseño, contraste y formularios", () => 
   it("Criterio 2: la grilla no muestra la barra de herramientas adicional (COLUMNAS / DENSIDAD / EXPORTAR)", () => {
     render(
       <ThemeProvider theme={lightTheme}>
-        <GridRol rows={mockRows} loading={false} />
+        <RolGrid rows={mockRows} loading={false} />
       </ThemeProvider>
     );
 
@@ -56,7 +56,7 @@ describe("Issue #320 - Gestión de Rol diseño, contraste y formularios", () => 
 
     render(
       <ThemeProvider theme={lightTheme}>
-        <FormRol
+        <RolForm
           open={true}
           setOpen={setOpen}
           selectedRow={null}
