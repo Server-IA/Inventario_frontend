@@ -362,7 +362,7 @@ function ContactSection() {
 }
 
 /* =====================  PÁGINA  ===================== */
-export default function Inicio({ setCurrentModule = () => {} }) {
+export default function Inicio() {
   const navigate = useNavigate();
 
   useEffect(() => {

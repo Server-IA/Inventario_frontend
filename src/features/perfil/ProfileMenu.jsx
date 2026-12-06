@@ -12,6 +12,9 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Redirige el cierre de       |
  |            |         |                      | sesión mediante rutas.      |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina props de navegación |
+ |            |         |                      | legadas del router manual.  |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module ProfileMenu
@@ -34,7 +37,6 @@ import { clearSessionStorage } from "@/lib/auth.js";
  * desde arriba, puedes pasar la prop optional onlyLogout={true}.
  */
 const ProfileMenu = ({
-  setCurrentModule,
   setIsAuthenticated,
   onlyLogout = false,
   compact = false,

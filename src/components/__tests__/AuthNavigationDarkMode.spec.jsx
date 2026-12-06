@@ -37,7 +37,7 @@ vi.mock("react-router-dom", async () => {
 describe("Issue #288 - Auth links dark mode and navigation", () => {
   it("Login: clicking register link navigates to the register route", () => {
     navigateMock.mockReset();
-    renderWithTheme(<Login setCurrentModule={vi.fn()} />);
+    renderWithTheme(<Login />);
 
     // In English default test-setup i18n it's "Register here" or in Spanish "Regístrate aquí"
     const registerLink = screen.getByRole("button", { name: /(regístrate aquí|register here)/i });
@@ -49,7 +49,7 @@ describe("Issue #288 - Auth links dark mode and navigation", () => {
 
   it("Register: clicking login link navigates to the login route", () => {
     navigateMock.mockReset();
-    renderWithTheme(<Register setCurrentModule={vi.fn()} />);
+    renderWithTheme(<Register />);
 
     const loginLink = screen.getByRole("button", { name: /(inicia sesión aquí|login here)/i });
     expect(loginLink).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe("Issue #288 - Auth links dark mode and navigation", () => {
   });
 
   it("Login: links in dark mode do not use #0F2327 (dark text on dark card)", () => {
-    renderWithTheme(<Login setCurrentModule={vi.fn()} />, "dark");
+    renderWithTheme(<Login />, "dark");
 
     const forgotBtn = screen.getByRole("button", { name: /(¿olvidaste tu contraseña\?|forgot your password\?)/i });
     const registerLink = screen.getByRole("button", { name: /(regístrate aquí|register here)/i });
@@ -69,7 +69,7 @@ describe("Issue #288 - Auth links dark mode and navigation", () => {
   });
 
   it("Register: link in dark mode does not use #0F2327 (dark text on dark card)", () => {
-    renderWithTheme(<Register setCurrentModule={vi.fn()} />, "dark");
+    renderWithTheme(<Register />, "dark");
 
     const loginLink = screen.getByRole("button", { name: /(inicia sesión aquí|login here)/i });
     expect(loginLink).toHaveStyle({ color: "rgb(224, 224, 224)" });

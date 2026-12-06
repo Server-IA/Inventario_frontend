@@ -13,6 +13,9 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Cambia navegación interna   |
  |            |         |                      | a enrutamiento basado en URL. |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina remanentes del      |
+ |            |         |                      | módulo activo en sesión.    |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module Login
@@ -205,8 +208,6 @@ switch (estado) {
         }
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
         persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
-        localStorage.removeItem("activeModule");
-        localStorage.removeItem("activeMenu");
         props.setIsAuthenticated?.(true);
         navigate("/onboarding/persona", { replace: true });
         break;
@@ -219,8 +220,6 @@ switch (estado) {
         }
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
         persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
-        localStorage.removeItem("activeModule");
-        localStorage.removeItem("activeMenu");
         props.setIsAuthenticated?.(true);
         navigate("/onboarding/empresa", { replace: true });
         break;
@@ -242,15 +241,6 @@ switch (estado) {
             rolesByCompany, 
             decodeJwt 
         });
-
-        // 2. (Opcional) Marcamos un módulo activo por si recarga la página
-        localStorage.setItem("activeModule", "change_password_initial");
-
-        // 3. Navegamos a la ruta que renderiza el componente ChangePasswordInitial
-        // Asegúrate de que esta ruta exista en tu archivo de rutas
-        localStorage.removeItem("activeModule");
-        localStorage.removeItem("activeMenu");
-
       navigate("/auth/change-password-initial", { replace: true });
               break;
           }
@@ -456,5 +446,4 @@ switch (estado) {
 
 Login.propTypes = {
   setIsAuthenticated: PropTypes.func,
-  setCurrentModule: PropTypes.func,
 };

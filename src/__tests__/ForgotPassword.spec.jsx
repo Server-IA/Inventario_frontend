@@ -24,15 +24,13 @@ vi.mock("react-router-dom", async () => {
 import ForgotPassword from "../features/seguridad/ForgotPassword.jsx";
 
 describe("ForgotPassword", () => {
-  const setCurrentModule = vi.fn();
-
   beforeEach(() => {
     vi.clearAllMocks();
     navigateMock.mockReset();
   });
 
   it("renders the form with title, email field, submit button, and back link", () => {
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     expect(
       screen.getByRole("heading", { name: /recupera tu contraseña/i })
@@ -51,7 +49,7 @@ describe("ForgotPassword", () => {
 
   it("shows validation error when submitting with invalid email", async () => {
     const user = userEvent.setup();
-    const { container } = render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    const { container } = render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "not-an-email");
@@ -68,7 +66,7 @@ describe("ForgotPassword", () => {
   });
 
   it("shows validation error when submitting with empty email", async () => {
-    const { container } = render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    const { container } = render(<ForgotPassword />);
 
     // MUI Box component="form" doesn't expose role="form" — use DOM query
     const form = container.querySelector("form");
@@ -87,7 +85,7 @@ describe("ForgotPassword", () => {
     mockedAxios.post.mockResolvedValueOnce({ data: {} });
 
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "test@example.com");
@@ -107,7 +105,7 @@ describe("ForgotPassword", () => {
     });
 
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "unknown@example.com");
@@ -122,7 +120,7 @@ describe("ForgotPassword", () => {
 
   it("navigates to login when clicking 'Volver a iniciar sesión'", async () => {
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     await user.click(screen.getByRole("button", { name: /volver a iniciar sesión/i }));
 
@@ -139,7 +137,7 @@ describe("ForgotPassword", () => {
     mockedAxios.post.mockReturnValueOnce(postPromise);
 
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "test@example.com");
@@ -166,7 +164,7 @@ describe("ForgotPassword", () => {
 
     render(
       <ThemeProvider theme={darkTheme}>
-        <ForgotPassword setCurrentModule={setCurrentModule} />
+        <ForgotPassword />
       </ThemeProvider>
     );
 
@@ -180,7 +178,7 @@ describe("ForgotPassword", () => {
     const { default: i18n } = await import("../i18n.js");
     await i18n.changeLanguage("en");
 
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     expect(
       screen.getByRole("heading", { name: /reset your password/i })

@@ -10,6 +10,9 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Migra navegación pública    |
  |            |         |                      | a rutas reales.             |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Retira props legadas del    |
+ |            |         |                      | router manual anterior.     |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module AppBarComponent
@@ -40,6 +43,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "react-i18next";
 
 import ProfileMenu from "@/features/perfil/ProfileMenu.jsx";
+import { hasValidToken } from "@/lib/auth.js";
 import { useThemeToggle } from "./ThemeToggleProvider";
 
 const APPBAR_GREEN = "#114232";
@@ -72,8 +76,6 @@ const decodeJwt = (jwt = "") => {
 };
 
 export default function AppBarComponent({
-  setCurrentModule,
-  onLogout,
   isAuthenticated,
   setIsAuthenticated,
 }) {
@@ -124,14 +126,12 @@ export default function AppBarComponent({
 
   // Mostrar UI de perfil si:
   // - está autenticado
-  // - o hay token en localStorage (por recarga)
+  // - o hay una sesión válida en localStorage (por recarga)
   // - o está en un formulario de registro (para ocultar Login/Register)
-  const hasAnyToken =
-    !!localStorage.getItem("accessToken") ||
-    !!localStorage.getItem("token");
+  const hasSession = hasValidToken();
 
   const showProfileUI =
-    isAuthenticated || hasAnyToken || HIDE_AUTH_BTNS_ROUTES.includes(location.pathname);
+    isAuthenticated || hasSession || HIDE_AUTH_BTNS_ROUTES.includes(location.pathname);
 
   // ===== Estado para el título dinámico =====
   const [empresaNombre, setEmpresaNombre] = useState(
@@ -472,9 +472,7 @@ export default function AppBarComponent({
           </>
         ) : (
           <ProfileMenu
-            setCurrentModule={setCurrentModule}
             setIsAuthenticated={setIsAuthenticated}
-            onLogout={onLogout}
             compact={isCompact}
           />
         )}

@@ -1,3 +1,15 @@
+/*=============================================================================
+ Nombre del archivo : ResetPassword.jsx
+ Descripcion        : Componente para restablecer contraseña mediante token.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina compatibilidad con  |
+ |            |         |                      | el router manual anterior.  |
+ +------------+---------+----------------------+-----------------------------+
+=============================================================================*/
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import {
@@ -8,7 +20,7 @@ import { Visibility, VisibilityOff } from '@mui/icons-material';
 import axios from "@/components/axiosConfig.js";
 import { clearSessionStorage } from "@/lib/auth.js";
 
-export default function ResetPassword({ token: propToken, setCurrentModule }) {
+export default function ResetPassword({ token: propToken }) {
   const navigate = useNavigate();
   const token = propToken || new URLSearchParams(window.location.search).get('token');
 

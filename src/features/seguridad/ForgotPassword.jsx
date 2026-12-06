@@ -13,9 +13,11 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Redirige al login usando    |
  |            |         |                      | navegación por URL.         |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina compatibilidad con  |
+ |            |         |                      | el router manual anterior.  |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import {
   Container,
@@ -33,7 +35,7 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useTranslation } from "react-i18next";
 import axios from "@/components/axiosConfig.js";
 
-export default function ForgotPassword({ setCurrentModule }) {
+export default function ForgotPassword() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const theme = useTheme();
@@ -194,6 +196,3 @@ export default function ForgotPassword({ setCurrentModule }) {
   );
 }
 
-ForgotPassword.propTypes = {
-  setCurrentModule: PropTypes.func,
-};

@@ -67,6 +67,10 @@
  |            |         |                      | inicial del dashboard con   |
  |            |         |                      | la URL activa.              |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Retira la persistencia      |
+ |            |         |                      | transicional de módulo y    |
+ |            |         |                      | menú en localStorage.       |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
@@ -87,6 +91,7 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { keyframes } from "@mui/system";
 import moduleRegistry from "@/routes/moduleRegistry.js";
 import {
+  getPathKey,
   resolveRouteSelection,
   toMenuKey,
 } from "@/routes/dashboardRouting.js";
@@ -410,11 +415,11 @@ export default function Navigator2({
   const applyResolvedSelection = React.useCallback(
     (items, resolvedSelection) => {
       if (!resolvedSelection) {
+        setSelectedMenu(null);
         return false;
       }
 
       setSelectedMenu(resolvedSelection.selectedMenu);
-      localStorage.setItem("activeMenu", resolvedSelection.selectedMenu);
 
       if (resolvedSelection.showSubmenu) {
         const menuToOpen = items.find(
@@ -425,7 +430,6 @@ export default function Navigator2({
           return false;
         }
 
-        localStorage.removeItem("activeModule");
         return true;
       }
 
@@ -433,7 +437,6 @@ export default function Navigator2({
         return false;
       }
 
-      localStorage.setItem("activeModule", resolvedSelection.activeModule);
       return true;
     },
     [],
@@ -443,18 +446,12 @@ export default function Navigator2({
   const handleMenuClick = (menuId) => {
     const key = toKey(menuId);
 
-    localStorage.setItem("activeMenu", key);
-    localStorage.removeItem("activeModule");
-
     setSelectedMenu(key);
-    navigate(`/${key}`);
-
     const menu = menuItems.find((item) => toKey(item.id) === key);
 
     if (menu?.children?.length) {
       openModuleRoute(key);
     } else {
-      localStorage.setItem("activeModule", key);
       openModuleRoute(key);
     }
   };
@@ -462,9 +459,7 @@ export default function Navigator2({
   const handleSubMenuClick = (subMenuId, parentMenuId) => {
     const key = toKey(subMenuId);
 
-    localStorage.setItem("activeModule", key);
     setSelectedMenu(toKey(parentMenuId));
-
     openModuleRoute(key);
   };
 
@@ -498,16 +493,13 @@ export default function Navigator2({
       return;
     }
 
-    const savedModule = localStorage.getItem("activeModule");
-    const savedMenu = localStorage.getItem("activeMenu");
-
-    if (savedModule && components[savedModule]) {
-      openModuleRoute(savedModule, { replace: true });
+    const routeKey = getPathKey(location.pathname);
+    if (!routeKey) {
+      setSelectedMenu(null);
       return;
     }
 
-    const menuToOpen =
-      menuItems.find((item) => toKey(item.id) === toKey(savedMenu)) || menuItems[0];
+    const menuToOpen = menuItems[0];
 
     if (!menuToOpen) return;
 

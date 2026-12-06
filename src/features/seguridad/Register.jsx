@@ -13,6 +13,9 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Migra enlaces de acceso     |
  |            |         |                      | a navegación por rutas.     |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina compatibilidad con  |
+ |            |         |                      | el router manual anterior.  |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module Register
@@ -273,6 +276,5 @@ export default function Register(props) {
 }
 
 Register.propTypes = {
-  setCurrentModule: PropTypes.func,
   setIsAuthenticated: PropTypes.func,
 };
