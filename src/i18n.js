@@ -14,4 +14,11 @@
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se convierte en punto puente hacia src/app.   |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
-export { default, resolveAppLanguage } from "./app/i18n.js";
+export {
+  default,
+  defaultTranslationGroups,
+  ensureI18nResources,
+  i18nReady,
+  resolveAppLanguage,
+  translationGroups,
+} from "./app/i18n.js";

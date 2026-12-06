@@ -12,32 +12,43 @@
  |            |         |                      | hijas protegidas.           |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import {
   Navigate,
   createBrowserRouter,
 } from "react-router-dom";
 
-import Inicio from "@/features/seguridad/Inicio.jsx";
-import Login from "@/features/seguridad/Login.jsx";
-import Register from "@/features/seguridad/Register.jsx";
-import ForgotPassword from "@/features/seguridad/ForgotPassword.jsx";
-import ResetPassword from "@/features/seguridad/ResetPassword.jsx";
-import Verify from "@/features/seguridad/Verify.jsx";
-import FormRegistroPersona from "@/features/seguridad/FormRegistroPersona.jsx";
-import FormRegistroEmpresa from "@/features/seguridad/FormRegistroEmpresa.jsx";
-import ChangePasswordInitial from "@/features/seguridad/ChangePasswordInitial.jsx";
 import AppLayout from "@/layouts/AppLayout.jsx";
-import OnboardingLayout from "@/layouts/OnboardingLayout.jsx";
-import PublicLayout from "@/layouts/PublicLayout.jsx";
 import { hasValidToken } from "@/lib/auth.js";
 import moduleRegistry from "@/routes/moduleRegistry.js";
-import DashboardHomePage from "@/routes/DashboardHomePage.jsx";
-import DashboardModulePage from "@/routes/DashboardModulePage.jsx";
-import DashboardSectionPage from "@/routes/DashboardSectionPage.jsx";
 import {
   buildDashboardModulePaths,
 } from "@/routes/dashboardRouting.js";
+
+const Inicio = lazy(() => import("@/features/seguridad/Inicio.jsx"));
+const Login = lazy(() => import("@/features/seguridad/Login.jsx"));
+const Register = lazy(() => import("@/features/seguridad/Register.jsx"));
+const ForgotPassword = lazy(() => import("@/features/seguridad/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("@/features/seguridad/ResetPassword.jsx"));
+const Verify = lazy(() => import("@/features/seguridad/Verify.jsx"));
+const FormRegistroPersona = lazy(() =>
+  import("@/features/seguridad/FormRegistroPersona.jsx"),
+);
+const FormRegistroEmpresa = lazy(() =>
+  import("@/features/seguridad/FormRegistroEmpresa.jsx"),
+);
+const ChangePasswordInitial = lazy(() =>
+  import("@/features/seguridad/ChangePasswordInitial.jsx"),
+);
+const PublicLayout = lazy(() => import("@/layouts/PublicLayout.jsx"));
+const OnboardingLayout = lazy(() => import("@/layouts/OnboardingLayout.jsx"));
+const DashboardHomePage = lazy(() => import("@/routes/DashboardHomePage.jsx"));
+const DashboardModulePage = lazy(() => import("@/routes/DashboardModulePage.jsx"));
+const DashboardSectionPage = lazy(() => import("@/routes/DashboardSectionPage.jsx"));
+
+function RouteSuspense({ children }) {
+  return <Suspense fallback={null}>{children}</Suspense>;
+}
 
 function ProtectedRoute({ children }) {
   if (!hasValidToken()) {
@@ -53,58 +64,72 @@ function RootEntry() {
   }
 
   return (
-    <PublicLayout>
-      <Inicio />
-    </PublicLayout>
+    <RouteSuspense>
+      <PublicLayout>
+        <Inicio />
+      </PublicLayout>
+    </RouteSuspense>
   );
 }
 
 function LoginPage() {
   return (
-    <PublicLayout>
-      <Login />
-    </PublicLayout>
+    <RouteSuspense>
+      <PublicLayout>
+        <Login />
+      </PublicLayout>
+    </RouteSuspense>
   );
 }
 
 function RegisterPage() {
   return (
-    <PublicLayout>
-      <Register />
-    </PublicLayout>
+    <RouteSuspense>
+      <PublicLayout>
+        <Register />
+      </PublicLayout>
+    </RouteSuspense>
   );
 }
 
 function ForgotPasswordPage() {
   return (
-    <PublicLayout>
-      <ForgotPassword />
-    </PublicLayout>
+    <RouteSuspense>
+      <PublicLayout>
+        <ForgotPassword />
+      </PublicLayout>
+    </RouteSuspense>
   );
 }
 
 function ResetPasswordPage() {
   return (
-    <PublicLayout>
-      <ResetPassword />
-    </PublicLayout>
+    <RouteSuspense>
+      <PublicLayout>
+        <ResetPassword />
+      </PublicLayout>
+    </RouteSuspense>
   );
 }
 
 function VerifyPage() {
   return (
-    <PublicLayout>
-      <Verify />
-    </PublicLayout>
+    <RouteSuspense>
+      <PublicLayout>
+        <Verify />
+      </PublicLayout>
+    </RouteSuspense>
   );
 }
 
 function OnboardingPersonaPage() {
   return (
     <ProtectedRoute>
-      <OnboardingLayout>
-        <FormRegistroPersona />
-      </OnboardingLayout>
+      <RouteSuspense>
+        <OnboardingLayout>
+          <FormRegistroPersona />
+        </OnboardingLayout>
+      </RouteSuspense>
     </ProtectedRoute>
   );
 }
@@ -112,9 +137,11 @@ function OnboardingPersonaPage() {
 function OnboardingEmpresaPage() {
   return (
     <ProtectedRoute>
-      <OnboardingLayout>
-        <FormRegistroEmpresa />
-      </OnboardingLayout>
+      <RouteSuspense>
+        <OnboardingLayout>
+          <FormRegistroEmpresa />
+        </OnboardingLayout>
+      </RouteSuspense>
     </ProtectedRoute>
   );
 }
@@ -122,9 +149,11 @@ function OnboardingEmpresaPage() {
 function ChangePasswordInitialPage() {
   return (
     <ProtectedRoute>
-      <OnboardingLayout>
-        <ChangePasswordInitial />
-      </OnboardingLayout>
+      <RouteSuspense>
+        <OnboardingLayout>
+          <ChangePasswordInitial />
+        </OnboardingLayout>
+      </RouteSuspense>
     </ProtectedRoute>
   );
 }
@@ -132,7 +161,9 @@ function ChangePasswordInitialPage() {
 function ProtectedDashboardPage() {
   return (
     <ProtectedRoute>
-      <AppLayout />
+      <RouteSuspense>
+        <AppLayout />
+      </RouteSuspense>
     </ProtectedRoute>
   );
 }

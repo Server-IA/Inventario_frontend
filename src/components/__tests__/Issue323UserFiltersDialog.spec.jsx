@@ -1,9 +1,9 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import i18n from "../../i18n";
+import i18n, { ensureI18nResources, i18nReady } from "../../i18n";
 import UserFiltersDialog from "../../features/usuario/UserFiltersDialog.jsx";
 
 const renderDialog = ({ themeMode = "light", ...overrides } = {}) => {
@@ -33,7 +33,10 @@ const renderDialog = ({ themeMode = "light", ...overrides } = {}) => {
 
 describe("Issue #323 - UserFiltersDialog simplificado", () => {
   beforeEach(async () => {
+    await i18nReady;
+    localStorage.setItem("preferredLanguage", "es");
     await i18n.changeLanguage("es");
+    await ensureI18nResources(["usuario"], "es");
   });
 
   it("retira los bloques informativos redundantes", () => {
@@ -108,5 +111,18 @@ describe("Issue #323 - UserFiltersDialog simplificado", () => {
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("repinta las etiquetas al cambiar el idioma en caliente", async () => {
+    renderDialog();
+
+    expect(screen.getByLabelText("Correo")).toBeInTheDocument();
+
+    await ensureI18nResources(["usuario"], "en");
+    await i18n.changeLanguage("en");
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    });
   });
 });

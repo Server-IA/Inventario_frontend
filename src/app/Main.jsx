@@ -18,14 +18,37 @@ import React from "react";
 import { ThemeToggleProvider } from "../theme/ThemeToggleProvider.jsx";
 import { RouterProvider } from "react-router-dom";
 
+import i18n, { i18nReady } from "@/i18n.js";
 import { appRouter } from "@/routes/appRouter.jsx";
 
-const Main = () => (
-  <React.StrictMode>
-    <ThemeToggleProvider>
-      <RouterProvider router={appRouter} />
-    </ThemeToggleProvider>
-  </React.StrictMode>
-);
+const Main = () => {
+  const [ready, setReady] = React.useState(i18n.isInitialized);
+
+  React.useEffect(() => {
+    let isMounted = true;
+
+    i18nReady.finally(() => {
+      if (isMounted) {
+        setReady(true);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (!ready) {
+    return null;
+  }
+
+  return (
+    <React.StrictMode>
+      <ThemeToggleProvider>
+        <RouterProvider router={appRouter} />
+      </ThemeToggleProvider>
+    </React.StrictMode>
+  );
+};
 
 export default Main;

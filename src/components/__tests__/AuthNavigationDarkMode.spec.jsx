@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
+import { beforeAll, afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { MemoryRouter } from "react-router-dom";
@@ -35,6 +35,16 @@ vi.mock("react-router-dom", async () => {
 });
 
 describe("Issue #288 - Auth links dark mode and navigation", () => {
+  beforeAll(async () => {
+    const { i18nReady } = await import("../../i18n.js");
+    await i18nReady;
+  });
+
+  afterEach(async () => {
+    const { default: i18n } = await import("../../i18n.js");
+    await i18n.changeLanguage("es");
+  });
+
   it("Login: clicking register link navigates to the register route", () => {
     navigateMock.mockReset();
     renderWithTheme(<Login />);

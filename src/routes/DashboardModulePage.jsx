@@ -12,20 +12,57 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Resuelve el módulo desde    |
  |            |         |                      | el parámetro de ruta.       |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Carga traducciones del      |
+ |            |         |                      | módulo solo cuando se abre. |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
+import { ensureI18nResources } from "@/i18n.js";
 import Contenido from "@/components/dashboard/Contenido.jsx";
 import moduleRegistry from "@/routes/moduleRegistry.js";
 import { toMenuKey } from "@/routes/dashboardRouting.js";
+import { getDashboardModuleTranslationGroups } from "@/routes/dashboardTranslationGroups.js";
 
 export default function DashboardModulePage() {
   const { moduleKey = "" } = useParams();
+  const { i18n } = useTranslation();
   const normalizedModuleKey = toMenuKey(moduleKey);
   const ModuleComponent = moduleRegistry[normalizedModuleKey];
+  const requiredGroups = React.useMemo(
+    () => getDashboardModuleTranslationGroups(normalizedModuleKey),
+    [normalizedModuleKey],
+  );
+  const [isReady, setIsReady] = React.useState(requiredGroups.length === 0);
 
-  if (!ModuleComponent) {
+  React.useEffect(() => {
+    let isMounted = true;
+
+    if (!requiredGroups.length) {
+      setIsReady(true);
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    setIsReady(false);
+
+    ensureI18nResources(requiredGroups, i18n.resolvedLanguage || i18n.language)
+      .catch(console.error)
+      .finally(() => {
+        if (isMounted) {
+          setIsReady(true);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [i18n.language, i18n.resolvedLanguage, requiredGroups]);
+
+  if (!ModuleComponent || !isReady) {
     return <Contenido />;
   }
 

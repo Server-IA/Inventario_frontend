@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
@@ -24,9 +24,24 @@ vi.mock("react-router-dom", async () => {
 import ForgotPassword from "../features/seguridad/ForgotPassword.jsx";
 
 describe("ForgotPassword", () => {
-  beforeEach(() => {
+  beforeAll(async () => {
+    const { i18nReady } = await import("../i18n.js");
+    await i18nReady;
+  });
+
+  beforeEach(async () => {
     vi.clearAllMocks();
     navigateMock.mockReset();
+    localStorage.setItem("preferredLanguage", "es");
+
+    const { default: i18n } = await import("../i18n.js");
+    await i18n.changeLanguage("es");
+  });
+
+  afterEach(async () => {
+    const { default: i18n } = await import("../i18n.js");
+    localStorage.setItem("preferredLanguage", "es");
+    await i18n.changeLanguage("es");
   });
 
   it("renders the form with title, email field, submit button, and back link", () => {
