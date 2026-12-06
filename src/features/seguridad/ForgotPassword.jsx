@@ -10,10 +10,13 @@
  | 2026-09-08 | 0.4.0   | Jeisson Sanchez      | [Issue #289] Internacionalización y contraste en modo oscuro. |
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra forgot-password       |
  |            |         |                      | a src/features/seguridad.   |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Redirige al login usando    |
+ |            |         |                      | navegación por URL.         |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useState } from "react";
 import PropTypes from "prop-types";
+import { useNavigate } from "react-router-dom";
 import {
   Container,
   Box,
@@ -29,10 +32,10 @@ import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import { useTranslation } from "react-i18next";
 import axios from "@/components/axiosConfig.js";
-import Login from "@/features/seguridad/Login.jsx";
 
 export default function ForgotPassword({ setCurrentModule }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 
@@ -166,7 +169,7 @@ export default function ForgotPassword({ setCurrentModule }) {
 
         <Button
           variant="text"
-          onClick={() => setCurrentModule?.(<Login setCurrentModule={setCurrentModule} />)}
+          onClick={() => navigate("/login")}
           startIcon={<ArrowBackRoundedIcon />}
           sx={{
             mt: 0.5,

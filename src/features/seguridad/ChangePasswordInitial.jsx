@@ -13,6 +13,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
+import { clearSessionStorage } from "@/lib/auth.js";
 
 function ChangePasswordInitial() {
   const navigate = useNavigate();
@@ -71,8 +72,6 @@ function ChangePasswordInitial() {
       localStorage.getItem("token");
 
     // Debug en consola para que veas cuál encontró
-    console.log("Token encontrado:", token);
-
     if (!token) {
       setError("Error crítico: No se encuentra el token de autenticación. Debes iniciar sesión nuevamente.");
       return;
@@ -81,7 +80,7 @@ function ChangePasswordInitial() {
     try {
       setLoading(true);
 
-      const url = "https://dev.api.inmero.co/inventario/auth/change-password-initial";
+      const url = `${import.meta.env.VITE_BACKEND_URI}/auth/change-password-initial`;
 
       await axios.post(
         url,
@@ -97,7 +96,7 @@ function ChangePasswordInitial() {
       setSuccess("¡Contraseña actualizada! Redirigiendo...");
       
       // Limpiar todo por seguridad
-      localStorage.clear();
+      clearSessionStorage();
 
       setTimeout(() => {
         navigate("/login");

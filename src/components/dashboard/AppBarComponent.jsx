@@ -7,6 +7,8 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
  | 2026-05-08 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Migra navegación pública    |
+ |            |         |                      | a rutas reales.             |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -28,7 +30,7 @@ import {
   Menu,
   MenuItem,
 } from "@mui/material";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme, alpha } from "@mui/material/styles";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
@@ -37,10 +39,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "react-i18next";
 
-import Login from "@/features/seguridad/Login.jsx";
-import Register from "@/features/seguridad/Register.jsx";
 import ProfileMenu from "@/features/perfil/ProfileMenu.jsx";
-import Inicio from "@/features/seguridad/Inicio.jsx";
 import { useThemeToggle } from "./ThemeToggleProvider";
 
 const APPBAR_GREEN = "#114232";
@@ -80,6 +79,7 @@ export default function AppBarComponent({
 }) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const { toggleTheme, darkMode } = useThemeToggle();
   const theme = useTheme();
   const isCompact = useMediaQuery(theme.breakpoints.down("md"));
@@ -97,23 +97,15 @@ export default function AppBarComponent({
   const LOGO_SRC = `${BASE_PATH.replace(/\/+$/, "")}/images/Icono.webp`;
 
   const handleGoHome = () => {
-    if (typeof setCurrentModule === "function") {
-      setCurrentModule(<Inicio setCurrentModule={setCurrentModule} />);
-    }
+    navigate("/");
   };
 
   const handleLogin = () => {
-    if (typeof setCurrentModule === "function") {
-      setCurrentModule(
-        <Login setIsAuthenticated={setIsAuthenticated} setCurrentModule={setCurrentModule} />
-      );
-    }
+    navigate("/login");
   };
 
   const handleRegister = () => {
-    if (typeof setCurrentModule === "function") {
-      setCurrentModule(<Register setCurrentModule={setCurrentModule} />);
-    }
+    navigate("/registro");
   };
 
   const openLanguageMenu = (event) => {
@@ -129,11 +121,6 @@ export default function AppBarComponent({
     i18n.changeLanguage(language);
     closeLanguageMenu();
   };
-
-  useEffect(() => {
-    if (location.pathname === "/login") handleLogin();
-    if (location.pathname === "/register") handleRegister();
-  }, [location.pathname]);
 
   // Mostrar UI de perfil si:
   // - está autenticado

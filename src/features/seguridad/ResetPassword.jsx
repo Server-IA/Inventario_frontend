@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import {
   Box, TextField, Button, Typography, Alert,
   InputAdornment, IconButton
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import axios from "@/components/axiosConfig.js";
+import { clearSessionStorage } from "@/lib/auth.js";
 
 export default function ResetPassword({ token: propToken, setCurrentModule }) {
+  const navigate = useNavigate();
   const token = propToken || new URLSearchParams(window.location.search).get('token');
 
   const [password, setPassword] = useState('');
@@ -57,18 +60,12 @@ export default function ResetPassword({ token: propToken, setCurrentModule }) {
       if (data?.success) {
         // Limpia cualquier residuo de sesión local, por si el usuario tenía algo guardado
         try {
-          localStorage.removeItem('token');
-          localStorage.removeItem('token_expiration');
-          localStorage.removeItem('tver');
-          localStorage.removeItem('empresaId');
-          localStorage.removeItem('rolId');
-          localStorage.removeItem('empresaNombre');
-          localStorage.removeItem('rolesByCompany');
+          clearSessionStorage();
         } catch { /* no-op */ }
 
         setMessage('Contraseña restablecida exitosamente. Redirigiendo al inicio de sesión…');
         // Redirige al login (recomendado por el flujo de revocación por tver)
-        setTimeout(() => window.location.replace('/inventario'), 1000);
+        setTimeout(() => navigate("/login", { replace: true }), 1000);
       } else {
         setError(data?.message || 'Error al restablecer contraseña.');
       }

@@ -3,13 +3,14 @@ import {
   Button, TextField, MenuItem,
   Typography, Box, Container, useTheme
 } from '@mui/material';
-import FormRegistroEmpresa from "./FormRegistroEmpresa.jsx";
+import { useNavigate } from "react-router-dom";
 import { Grid, Alert } from '@mui/material';
 import axios from "@/lib/http.js";
 import { validateCamposBase } from "@/components/utils/validations.js";
 
 export default function FormRegistroPersona(props) {
   const theme = useTheme();
+  const navigate = useNavigate();
 
   const [error, setError] = React.useState('');
   const [success, setSuccess] = React.useState('');
@@ -163,12 +164,11 @@ export default function FormRegistroPersona(props) {
         setError('');
         setSuccess('Persona creada con éxito');
         if (response.data.usuarioEstado === 3) {
-          props.setCurrentModule(
-            <FormRegistroEmpresa
-              setCurrentModule={props.setCurrentModule}
-              personaId={response.data.id}
-            />
-          );
+          localStorage.setItem("onboardingPersonaId", String(response.data.id));
+          navigate("/onboarding/empresa", {
+            replace: true,
+            state: { personaId: response.data.id },
+          });
         }
       })
       .catch((err) => {

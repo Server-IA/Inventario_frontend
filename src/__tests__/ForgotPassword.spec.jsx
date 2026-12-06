@@ -4,6 +4,8 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 
+const navigateMock = vi.fn();
+
 // Mock the axiosConfig module that ForgotPassword uses
 vi.mock("../components/axiosConfig", () => ({
   default: {
@@ -11,10 +13,13 @@ vi.mock("../components/axiosConfig", () => ({
   },
 }));
 
-// Mock the Login component since ForgotPassword imports it for navigation
-vi.mock("../features/seguridad/Login.jsx", () => ({
-  default: () => <div data-testid="mock-login">Login Component</div>,
-}));
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return {
+    ...actual,
+    useNavigate: () => navigateMock,
+  };
+});
 
 import ForgotPassword from "../features/seguridad/ForgotPassword.jsx";
 
@@ -23,6 +28,7 @@ describe("ForgotPassword", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    navigateMock.mockReset();
   });
 
   it("renders the form with title, email field, submit button, and back link", () => {
@@ -114,17 +120,13 @@ describe("ForgotPassword", () => {
     });
   });
 
-  it("calls setCurrentModule with Login when clicking 'Volver a iniciar sesión'", async () => {
+  it("navigates to login when clicking 'Volver a iniciar sesión'", async () => {
     const user = userEvent.setup();
     render(<ForgotPassword setCurrentModule={setCurrentModule} />);
 
     await user.click(screen.getByRole("button", { name: /volver a iniciar sesión/i }));
 
-    expect(setCurrentModule).toHaveBeenCalledTimes(1);
-    // The callback receives a JSX element — verify it's a React element
-    const calledArg = setCurrentModule.mock.calls[0][0];
-    expect(calledArg).toBeTruthy();
-    expect(calledArg.type.name || calledArg.type.displayName || calledArg.type).toBeTruthy();
+    expect(navigateMock).toHaveBeenCalledWith("/login");
   });
 
   it("disables the submit button while sending", async () => {

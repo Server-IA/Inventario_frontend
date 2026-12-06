@@ -10,6 +10,8 @@
  | 2026-09-08 | 0.4.0   | Jeisson Sanchez      | [Issue #288] Contraste en modo oscuro y navegación a Registro. |
 | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra login                 |
 |            |         |                      | a src/features/seguridad.   |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Cambia navegación interna   |
+ |            |         |                      | a enrutamiento basado en URL. |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -31,9 +33,7 @@ import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
-
-import ForgotPassword from "./ForgotPassword.jsx";
-import Register from "./Register.jsx";
+import { clearSessionStorage } from "@/lib/auth.js";
 
 // === decodeJwt robusto (base64url + normalización numérica)
 const decodeJwt = (jwt = "") => {
@@ -94,15 +94,7 @@ export default function Login(props) {
 
   const clearAuth = () => {
     try {
-      localStorage.removeItem("token");
-      localStorage.removeItem("token_expiration");
-      localStorage.removeItem("tver");
-      localStorage.removeItem("empresaId");
-      localStorage.removeItem("rolId");
-      localStorage.removeItem("empresaNombre");
-      localStorage.removeItem("rolesByCompany");
-      localStorage.removeItem("activeModule");
-      localStorage.removeItem("nombrePersona");
+      clearSessionStorage();
     } catch (e) {
       console.error(e);
     }
@@ -216,7 +208,7 @@ switch (estado) {
         localStorage.removeItem("activeModule");
         localStorage.removeItem("activeMenu");
         props.setIsAuthenticated?.(true);
-        navigate("/inventario/onboarding/persona", { replace: true });
+        navigate("/onboarding/persona", { replace: true });
         break;
     }
     case 3: {
@@ -230,7 +222,7 @@ switch (estado) {
         localStorage.removeItem("activeModule");
         localStorage.removeItem("activeMenu");
         props.setIsAuthenticated?.(true);
-        navigate("/inventario/onboarding/empresa", { replace: true });
+        navigate("/onboarding/empresa", { replace: true });
         break;
     }
 
@@ -259,7 +251,7 @@ switch (estado) {
         localStorage.removeItem("activeModule");
         localStorage.removeItem("activeMenu");
 
-      navigate("/inventario/auth/change-password-initial", { replace: true });
+      navigate("/auth/change-password-initial", { replace: true });
               break;
           }
           // ---------------------------
@@ -270,7 +262,7 @@ switch (estado) {
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
         persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
       props.setIsAuthenticated?.(true);
-        navigate("/inventario/", { replace: true });
+        navigate("/", { replace: true });
         break;
     }
 }
@@ -434,11 +426,7 @@ switch (estado) {
         <Box sx={{ display: "flex", justifyContent: "center", mt: 1 }}>
           <Button
             variant="text"
-            onClick={() =>
-              props.setCurrentModule?.(
-                <ForgotPassword setCurrentModule={props.setCurrentModule} />
-              )
-            }
+            onClick={() => navigate("/recuperar-clave")}
             sx={{ color: linkColor, textTransform: "none", fontWeight: 600 }}
           >
             {t("auth.login.forgotPassword")}
@@ -450,14 +438,7 @@ switch (estado) {
           <Link
             component="button"
             type="button"
-            onClick={() =>
-              props.setCurrentModule?.(
-                <Register
-                  setCurrentModule={props.setCurrentModule}
-                  setIsAuthenticated={props.setIsAuthenticated}
-                />
-              )
-            }
+            onClick={() => navigate("/registro")}
             sx={{
               color: linkColor,
               textDecoration: "none",

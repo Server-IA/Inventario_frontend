@@ -2,8 +2,11 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { MemoryRouter } from "react-router-dom";
 import Login from "../../features/seguridad/Login.jsx";
 import Register from "../../features/seguridad/Register.jsx";
+
+const navigateMock = vi.fn();
 
 // Helper to render with theme mode
 const renderWithTheme = (ui, mode = "light") => {
@@ -15,7 +18,11 @@ const renderWithTheme = (ui, mode = "light") => {
       text: { primary: mode === "dark" ? "#E0E0E0" : "#2B3445" },
     },
   });
-  return render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
+  return render(
+    <MemoryRouter>
+      <ThemeProvider theme={theme}>{ui}</ThemeProvider>
+    </MemoryRouter>,
+  );
 };
 
 // Mock useNavigate from react-router-dom
@@ -23,36 +30,32 @@ vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
   return {
     ...actual,
-    useNavigate: () => vi.fn(),
+    useNavigate: () => navigateMock,
   };
 });
 
 describe("Issue #288 - Auth links dark mode and navigation", () => {
-  it("Login: clicking register link calls setCurrentModule with Register component", () => {
-    const setCurrentModule = vi.fn();
-    renderWithTheme(<Login setCurrentModule={setCurrentModule} />);
+  it("Login: clicking register link navigates to the register route", () => {
+    navigateMock.mockReset();
+    renderWithTheme(<Login setCurrentModule={vi.fn()} />);
 
     // In English default test-setup i18n it's "Register here" or in Spanish "Regístrate aquí"
     const registerLink = screen.getByRole("button", { name: /(regístrate aquí|register here)/i });
     expect(registerLink).toBeInTheDocument();
 
     fireEvent.click(registerLink);
-    expect(setCurrentModule).toHaveBeenCalledTimes(1);
-    const calledArg = setCurrentModule.mock.calls[0][0];
-    expect(calledArg.type).toBe(Register);
+    expect(navigateMock).toHaveBeenCalledWith("/registro");
   });
 
-  it("Register: clicking login link calls setCurrentModule with Login component", () => {
-    const setCurrentModule = vi.fn();
-    renderWithTheme(<Register setCurrentModule={setCurrentModule} />);
+  it("Register: clicking login link navigates to the login route", () => {
+    navigateMock.mockReset();
+    renderWithTheme(<Register setCurrentModule={vi.fn()} />);
 
     const loginLink = screen.getByRole("button", { name: /(inicia sesión aquí|login here)/i });
     expect(loginLink).toBeInTheDocument();
 
     fireEvent.click(loginLink);
-    expect(setCurrentModule).toHaveBeenCalledTimes(1);
-    const calledArg = setCurrentModule.mock.calls[0][0];
-    expect(calledArg.type).toBe(Login);
+    expect(navigateMock).toHaveBeenCalledWith("/login");
   });
 
   it("Login: links in dark mode do not use #0F2327 (dark text on dark card)", () => {

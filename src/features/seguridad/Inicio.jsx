@@ -1,5 +1,6 @@
 // src/features/seguridad/Inicio.jsx
 import React, { useEffect, useCallback, useRef, useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import {
   Box,
   Button,
@@ -19,11 +20,6 @@ import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
-
-// Navegación a pantallas públicas
-import Login from '@/features/seguridad/Login.jsx';
-import Register from '@/features/seguridad/Register.jsx';
-import ResetPassword from '@/features/seguridad/ResetPassword.jsx';
 
 // Imágenes (desde public/images/carousel)
 import img1 from '@/assets/carousel/img1.webp';
@@ -367,17 +363,20 @@ function ContactSection() {
 
 /* =====================  PÁGINA  ===================== */
 export default function Inicio({ setCurrentModule = () => {} }) {
+  const navigate = useNavigate();
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
     if (token) {
-      setCurrentModule(<ResetPassword token={token} setCurrentModule={setCurrentModule} />);
-      window.history.replaceState({}, document.title, window.location.pathname);
+      navigate(`/restablecer-clave?token=${encodeURIComponent(token)}`, {
+        replace: true,
+      });
     }
-  }, [setCurrentModule]);
+  }, [navigate]);
 
-  const goLogin = () => setCurrentModule(<Login setCurrentModule={setCurrentModule} />);
-  const goRegister = () => setCurrentModule(<Register setCurrentModule={setCurrentModule} />);
+  const goLogin = () => navigate("/login");
+  const goRegister = () => navigate("/registro");
 
   const t = useTokens();
 
