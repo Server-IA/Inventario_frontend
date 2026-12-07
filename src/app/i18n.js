@@ -12,42 +12,18 @@
  | 2026-09-11 | 0.4.0   | Cesar Medina         | Traducciones modulo Sede.                     |
  | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Integrar traducciones para módulo de costos.  |
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se reubica la inicializacion de i18n en src/app. |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Divide la carga de traducciones por grupos    |
+ |            |         |                      | según la ruta o modulo activo.                |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
  * @module app/i18n
- * @description Inicializa `i18next`, registra recursos por idioma/modulo y
- * expone una utilidad para resolver el idioma actual de la aplicacion.
+ * @description Inicializa `i18next`, registra grupos de traduccion del idioma
+ * activo bajo demanda y expone utilidades para resolver el idioma actual.
  */
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
-import esCommon from "../locales/es/common.json";
-import esAuth from "../locales/es/auth.json";
-import esUsuario from "../locales/es/usuario.json";
-import esAlmacen from "../locales/es/almacen.json";
-import esEmpresaRol from "../locales/es/empresaRol.json";
-import esLocalizacionGeografica from "../locales/es/localizacionGeografica.json";
-import esPedido from "../locales/es/pedido.json";
-import esSede from "../locales/es/sede.json";
-import esVencimiento from "../locales/es/vencimiento.json";
-import esEmpresa from "../locales/es/empresa.json";
-import esCostos from "../locales/es/costos.json";
-import esKardex from "../locales/es/kardex.json";
-import esOrdenCompra from "../locales/es/ordenCompra.json";
-import enCommon from "../locales/en/common.json";
-import enAuth from "../locales/en/auth.json";
-import enUsuario from "../locales/en/usuario.json";
-import enAlmacen from "../locales/en/almacen.json";
-import enEmpresaRol from "../locales/en/empresaRol.json";
-import enLocalizacionGeografica from "../locales/en/localizacionGeografica.json";
-import enPedido from "../locales/en/pedido.json";
-import enSede from "../locales/en/sede.json";
-import enVencimiento from "../locales/en/vencimiento.json";
-import enEmpresa from "../locales/en/empresa.json";
-import enCostos from "../locales/en/costos.json";
-import enKardex from "../locales/en/kardex.json";
-import enOrdenCompra from "../locales/en/ordenCompra.json";
 
 const normalizeLanguage = (language) =>
   String(language || "")
@@ -56,66 +32,227 @@ const normalizeLanguage = (language) =>
     ? "en"
     : "es";
 
+const translationGroupLoaders = {
+  common: {
+    es: () => import("../locales/es/common.json"),
+    en: () => import("../locales/en/common.json"),
+  },
+  auth: {
+    es: () => import("../locales/es/auth.json"),
+    en: () => import("../locales/en/auth.json"),
+  },
+  usuario: {
+    es: () => import("../locales/es/usuario.json"),
+    en: () => import("../locales/en/usuario.json"),
+  },
+  almacen: {
+    es: () => import("../locales/es/almacen.json"),
+    en: () => import("../locales/en/almacen.json"),
+  },
+  empresaRol: {
+    es: () => import("../locales/es/empresaRol.json"),
+    en: () => import("../locales/en/empresaRol.json"),
+  },
+  localizacionGeografica: {
+    es: () => import("../locales/es/localizacionGeografica.json"),
+    en: () => import("../locales/en/localizacionGeografica.json"),
+  },
+  pedido: {
+    es: () => import("../locales/es/pedido.json"),
+    en: () => import("../locales/en/pedido.json"),
+  },
+  sede: {
+    es: () => import("../locales/es/sede.json"),
+    en: () => import("../locales/en/sede.json"),
+  },
+  vencimiento: {
+    es: () => import("../locales/es/vencimiento.json"),
+    en: () => import("../locales/en/vencimiento.json"),
+  },
+  empresa: {
+    es: () => import("../locales/es/empresa.json"),
+    en: () => import("../locales/en/empresa.json"),
+  },
+  costos: {
+    es: () => import("../locales/es/costos.json"),
+    en: () => import("../locales/en/costos.json"),
+  },
+  kardex: {
+    es: () => import("../locales/es/kardex.json"),
+    en: () => import("../locales/en/kardex.json"),
+  },
+  ordenCompra: {
+    es: () => import("../locales/es/ordenCompra.json"),
+    en: () => import("../locales/en/ordenCompra.json"),
+  },
+};
+
+const bootstrapTranslationGroups = ["common", "auth"];
+const availableTranslationGroups = Object.keys(translationGroupLoaders);
+const loadedTranslationGroups = new Set();
+const resourceStore = {};
+let isInitializing = false;
+
+const normalizeTranslationGroups = (groups = []) =>
+  [...new Set((Array.isArray(groups) ? groups : [groups]).filter(Boolean))].filter(
+    (group) => Object.prototype.hasOwnProperty.call(translationGroupLoaders, group),
+  );
+
+const emitTranslationLoaded = (language) => {
+  if (typeof i18n.emit !== "function") {
+    return;
+  }
+
+  i18n.emit("loaded", { [language]: ["translation"] });
+};
+
+const registerTranslationGroup = (language, group, resources) => {
+  const existingResources = resourceStore[language]?.translation || {};
+  const nextResources = {
+    ...existingResources,
+    [group]: resources,
+  };
+
+  resourceStore[language] = { translation: nextResources };
+
+  if (typeof i18n.addResourceBundle === "function") {
+    i18n.addResourceBundle(language, "translation", { [group]: resources }, true, true);
+  }
+
+  i18n.options = {
+    ...(i18n.options || {}),
+    resources: {
+      ...((i18n.options && i18n.options.resources) || {}),
+      [language]: { translation: nextResources },
+    },
+  };
+
+  emitTranslationLoaded(language);
+};
+
+const loadTranslationGroup = async (language, group) => {
+  const normalizedLanguage = normalizeLanguage(language);
+  const normalizedGroup = normalizeTranslationGroups(group)[0];
+
+  if (!normalizedGroup) {
+    return normalizedLanguage;
+  }
+
+  const cacheKey = `${normalizedLanguage}:${normalizedGroup}`;
+  if (loadedTranslationGroups.has(cacheKey)) {
+    return normalizedLanguage;
+  }
+
+  const loader = translationGroupLoaders[normalizedGroup]?.[normalizedLanguage];
+  if (!loader) {
+    return normalizedLanguage;
+  }
+
+  const resources = await loader();
+  registerTranslationGroup(normalizedLanguage, normalizedGroup, resources.default);
+  loadedTranslationGroups.add(cacheKey);
+
+  return normalizedLanguage;
+};
+
+const loadTranslationGroups = async (language, groups = []) => {
+  const normalizedLanguage = normalizeLanguage(language);
+  const normalizedGroups = normalizeTranslationGroups(groups);
+
+  await Promise.all(
+    normalizedGroups.map((group) => loadTranslationGroup(normalizedLanguage, group)),
+  );
+
+  return normalizedLanguage;
+};
+
 export const resolveAppLanguage = (language) =>
   normalizeLanguage(
     language ||
       localStorage.getItem("preferredLanguage") ||
       localStorage.getItem("i18nextLng") ||
-      navigator.language
+      (typeof navigator !== "undefined" ? navigator.language : "es")
   );
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources: {
-      es: {
-        translation: {
-          common: esCommon,
-          auth: esAuth,
-          usuario: esUsuario,
-          almacen: esAlmacen,
-          empresaRol: esEmpresaRol,
-          localizacionGeografica: esLocalizacionGeografica,
-          pedido: esPedido,
-          sede: esSede,
-          vencimiento: esVencimiento,
-          empresa: esEmpresa,
-          costos: esCostos,
-          kardex: esKardex,
-          ordenCompra: esOrdenCompra,
+const initialLanguage = resolveAppLanguage();
+const defaultChangeLanguage =
+  typeof i18n.changeLanguage === "function"
+    ? i18n.changeLanguage.bind(i18n)
+    : async (language) => language;
+
+const initializeI18n = async () => {
+  if (i18n.isInitialized) {
+    return i18n;
+  }
+
+  isInitializing = true;
+
+  try {
+    await loadTranslationGroups(initialLanguage, bootstrapTranslationGroups);
+
+    await i18n
+      .use(LanguageDetector)
+      .use(initReactI18next)
+      .init({
+        lng: initialLanguage,
+        resources: resourceStore,
+        fallbackLng: "es",
+        supportedLngs: ["es", "en"],
+        load: "languageOnly",
+        partialBundledLanguages: true,
+        react: {
+          useSuspense: false,
+          bindI18n: "languageChanged loaded",
+          bindI18nStore: "added removed",
         },
-      },
-      en: {
-        translation: {
-          common: enCommon,
-          auth: enAuth,
-          usuario: enUsuario,
-          almacen: enAlmacen,
-          empresaRol: enEmpresaRol,
-          localizacionGeografica: enLocalizacionGeografica,
-          pedido: enPedido,
-          sede: enSede,
-          vencimiento: enVencimiento,
-          empresa: enEmpresa,
-          costos: enCostos,
-          kardex: enKardex,
-          ordenCompra: enOrdenCompra,
+        detection: {
+          order: ["localStorage", "navigator", "htmlTag"],
+          caches: ["localStorage"],
+          lookupLocalStorage: "preferredLanguage",
         },
-      },
-    },
-    fallbackLng: "es",
-    supportedLngs: ["es", "en"],
-    load: "languageOnly",
-    detection: {
-      order: ["localStorage", "navigator", "htmlTag"],
-      caches: ["localStorage"],
-      lookupLocalStorage: "preferredLanguage",
-    },
-    interpolation: {
-      escapeValue: false,
-    },
-    returnNull: false,
-  });
+        interpolation: {
+          escapeValue: false,
+        },
+        returnNull: false,
+      });
+
+    return i18n;
+  } finally {
+    isInitializing = false;
+  }
+};
+
+export const i18nReady = initializeI18n();
+
+export const ensureI18nResources = async (groups = [], language) => {
+  await i18nReady;
+
+  const normalizedLanguage = normalizeLanguage(
+    language || i18n.resolvedLanguage || i18n.language || initialLanguage,
+  );
+  const normalizedGroups = normalizeTranslationGroups(groups);
+
+  if (!normalizedGroups.length) {
+    return normalizedLanguage;
+  }
+
+  await loadTranslationGroups(normalizedLanguage, normalizedGroups);
+  return normalizedLanguage;
+};
+
+i18n.changeLanguage = async (language, ...args) => {
+  if (isInitializing) {
+    return defaultChangeLanguage(normalizeLanguage(language), ...args);
+  }
+
+  await i18nReady;
+  const normalizedLanguage = normalizeLanguage(language);
+
+  await loadTranslationGroups(normalizedLanguage, bootstrapTranslationGroups);
+  return defaultChangeLanguage(normalizedLanguage, ...args);
+};
+
+export const translationGroups = availableTranslationGroups;
+export const defaultTranslationGroups = bootstrapTranslationGroups;
 
 export default i18n;

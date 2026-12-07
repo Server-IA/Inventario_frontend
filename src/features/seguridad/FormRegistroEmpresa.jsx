@@ -6,8 +6,9 @@ import {
 } from '@mui/material';
 import { SiteProps } from '@/components/dashboard/SiteProps.jsx';
 import axios from '@/lib/http.js';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { validateCamposBase } from "@/components/utils/validations.js";
+import { clearSessionStorage } from "@/lib/auth.js";
 
 
 // helper para leer estado desde un JWT si te lo devuelven
@@ -57,6 +58,11 @@ export default function FormRegistroEmpresa(props) {
   const url = import.meta.env.VITE_BACKEND_URI + '/api/v1/empresas/empresa-usuario';
   const theme = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
+  const personaId =
+    props.personaId ??
+    location.state?.personaId ??
+    localStorage.getItem("onboardingPersonaId");
 
   const [error, setError] = React.useState('');
   const [success, setSuccess] = React.useState('');
@@ -96,7 +102,8 @@ export default function FormRegistroEmpresa(props) {
     setSessionExpired(true);
 
     setTimeout(() => {
-      localStorage.clear();
+      clearSessionStorage();
+      localStorage.removeItem("onboardingPersonaId");
       navigate("/login");
     }, 10000);
     }
@@ -189,7 +196,7 @@ export default function FormRegistroEmpresa(props) {
   // transformar datos
   formJson.tipoIdentificacionId = parseInt(formJson.tipoIdentificacionId);
   formJson.estadoId = 1;
-  formJson.personaId = props.personaId;
+  formJson.personaId = personaId;
 
   const token = localStorage.getItem("token");
 
@@ -217,7 +224,8 @@ export default function FormRegistroEmpresa(props) {
 
     // cerrar sesión después de 10 segundos
     setTimeout(() => {
-      localStorage.clear();
+      clearSessionStorage();
+      localStorage.removeItem("onboardingPersonaId");
       navigate("/login");
     }, 10000);
 

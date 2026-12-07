@@ -38,7 +38,7 @@ async function findProtectedRow(page) {
 test.describe('RF-036 - Rol (admin sistema) validaciones', () => {
   test.beforeEach(async ({ page, request }) => {
     await loginAsSystemAdmin(page, request, 'rol');
-    await openModuleScreen(page, 'rol', /Gestión de Rol/i);
+    await openModuleScreen(page, request, 'rol', /Gestión de Rol/i);
   });
 
   test('RSV-01: guardar sin campos obligatorios muestra validación', async ({ page }) => {

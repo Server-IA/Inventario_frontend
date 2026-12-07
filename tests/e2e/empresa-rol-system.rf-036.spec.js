@@ -149,7 +149,7 @@ test.describe('RF-036 - Empresa Rol (admin sistema) casos positivos', () => {
 
   test.beforeEach(async ({ page, request }) => {
     await loginAsSystemAdmin(page, request, 'EmpresaRol');
-    await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+    await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
   });
 
   test('ERS-01: visualizar listado con empresa, rol y estado', async ({ page }) => {

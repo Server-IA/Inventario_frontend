@@ -20,8 +20,7 @@ import {
   TableContainer,
   Paper
 } from "@mui/material";
-
-import * as MuiIcons from "@mui/icons-material";
+import { getDashboardIconComponent } from "@/routes/dashboardIconRegistry.js";
 
 export default function ModuloDisponiblesMenu({ open, onClose, setMessage }) {
 
@@ -108,8 +107,7 @@ export default function ModuloDisponiblesMenu({ open, onClose, setMessage }) {
 
                   {sub.modulos?.map((mod, modIndex) => {
 
-                    const ModIcon =
-                      MuiIcons[mod.icono] || MuiIcons.HelpOutline;
+                    const ModIcon = getDashboardIconComponent(mod.icono);
 
                     return (
                       <TableRow

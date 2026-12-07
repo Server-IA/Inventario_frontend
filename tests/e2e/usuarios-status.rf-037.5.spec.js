@@ -75,7 +75,7 @@ test("Admin Sistema activa usando estado contextual y PATCH /estado", async ({ p
   await mockLegacyStatusEndpoints(page);
 
   await authenticateByApi(page, request, ADMIN_EMAIL, ADMIN_PASSWORD, "Usuario");
-  await openModuleScreen(page, "Usuario", /[Uu]suarios/i);
+  await openModuleScreen(page, request, "Usuario", /[Uu]suarios/i);
   await selectMockUser(page);
 
   // El contrato exige Activar porque el estado contextual es Inactivo.
@@ -125,7 +125,7 @@ test("Admin Empresa limita y confirma la acción PATCH a su tenant", async ({ pa
     ],
   };
   await injectAuthStorageFromLoginData(page, switchData, "Usuario");
-  await openModuleScreen(page, "Usuario", /[Uu]suarios/i);
+  await openModuleScreen(page, request, "Usuario", /[Uu]suarios/i);
   await selectMockUser(page);
 
   await page.getByRole("button", { name: /^Activar$/i }).click();
@@ -159,7 +159,7 @@ test("ProblemDetail: el diálogo muestra detail y no el message genérico", asyn
   );
 
   await authenticateByApi(page, request, ADMIN_EMAIL, ADMIN_PASSWORD, "Usuario");
-  await openModuleScreen(page, "Usuario", /[Uu]suarios/i);
+  await openModuleScreen(page, request, "Usuario", /[Uu]suarios/i);
   await selectMockUser(page);
   await page.getByRole("button", { name: /^Activar$/i }).click();
   const dialog = page.locator('[role="dialog"]:visible').last();

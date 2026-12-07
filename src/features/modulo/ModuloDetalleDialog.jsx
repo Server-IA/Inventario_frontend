@@ -15,8 +15,7 @@ import {
   CircularProgress,
   Paper
 } from "@mui/material";
-
-import * as MuiIcons from "@mui/icons-material";
+import { getDashboardIconComponent } from "@/routes/dashboardIconRegistry.js";
 
 export default function ModuloDetalleDialog({
   open,
@@ -96,8 +95,7 @@ export default function ModuloDetalleDialog({
     return estadoId;
   };
 
-  const IconComponent =
-    data?.icon ? MuiIcons[data.icon] || MuiIcons.HelpOutline : null;
+  const IconComponent = data?.icon ? getDashboardIconComponent(data.icon) : null;
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>

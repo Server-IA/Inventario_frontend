@@ -2,8 +2,8 @@ import React, { useMemo, useState } from "react";
 import { Switch, Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { DataGrid } from "@mui/x-data-grid";
-import * as MuiIcons from "@mui/icons-material";
 import axios from "@/lib/http.js";
+import { getDashboardIconComponent } from "@/routes/dashboardIconRegistry.js";
 
 export default function ModuloGrid({
   modulos = {},
@@ -63,7 +63,7 @@ export default function ModuloGrid({
       width: 120,
       sortable: false,
       renderCell: (params) => {
-        const IconComponent = MuiIcons[params.value];
+        const IconComponent = getDashboardIconComponent(params.value);
         return IconComponent ? (
           <IconComponent sx={{ fontSize: 22 }} />
         ) : null;
