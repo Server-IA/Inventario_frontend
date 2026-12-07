@@ -520,12 +520,26 @@ export async function openPublicHome(page) {
     .not.toBe('');
 }
 
-export async function goToRegisterFromHome(page) {
+async function waitForLoginScreen(page, timeout = 15000) {
+  const loginEmailInput = page.locator('input[type="email"]').first();
+  await expect(loginEmailInput).toBeVisible({ timeout });
+  return loginEmailInput;
+}
+
+async function waitForRegisterScreen(page, timeout = 15000) {
   const registerSubmitButton = page.getByRole('button', { name: /register|registrar/i }).first();
+  await expect(registerSubmitButton).toBeVisible({ timeout });
+  return registerSubmitButton;
+}
+
+export async function goToRegisterFromHome(page) {
   await page.goto(buildAppUrl('registro'));
 
-  if (await registerSubmitButton.isVisible().catch(() => false)) {
+  try {
+    await waitForRegisterScreen(page);
     return;
+  } catch {
+    // Fallback a la portada sólo si la ruta directa no quedó lista.
   }
 
   await openPublicHome(page);
@@ -542,15 +556,17 @@ export async function goToRegisterFromHome(page) {
     }
   }
 
-  await expect(page.getByRole('button', { name: /register|registrar/i })).toBeVisible({ timeout: 15000 });
+  await waitForRegisterScreen(page);
 }
 
 export async function goToLoginFromHome(page) {
-  const loginEmailInput = page.locator('input[type="email"]').first();
   await page.goto(buildAppUrl('login'));
 
-  if (await loginEmailInput.isVisible().catch(() => false)) {
+  try {
+    await waitForLoginScreen(page);
     return;
+  } catch {
+    // Fallback a la portada sólo si la ruta directa no quedó lista.
   }
 
   await openPublicHome(page);
@@ -567,7 +583,7 @@ export async function goToLoginFromHome(page) {
     }
   }
 
-  await expect(loginEmailInput).toBeVisible({ timeout: 15000 });
+  await waitForLoginScreen(page);
 }
 
 export async function fillLoginForm(page, email, password) {
