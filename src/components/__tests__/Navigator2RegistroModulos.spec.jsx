@@ -3,11 +3,15 @@ import {
   buildDashboardModuleRouteKeys,
   buildDashboardModulePath,
   buildDashboardModulePaths,
+  findDashboardModuleParents,
   getPathSegments,
   getPathKey,
+  resolveDashboardEntryRoute,
   resolveDashboardModuleKey,
+  resolveDashboardStartPath,
   resolveDashboardSection,
   resolveRouteSelection,
+  validateDashboardModuleRoute,
 } from "@/routes/dashboardRouting.js";
 import { getDashboardIconComponent } from "@/routes/dashboardIconRegistry.js";
 import { adaptDashboardMenuData } from "@/routes/dashboardMenu.js";
@@ -52,12 +56,7 @@ describe("Navigator2 module registry", () => {
       },
     ];
 
-    expect(resolveRouteSelection(items, "/Usuario")).toEqual({
-      selectedMenu: "Seguridad",
-      activeModule: "Usuario",
-      parentMenuId: "Seguridad",
-      showSubmenu: false,
-    });
+    expect(resolveRouteSelection(items, "/Usuario")).toBeNull();
 
     expect(resolveRouteSelection(items, "/Parametrizacion")).toEqual({
       selectedMenu: "Parametrizacion",
@@ -156,5 +155,40 @@ describe("Navigator2 module registry", () => {
       parentMenuId: "Inventario",
       showSubmenu: false,
     });
+  });
+
+  it("does not reassign a mismatched section/module URL to another menu implicitly", () => {
+    const menuItems = [
+      { id: "Inventario", children: [{ id: "Inventario" }] },
+      { id: "Seguridad", children: [{ id: "Usuario" }] },
+    ];
+
+    expect(resolveRouteSelection(menuItems, "/Inventario/Usuario")).toBeNull();
+    expect(findDashboardModuleParents(menuItems, "Usuario")).toEqual([menuItems[1]]);
+    expect(validateDashboardModuleRoute(menuItems, "Inventario", "Usuario")).toEqual({
+      type: "not_found",
+      canonicalPath: null,
+    });
+  });
+
+  it("treats incomplete child routes as not found", () => {
+    const menuItems = [
+      { id: "Inventario", children: [{ id: "Inventario" }] },
+      { id: "Seguridad", children: [{ id: "Usuario" }] },
+    ];
+
+    expect(resolveDashboardEntryRoute(menuItems, "Usuario")).toEqual({
+      type: "not_found",
+      canonicalPath: null,
+    });
+  });
+
+  it("resolves a valid initial dashboard destination when entering the protected root", () => {
+    const menuItems = [
+      { id: "Seguridad", children: [{ id: "Usuario" }] },
+      { id: "Inventario", children: [{ id: "Inventario" }] },
+    ];
+
+    expect(resolveDashboardStartPath(menuItems)).toBe("/Seguridad");
   });
 });

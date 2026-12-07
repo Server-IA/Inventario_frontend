@@ -11,9 +11,22 @@
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React from "react";
+import { Navigate, useOutletContext } from "react-router-dom";
 
 import Contenido from "@/components/dashboard/Contenido.jsx";
+import { resolveDashboardStartPath } from "@/routes/dashboardRouting.js";
 
 export default function DashboardHomePage() {
+  const { menuItems = [] } = useOutletContext();
+  const startPath = resolveDashboardStartPath(menuItems);
+
+  if (!menuItems.length) {
+    return <Contenido />;
+  }
+
+  if (startPath) {
+    return <Navigate to={startPath} replace />;
+  }
+
   return <Contenido />;
 }

@@ -45,6 +45,7 @@ const OnboardingLayout = lazy(() => import("@/layouts/OnboardingLayout.jsx"));
 const DashboardHomePage = lazy(() => import("@/routes/DashboardHomePage.jsx"));
 const DashboardModulePage = lazy(() => import("@/routes/DashboardModulePage.jsx"));
 const DashboardSectionPage = lazy(() => import("@/routes/DashboardSectionPage.jsx"));
+const DashboardNotFoundPage = lazy(() => import("@/routes/DashboardNotFoundPage.jsx"));
 
 function RouteSuspense({ children }) {
   return <Suspense fallback={null}>{children}</Suspense>;
@@ -60,7 +61,7 @@ function ProtectedRoute({ children }) {
 
 function RootEntry() {
   if (hasValidToken()) {
-    return <AppLayout />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return (
@@ -191,9 +192,10 @@ export const appRouter = createBrowserRouter(
     {
       element: <ProtectedDashboardPage />,
       children: [
+        { path: "dashboard", element: <DashboardHomePage /> },
         { path: ":dashboardSection/:moduleKey", element: <DashboardModulePage /> },
         { path: ":dashboardEntry", element: <DashboardSectionPage /> },
-        { path: "*", element: <DashboardHomePage /> },
+        { path: "*", element: <DashboardNotFoundPage /> },
       ],
     },
   ],

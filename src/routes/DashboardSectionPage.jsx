@@ -17,13 +17,17 @@
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ensureI18nResources } from "@/i18n.js";
 import Contenido from "@/components/dashboard/Contenido.jsx";
+import DashboardNotFoundPage from "@/routes/DashboardNotFoundPage.jsx";
 import DashboardSectionContent from "@/components/dashboard/DashboardSectionContent.jsx";
-import { buildDashboardModulePath, resolveDashboardSection } from "@/routes/dashboardRouting.js";
+import {
+  buildDashboardModulePath,
+  resolveDashboardEntryRoute,
+} from "@/routes/dashboardRouting.js";
 import { getDashboardSectionTranslationGroups } from "@/routes/dashboardTranslationGroups.js";
 
 export default function DashboardSectionPage() {
@@ -31,7 +35,11 @@ export default function DashboardSectionPage() {
   const { dashboardEntry = "" } = useParams();
   const { menuItems = [] } = useOutletContext();
   const { i18n } = useTranslation();
-  const section = resolveDashboardSection(menuItems, dashboardEntry);
+  const resolution = React.useMemo(
+    () => resolveDashboardEntryRoute(menuItems, dashboardEntry),
+    [dashboardEntry, menuItems],
+  );
+  const section = resolution?.type === "section" ? resolution.section : null;
   const requiredGroups = React.useMemo(
     () => getDashboardSectionTranslationGroups(section?.children),
     [section?.children],
@@ -62,6 +70,18 @@ export default function DashboardSectionPage() {
       isMounted = false;
     };
   }, [i18n.language, i18n.resolvedLanguage, requiredGroups]);
+
+  if (!menuItems.length) {
+    return <Contenido />;
+  }
+
+  if (resolution?.type === "redirect" && resolution.canonicalPath) {
+    return <Navigate to={resolution.canonicalPath} replace />;
+  }
+
+  if (resolution?.type !== "section") {
+    return <DashboardNotFoundPage />;
+  }
 
   if (section?.children?.length) {
     if (!isReady) {

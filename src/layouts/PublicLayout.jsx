@@ -16,7 +16,6 @@ import { Box } from "@mui/material";
 import AppBarComponent from "@/components/dashboard/AppBarComponent.jsx";
 import Copyright from "@/components/dashboard/Copyright.jsx";
 
-const APPBAR_GREEN = "#0F2327";
 const APPBAR_HEIGHT = 72;
 
 export default function PublicLayout({ children }) {
@@ -41,7 +40,7 @@ export default function PublicLayout({ children }) {
         <Box
           sx={{
             minHeight: `${APPBAR_HEIGHT}px`,
-            bgcolor: APPBAR_GREEN,
+            bgcolor: "transparent",
             boxShadow: "none",
             border: 0,
           }}

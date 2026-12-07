@@ -91,7 +91,6 @@ import moduleRegistry from "@/routes/moduleRegistry.js";
 import { getDashboardMenuIconComponent } from "@/routes/dashboardMenuIconRegistry.js";
 import {
   buildDashboardModulePath,
-  getPathKey,
   resolveRouteSelection,
   toMenuKey,
 } from "@/routes/dashboardRouting.js";
@@ -261,34 +260,14 @@ export default function Navigator2({
     if (!isAuthenticated || menuItems.length === 0) return;
 
     const resolvedFromPath = resolveRouteSelection(menuItems, location.pathname);
-    if (applyResolvedSelection(menuItems, resolvedFromPath)) {
-      return;
-    }
-
-    const routeKey = getPathKey(location.pathname);
-    if (!routeKey) {
+    if (!applyResolvedSelection(menuItems, resolvedFromPath)) {
       setSelectedMenu(null);
-      return;
     }
-
-    const menuToOpen = menuItems[0];
-
-    if (!menuToOpen) return;
-
-    setSelectedMenu(toKey(menuToOpen.id));
-    if (menuToOpen.children?.length) {
-      navigate(`/${toKey(menuToOpen.id)}`, { replace: true });
-      return;
-    }
-
-    openModuleRoute(toKey(menuToOpen.id), toKey(menuToOpen.id), { replace: true });
   }, [
     applyResolvedSelection,
     isAuthenticated,
     location.pathname,
     menuItems,
-    navigate,
-    openModuleRoute,
   ]);
 
   React.useEffect(() => {

@@ -17,19 +17,25 @@
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useOutletContext, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ensureI18nResources } from "@/i18n.js";
 import Contenido from "@/components/dashboard/Contenido.jsx";
+import DashboardNotFoundPage from "@/routes/DashboardNotFoundPage.jsx";
 import moduleRegistry from "@/routes/moduleRegistry.js";
-import { toMenuKey } from "@/routes/dashboardRouting.js";
+import { toMenuKey, validateDashboardModuleRoute } from "@/routes/dashboardRouting.js";
 import { getDashboardModuleTranslationGroups } from "@/routes/dashboardTranslationGroups.js";
 
 export default function DashboardModulePage() {
-  const { moduleKey = "" } = useParams();
+  const { dashboardSection = "", moduleKey = "" } = useParams();
+  const { menuItems = [] } = useOutletContext();
   const { i18n } = useTranslation();
   const normalizedModuleKey = toMenuKey(moduleKey);
+  const routeValidation = React.useMemo(
+    () => validateDashboardModuleRoute(menuItems, dashboardSection, normalizedModuleKey),
+    [dashboardSection, menuItems, normalizedModuleKey],
+  );
   const ModuleComponent = moduleRegistry[normalizedModuleKey];
   const requiredGroups = React.useMemo(
     () => getDashboardModuleTranslationGroups(normalizedModuleKey),
@@ -62,7 +68,19 @@ export default function DashboardModulePage() {
     };
   }, [i18n.language, i18n.resolvedLanguage, requiredGroups]);
 
-  if (!ModuleComponent || !isReady) {
+  if (!menuItems.length) {
+    return <Contenido />;
+  }
+
+  if (routeValidation?.type === "redirect" && routeValidation.canonicalPath) {
+    return <Navigate to={routeValidation.canonicalPath} replace />;
+  }
+
+  if (routeValidation?.type !== "valid" || !ModuleComponent) {
+    return <DashboardNotFoundPage />;
+  }
+
+  if (!isReady) {
     return <Contenido />;
   }
 

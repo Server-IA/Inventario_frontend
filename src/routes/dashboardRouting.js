@@ -19,6 +19,14 @@ export const buildDashboardModulePaths = (registry) =>
 export const buildDashboardModuleRouteKeys = (registry) =>
   Object.keys(registry || {});
 
+export const findDashboardMenuItem = (items, key) =>
+  (items || []).find((item) => toMenuKey(item.id) === toMenuKey(key)) || null;
+
+export const findDashboardModuleParents = (items, moduleKey) =>
+  (items || []).filter((item) =>
+    item.children?.some((child) => toMenuKey(child.id) === toMenuKey(moduleKey)),
+  );
+
 export const getPathSegments = (
   pathname,
   basePath =
@@ -76,13 +84,9 @@ export const resolveRouteSelection = (items, pathname, basePath) => {
 
   if (segments.length >= 2) {
     const parentRouteKey = toMenuKey(segments[segments.length - 2]);
-    const parentMenu = items.find(
-      (item) =>
-        toMenuKey(item.id) === parentRouteKey &&
-        item.children?.some((child) => toMenuKey(child.id) === routeKey),
-    );
+    const parentMenu = findDashboardMenuItem(items, parentRouteKey);
 
-    if (parentMenu) {
+    if (parentMenu?.children?.some((child) => toMenuKey(child.id) === routeKey)) {
       return {
         selectedMenu: toMenuKey(parentMenu.id),
         activeModule: routeKey,
@@ -90,9 +94,13 @@ export const resolveRouteSelection = (items, pathname, basePath) => {
         showSubmenu: false,
       };
     }
+
+    // Cuando la URL ya declara una sección, no se debe reasignar el módulo a otra
+    // sección de forma implícita porque eso deja la URL y el contenido desalineados.
+    return null;
   }
 
-  const directMenu = items.find((item) => toMenuKey(item.id) === routeKey);
+  const directMenu = findDashboardMenuItem(items, routeKey);
   if (directMenu) {
     return {
       selectedMenu: toMenuKey(directMenu.id),
@@ -102,20 +110,7 @@ export const resolveRouteSelection = (items, pathname, basePath) => {
     };
   }
 
-  const parentMenu = items.find((item) =>
-    item.children?.some((child) => toMenuKey(child.id) === routeKey),
-  );
-
-  if (!parentMenu) {
-    return null;
-  }
-
-  return {
-    selectedMenu: toMenuKey(parentMenu.id),
-    activeModule: routeKey,
-    parentMenuId: toMenuKey(parentMenu.id),
-    showSubmenu: false,
-  };
+  return null;
 };
 
 export const resolveDashboardModuleKey = (pathname, registry, basePath) => {
@@ -136,6 +131,60 @@ export const resolveDashboardSection = (items, sectionKey) => {
   }
 
   return (
-    items.find((item) => toMenuKey(item.id) === routeSelection.parentMenuId) || null
+    findDashboardMenuItem(items, routeSelection.parentMenuId) || null
   );
+};
+
+export const resolveDashboardStartPath = (items) => {
+  const firstMenu = (items || []).find((item) => toMenuKey(item.id));
+
+  if (!firstMenu) {
+    return null;
+  }
+
+  if (firstMenu.children?.length) {
+    return `/${encodeURIComponent(toMenuKey(firstMenu.id))}`;
+  }
+
+  return buildDashboardModulePath(firstMenu.id, firstMenu.id);
+};
+
+export const resolveDashboardEntryRoute = (items, entryKey) => {
+  const normalizedEntryKey = toMenuKey(entryKey);
+  const directMenu = findDashboardMenuItem(items, normalizedEntryKey);
+
+  if (directMenu?.children?.length) {
+    return {
+      type: "section",
+      section: directMenu,
+      canonicalPath: `/${encodeURIComponent(toMenuKey(directMenu.id))}`,
+    };
+  }
+
+  return {
+    type: "not_found",
+    canonicalPath: null,
+  };
+};
+
+export const validateDashboardModuleRoute = (items, sectionKey, moduleKey) => {
+  const normalizedSectionKey = toMenuKey(sectionKey);
+  const normalizedModuleKey = toMenuKey(moduleKey);
+  const section = findDashboardMenuItem(items, normalizedSectionKey);
+
+  if (
+    section?.children?.some((child) => toMenuKey(child.id) === normalizedModuleKey)
+  ) {
+    return {
+      type: "valid",
+      section,
+      moduleKey: normalizedModuleKey,
+      canonicalPath: buildDashboardModulePath(normalizedModuleKey, section.id),
+    };
+  }
+
+  return {
+    type: "not_found",
+    canonicalPath: null,
+  };
 };
