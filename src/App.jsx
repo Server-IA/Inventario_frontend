@@ -8,6 +8,10 @@ CONTROL DE CAMBIOS
 +------------+---------+----------------------+-----------------------------+
 | 2026-06-03 | 0.4.0   | Jeisson Sanchez      |  Reestructuracion de paises.       |
 | 2026-10-16 | 0.4.0   | Jeisson Sanchez      | Registrar módulo TipoCostoIndirecto (HU-044). |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra seguridad             |
+|            |         |                      | a src/features.             |
+| 2026-12-05 | 0.4.0   | Cesar Medina         | Migra verify                |
+|            |         |                      | a src/features/seguridad.   |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useState } from "react";
@@ -21,14 +25,14 @@ import { useLocation } from "react-router-dom";
 
 import AppBarComponent from "./components/dashboard/AppBarComponent.jsx";
 import Copyright from "./components/dashboard/Copyright";
-import Inicio from "./components/Inicio.jsx";
 import Contenido from "./components/dashboard/Contenido.jsx";
 import Navigator2 from "./components/dashboard/Navigator2.jsx";
 
-import Verify from "./components/Verify.jsx";
-import FormRegistroPersona from "./components/seguridad/FormRegistroPersona";
-import FormRegistroEmpresa from "./components/seguridad/FormRegistroEmpresa.jsx";
-import ChangePasswordInitial from "./components/seguridad/ChangePasswordInitial.jsx";
+import Verify from "@/features/seguridad/Verify.jsx";
+import FormRegistroPersona from "@/features/seguridad/FormRegistroPersona.jsx";
+import FormRegistroEmpresa from "@/features/seguridad/FormRegistroEmpresa.jsx";
+import ChangePasswordInitial from "@/features/seguridad/ChangePasswordInitial.jsx";
+import Inicio from "@/features/seguridad/Inicio.jsx";
 
 const APPBAR_GREEN = "#0F2327";
 const APPBAR_HEIGHT = 72;

@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from "vitest";
 // ============================================================
 let requestInterceptor = null;
 
-vi.mock("../../i18n.js", () => ({
+vi.mock("../../app/i18n.js", () => ({
   resolveAppLanguage: vi.fn(() => "es"),
 }));
 

@@ -6,16 +6,62 @@
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-11-06 | 0.4.0   | Cesar Medina         | Retira módulos legacy de    |
+ |            |         |                      | roles de usuario y deja     |
+ |            |         |                      | solo el módulo Usuario.     |
+ +------------+---------+----------------------+-----------------------------+
  | 2026-06-03 | 0.4.0   | Jeisson Sanchez      | Reestructuración de países. |
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Ajuste i18n del módulo.     |
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Corrección texto menú.      |
  +------------+---------+----------------------+-----------------------------+
- | 2026-09-25 | 0.4.0   | Alexander Lozada     | Módulo Costo Indirecto      |
- |            |         |                      | (HU-045.1).                 |
- | 2026-12-04 | 0.4.0   | Alexander Lozada     | Módulo Categorías de        |
- |            |         |                      | Actividad (HU-048.1).       |
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Migra almacen y marca a     |
+ |            |         |                      | src/features.               |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra localizacion          |
+ |            |         |                      | geografica a src/features.  |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido cotizacion     |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra inventario            |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido                |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra orden compra          |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte pedido        |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte orden compra  |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte factura       |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte vencimiento   |
+ |            |         |                      | de producto a src/features. |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte kardex        |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Kardex                |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario               |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Reemplaza imports estáticos |
+ |            |         |                      | de imágenes públicas por    |
+ |            |         |                      | rutas directas para tests.  |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-06 | 0.4.0   | Cesar Medina         | Ajusta las rutas de tarjetas|
+ |            |         |                      | para respetar la base pública|
+ |            |         |                      | de la aplicación.           |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
@@ -146,11 +192,24 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ViewCarouselIcon from "@mui/icons-material/ViewCarousel";
 import FactoryIcon from "@mui/icons-material/Factory";
 import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
-import modulo from "../modulo/modulos.jsx";
+import Modulo from "@/features/modulo/Modulo.jsx";
 
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 
 const APPBAR_HEIGHT = 72;
+
+export const buildPublicAssetUrl = (
+  assetPath,
+  basePath =
+    (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) ||
+    process.env.PUBLIC_URL ||
+    "/",
+) => {
+  const normalizedBase = String(basePath || "/").replace(/\/+$/, "");
+  const normalizedAssetPath = String(assetPath || "").replace(/^\/+/, "");
+
+  return `${normalizedBase}/${normalizedAssetPath}`.replace(/^\/\//, "/");
+};
 
 const sidebarToBottom = keyframes`
   0% {
@@ -186,129 +245,120 @@ const bottomToSidebar = keyframes`
 
 import axios from "../axiosConfig.js";
 import { useTranslation } from "react-i18next";
-import CategoriaEstado from "../categoriaestado/categoria_estado.jsx";
-import Persona from "../personas/Persona.jsx";
-import LocalizacionGeografica from "../localizacion_geografica/LocalizacionGeografica";
-import Presentacionproducto from "../Presentacionproducto/Presentacionproducto.jsx";
-import Produccion from "../produccion/Produccion";
-import Empresa from "../empresas/Empresa.jsx";
-import Producto from "../producto/Producto.jsx";
-import ProductoCategoria from "../producto_categoria/ProductoCategoria.jsx";
-import Almacen from "../almacen/Almacen.jsx";
-import Espacio from "../espacio/Espacio.jsx";
-import Bloque from "../bloque/Bloque.jsx";
-import Sede from "../sede/Sede.jsx";
-import Marca from "../marca/Marca.jsx";
-import Unidad from "../unidad/Unidad.jsx";
-import TipoMovimiento from "../tipo_movimiento/TipoMovimiento.jsx";
-import TipoProduccion from "../tipo_produccion/TipoProduccion.jsx";
-import Presentacion from "../Presentacion/Presentacion.jsx";
-import TipoBloque from "../tipo_bloque/Tipobloque.jsx";
-import TipoSedes from "../tipo_sede/TipoSede.jsx";
-import TipoEspacio from "../tipo_espacio/TipoEspacio.jsx";
-import Pedido from "../r_pedido/Pedido.jsx";
-import kardex from "../Kardex/kardex.jsx";
-import Rol from "../Rol/Rol.jsx";
-import TipoIdentificacion from "../TipoIdentificacion/TipoIdentificacion.jsx";
-import Proveedor from "../Proveedor/Proveedor.jsx";
-import MediaCard from "../MediaCard.jsx";
-import OrdenCompra from "../OrdenCompra/OrdenCompra.jsx";
-import Ocupacion from "../ocupacion/Ocupacion.jsx";
-import EvaluacionItem from "../Evaluacion_item/Evaluacion_item.jsx";
-import Grupo from "../Grupo/Grupo.jsx";
-import Movimineto from "../Movimiento/Movimiento.jsx";
-import Proceso from "../Proceso/Proceso.jsx";
-import Ingrediente from "../ingrediente/ingrediente.jsx";
-import Seccion from "../seccion/Seccion.jsx";
-import Subseccion from "../subseccion/subseccion.jsx";
-import TipoInventario from "../tipo_inventario/Tipo_inventario.jsx";
-import Inventario from "../Inventario/Inventario.jsx";
-import IngredientePresentacionProducto from "../IngredientePP/IngredientePP.jsx";
-import TipoEvaluacion from "../tipo-evaluacion/Tipo_evaluacion.jsx";
-import Re_pedido from "../RE_pedido/re_pv.jsx";
-import RE_kardex from "../RKardex/Rkardex.jsx";
-import RE_productoVencimiento from "../RE_pv/re_pvn.jsx";
-import RE_ordenCompra from "../RE_oc/re_oc.jsx";
-import RE_fc from "../RE_fc/re_fc.jsx";
-import TipoUnida from "../tipo_unidad/tipounidad.jsx";
-import TipoCostoIndirecto from "../Costos/TipoCostoIndirecto/TipoCostoIndirecto.jsx";
-import Estado from "../estado/estado.jsx";
-import PedidoCotizacion from "../p_cotizacion/PedidoCotizacion.jsx";
-import UsuarioRol from "../usario_rol/usariorol.jsx";
-import UsuarioRoles from "../UsuarioRoles/UsuarioRoles.jsx";
-import Usuario from "../Usuario/Usuario.jsx";
-import EmpresaRol from "../EmpresaRol/EmpresaRol.jsx";
-import CostoIndirecto from "../Costos/CostoIndirecto/CostoIndirecto.jsx";
-import CategoriaActividad from "../Costos/CategoriaActividad/CategoriaActividad.jsx";
-import Rol_usuario from "../Rol_usuario/Rol_usuario.jsx";
-// ImÃ¡genes
-import img1 from "/images/cards/1.jpg";
-import img2 from "/images/cards/2.jpg";
-import img3 from "/images/cards/3.jpg";
-import img4 from "/images/cards/4.jpg";
-import img5 from "/images/cards/5.jpg";
-import img6 from "/images/cards/6.jpg";
-import img7 from "/images/cards/7.jpg";
-import img8 from "/images/cards/8.jpg";
-import img9 from "/images/cards/9.jpg";
-import img10 from "/images/cards/10.jpg";
-
-// seguridad
-import persona from "/images/cards/persona.webp";
-import rol from "/images/cards/rol.webp";
-import tipo_identificacion from "/images/cards/tipo_identificacion.webp";
-import empresa from "/images/cards/empresa.webp";
-import tipo_evaluacion from "/images/cards/tipo_evaluacion.webp";
-// parametrizaciÃ³n
-import pais from "/images/cards/pais.webp";
-import departamento from "/images/cards/departamento.webp";
-import municipio from "/images/cards/municipio.webp";
-import tipo_sede from "/images/cards/tipo_sede.webp";
-import sede from "/images/cards/sede.webp";
-import tipo_bloque from "/images/cards/tipo_bloque.webp";
-import bloque from "/images/cards/bloque.webp";
-import grupo from "/images/cards/grupo.webp";
-import tipo_espacio from "/images/cards/tipo_espacio.webp";
-import espacio from "/images/cards/espacio.webp";
-import almacen from "/images/cards/almacen.webp";
-import seccion from "/images/cards/seccion.webp";
-import subseccion from "/images/cards/subseccion.webp";
-import tip_inventario from "/images/cards/tip_inventario.webp";
-import inventario from "/images/cards/inventario.webp";
-// inventario
-import ingredienteproductopresentacion from "/images/cards/ingredienteproductopresentacion.webp";
-import presentacion_producto from "/images/cards/presentacion_producto.webp";
-import presentacion from "/images/cards/presentacion.webp";
-import producto_categoria from "/images/cards/producto_categoria.webp";
-import marca from "/images/cards/marca.webp";
-import ingrediente from "/images/cards/ingrediente.webp";
-import tipo_produccion from "/images/cards/tipo_produccion.webp";
-import produccion from "/images/cards/produccion.webp";
-import proceso from "/images/cards/proceso.webp";
-import tipo_movimiento from "/images/cards/tipo_movimiento.webp";
-import movimiento from "/images/cards/movimiento.webp";
-import unidad from "/images/cards/unidad.webp";
-import productos from "/images/cards/productos.webp";
-import proveedor from "/images/cards/proveedor.webp";
-import pedido from "/images/cards/pedido.webp";
-import orde_compra from "/images/cards/orde_compra.webp";
-import kardexx from "/images/cards/kardexx.webp";
-import ocupacion from "/images/cards/ocupacion.webp";
-// reportes
-import r_pedidoo from "/images/cards/r_pedidoo.webp";
-import r_kardexx from "/images/cards/r_kardexx.webp";
-import r_factura from "/images/cards/r_factura.webp";
-import prodcutos_vencidos from "/images/cards/prodcutos_vencidos.webp";
-import r_orden_compra from "/images/cards/r_orden_compra.webp";
-import pedido_coti from "/images/cards/pedido_coti.webp";
-import usariorol from "/images/cards/usariorol.webp";
-import usai_rol_sistema from "/images/cards/usai_rol_sistema.webp";
-import rol_empresa from "/images/cards/rol_empresa.webp";
-
-import tipo_unidad from "/images/cards/tipo_unidad.webp";
-import categoria_estado from "/images/cards/categoria_estado.webp";
-import estado from "/images/cards/estado.webp";
+import CategoriaEstado from "@/features/categoria-estado/CategoriaEstado.jsx";
+import Persona from "@/features/persona/Persona.jsx";
+import LocalizacionGeografica from "@/features/localizacion-geografica/LocalizacionGeografica.jsx";
+import Presentacionproducto from "@/features/presentacion-producto/PresentacionProducto.jsx";
+import Produccion from "@/features/produccion/Produccion.jsx";
+import Empresa from "@/features/empresa/Empresa.jsx";
+import Producto from "@/features/producto/Producto.jsx";
+import ProductoCategoria from "@/features/producto-categoria/ProductoCategoria.jsx";
+import Almacen from "@/features/almacen/Almacen.jsx";
+import Espacio from "@/features/espacio/Espacio.jsx";
+import Bloque from "@/features/bloque/Bloque.jsx";
+import Sede from "@/features/sede/Sede.jsx";
+import Marca from "@/features/marca/Marca.jsx";
+import Unidad from "@/features/unidad/Unidad.jsx";
+import TipoMovimiento from "@/features/tipo-movimiento/TipoMovimiento.jsx";
+import TipoProduccion from "@/features/tipo-produccion/TipoProduccion.jsx";
+import Presentacion from "@/features/presentacion/Presentacion.jsx";
+import TipoBloque from "@/features/tipo-bloque/TipoBloque.jsx";
+import TipoSedes from "@/features/tipo-sede/TipoSede.jsx";
+import TipoEspacio from "@/features/tipo-espacio/TipoEspacio.jsx";
+import Pedido from "@/features/pedido/Pedido.jsx";
+import Kardex from "@/features/kardex/Kardex.jsx";
+import Rol from "@/features/rol/Rol.jsx";
+import TipoIdentificacion from "@/features/tipo-identificacion/TipoIdentificacion.jsx";
+import Proveedor from "@/features/proveedor/Proveedor.jsx";
+import MediaCard from "@/features/media-card/MediaCard.jsx";
+import OrdenCompra from "@/features/orden-compra/OrdenCompra.jsx";
+import Ocupacion from "@/features/ocupacion/Ocupacion.jsx";
+import EvaluacionItem from "@/features/evaluacion-item/EvaluacionItem.jsx";
+import Grupo from "@/features/grupo/Grupo.jsx";
+import Movimiento from "@/features/movimiento/Movimiento.jsx";
+import Proceso from "@/features/proceso/Proceso.jsx";
+import Ingrediente from "@/features/ingrediente/Ingrediente.jsx";
+import Seccion from "@/features/seccion/Seccion.jsx";
+import Subseccion from "@/features/subseccion/Subseccion.jsx";
+import TipoInventario from "@/features/tipo-inventario/TipoInventario.jsx";
+import Inventario from "@/features/inventario/Inventario.jsx";
+import IngredientePresentacionProducto from "@/features/ingrediente-presentacion-producto/IngredientePresentacionProducto.jsx";
+import TipoEvaluacion from "@/features/tipo-evaluacion/TipoEvaluacion.jsx";
+import ReportePedido from "@/features/re-pedido/ReportePedido.jsx";
+import ReporteKardex from "@/features/re-kardex/ReporteKardex.jsx";
+import ReporteProductoVencimiento from "@/features/re-producto-vencimiento/ReporteProductoVencimiento.jsx";
+import ReporteOrdenCompra from "@/features/re-orden-compra/ReporteOrdenCompra.jsx";
+import ReporteFactura from "@/features/re-factura/ReporteFactura.jsx";
+import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
+import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto.jsx";
+import CostoIndirecto from "@/features/costos/costo-indirecto/CostoIndirecto.jsx";
+import CategoriaActividad from "@/features/categoria-actividad/CategoriaActividad.jsx";
+import Estado from "@/features/estado/Estado.jsx";
+import PedidoCotizacion from "@/features/pedido-cotizacion/PedidoCotizacion.jsx";
+import Usuario from "@/features/usuario/Usuario.jsx";
+import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 import { es } from "date-fns/locale";
+
+export const cardImage = (name, basePath) =>
+  buildPublicAssetUrl(`images/cards/${name}`, basePath);
+const img1 = cardImage("1.jpg");
+const img2 = cardImage("2.jpg");
+const img3 = cardImage("3.jpg");
+const img4 = cardImage("4.jpg");
+const img5 = cardImage("5.jpg");
+const img6 = cardImage("6.jpg");
+const img7 = cardImage("7.jpg");
+const img8 = cardImage("8.jpg");
+const img9 = cardImage("9.jpg");
+const img10 = cardImage("10.jpg");
+const persona = cardImage("persona.webp");
+const rol = cardImage("rol.webp");
+const tipo_identificacion = cardImage("tipo_identificacion.webp");
+const empresa = cardImage("empresa.webp");
+const tipo_evaluacion = cardImage("tipo_evaluacion.webp");
+const pais = cardImage("pais.webp");
+const departamento = cardImage("departamento.webp");
+const municipio = cardImage("municipio.webp");
+const tipo_sede = cardImage("tipo_sede.webp");
+const sede = cardImage("sede.webp");
+const tipo_bloque = cardImage("tipo_bloque.webp");
+const bloque = cardImage("bloque.webp");
+const grupo = cardImage("grupo.webp");
+const tipo_espacio = cardImage("tipo_espacio.webp");
+const espacio = cardImage("espacio.webp");
+const almacen = cardImage("almacen.webp");
+const seccion = cardImage("seccion.webp");
+const subseccion = cardImage("subseccion.webp");
+const tip_inventario = cardImage("tip_inventario.webp");
+const inventario = cardImage("inventario.webp");
+const ingredienteproductopresentacion = cardImage("ingredienteproductopresentacion.webp");
+const presentacion_producto = cardImage("presentacion_producto.webp");
+const presentacion = cardImage("presentacion.webp");
+const producto_categoria = cardImage("producto_categoria.webp");
+const marca = cardImage("marca.webp");
+const ingrediente = cardImage("ingrediente.webp");
+const tipo_produccion = cardImage("tipo_produccion.webp");
+const produccion = cardImage("produccion.webp");
+const proceso = cardImage("proceso.webp");
+const tipo_movimiento = cardImage("tipo_movimiento.webp");
+const movimiento = cardImage("movimiento.webp");
+const unidad = cardImage("unidad.webp");
+const productos = cardImage("productos.webp");
+const proveedor = cardImage("proveedor.webp");
+const pedido = cardImage("pedido.webp");
+const orde_compra = cardImage("orde_compra.webp");
+const kardexx = cardImage("kardexx.webp");
+const ocupacion = cardImage("ocupacion.webp");
+const r_pedidoo = cardImage("r_pedidoo.webp");
+const r_kardexx = cardImage("r_kardexx.webp");
+const r_factura = cardImage("r_factura.webp");
+const prodcutos_vencidos = cardImage("prodcutos_vencidos.webp");
+const r_orden_compra = cardImage("r_orden_compra.webp");
+const pedido_coti = cardImage("pedido_coti.webp");
+const rol_empresa = cardImage("rol_empresa.webp");
+const tipo_unidad = cardImage("tipo_unidad.webp");
+const categoria_estado = cardImage("categoria_estado.webp");
+const estado = cardImage("estado.webp");
 
 const icons = {
   AccountBoxIcon: <AccountBoxIcon />,
@@ -425,13 +475,9 @@ const icons = {
 };
 
 export const components = {
-  modulo: modulo,
-  Rol_usuario: Rol_usuario,
+  modulo: Modulo,
   EmpresaRol: EmpresaRol,
-  CostoIndirecto: CostoIndirecto,
   Usuario: Usuario,
-  UsuarioRoles: UsuarioRoles,
-  UsuarioRol: UsuarioRol,
   PedidoCotizacion: PedidoCotizacion,
   Estado: Estado,
   tipoidentificacion: TipoIdentificacion,
@@ -458,13 +504,13 @@ export const components = {
   persona: Persona,
   pedido: Pedido,
   empresa: Empresa,
-  kardex: kardex,
+  kardex: Kardex,
   media_card: MediaCard,
   evaluacion_item: EvaluacionItem,
   OrdenCompra: OrdenCompra,
   Ocupacion: Ocupacion,
   grupo: Grupo,
-  movimiento: Movimineto,
+  movimiento: Movimiento,
   Proceso: Proceso,
   ingrediente: Ingrediente,
   seccion: Seccion,
@@ -472,13 +518,14 @@ export const components = {
   tipo_inventario: TipoInventario,
   Inventario: Inventario,
   IngredientePresentacionProducto: IngredientePresentacionProducto,
-  RE_pedido: Re_pedido,
-  RE_kardex: RE_kardex,
-  RE_pv: RE_productoVencimiento,
-  RE_oc: RE_ordenCompra,
-  RE_fc: RE_fc,
-  tipo_unidad: TipoUnida,
+  RE_pedido: ReportePedido,
+  RE_kardex: ReporteKardex,
+  RE_pv: ReporteProductoVencimiento,
+  RE_oc: ReporteOrdenCompra,
+  RE_fc: ReporteFactura,
+  tipo_unidad: TipoUnidad,
   "tipo-costo-indirecto": TipoCostoIndirecto,
+  CostoIndirecto: CostoIndirecto,
   "categoria-actividad": CategoriaActividad,
   CategoriaEstado: CategoriaEstado,
   rol: Rol,
@@ -487,8 +534,6 @@ export const components = {
 const moduleImages = {
   EmpresaRol: rol_empresa,
   Usuario: persona,
-  UsuarioRoles: usai_rol_sistema,
-  UsuarioRol: usariorol,
   PedidoCotizacion: pedido_coti,
   persona,
   rol,
@@ -601,9 +646,15 @@ export default function Navigator2({
     setCurrentModuleItem(Component ? <Component /> : null);
   };
 
+  const shouldHideLegacyRoleModule = (moduleId) =>
+    ["Rol_usuario", "UsuarioRoles", "UsuarioRol"].includes(toKey(moduleId));
+
   const renderSubmenu = (children, parentMenuId) => {
     const uniqueChildren = children.filter(
       (item, index, self) => index === self.findIndex((t) => t.id === item.id),
+    );
+    const visibleChildren = uniqueChildren.filter(
+      (item) => !shouldHideLegacyRoleModule(item.id),
     );
 
     return (
@@ -616,7 +667,7 @@ export default function Navigator2({
         }}
       >
         <Grid container spacing={2.5}>
-          {uniqueChildren.map(({ id, text, icon }) => (
+          {visibleChildren.map(({ id, text, icon }) => (
             <Grid item xs={12} sm={6} md={4} lg={3} key={id}>
               <Box
                 onClick={() => handleSubMenuClick(id, parentMenuId)}
@@ -810,7 +861,7 @@ export default function Navigator2({
               (c) =>
                 !["pais", "departamento", "municipio"].includes(
                   toKey(c.id).toLowerCase(),
-                ),
+                ) && !shouldHideLegacyRoleModule(c.id),
             );
           }
         });

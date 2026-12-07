@@ -13,7 +13,7 @@ const mockKardexData = [
   { kar_almacen_id: 3, kar_produccion_id: 301, kar_tipo_movimiento_id: "AJS" },
 ];
 
-import ComboBox from "../ComboBox";
+import ComboBox from "../../features/kardex/ComboBox.jsx";
 
 describe("ComboBox", () => {
   beforeEach(() => {
