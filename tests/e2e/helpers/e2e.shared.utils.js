@@ -521,12 +521,14 @@ export async function openPublicHome(page) {
 }
 
 export async function goToRegisterFromHome(page) {
-  await openPublicHome(page);
-
   const registerSubmitButton = page.getByRole('button', { name: /register|registrar/i }).first();
+  await page.goto(buildAppUrl('registro'));
+
   if (await registerSubmitButton.isVisible().catch(() => false)) {
     return;
   }
+
+  await openPublicHome(page);
 
   const startNowButton = page.getByRole('button', { name: /Empezar Ya/i }).first();
   if (await startNowButton.isVisible().catch(() => false)) {
@@ -544,12 +546,14 @@ export async function goToRegisterFromHome(page) {
 }
 
 export async function goToLoginFromHome(page) {
-  await openPublicHome(page);
-
   const loginEmailInput = page.locator('input[type="email"]').first();
+  await page.goto(buildAppUrl('login'));
+
   if (await loginEmailInput.isVisible().catch(() => false)) {
     return;
   }
+
+  await openPublicHome(page);
 
   const alreadyHaveAccountButton = page.getByRole('button', { name: /Ya tengo cuenta/i }).first();
   if (await alreadyHaveAccountButton.isVisible().catch(() => false)) {
