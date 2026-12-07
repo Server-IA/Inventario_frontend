@@ -2,8 +2,8 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import Login from "../Login";
-import Register from "../Register";
+import Login from "../../features/seguridad/Login.jsx";
+import Register from "../../features/seguridad/Register.jsx";
 
 // Helper to render with theme mode
 const renderWithTheme = (ui, mode = "light") => {

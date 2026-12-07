@@ -10,14 +10,14 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(),
   },
 }));
 
-import axios from "../axiosConfig";
-import FormUsuario from "../Usuario/FormUsuario";
+import axios from "@/lib/http.js";
+import UsuarioForm from "../../features/usuario/UsuarioForm.jsx";
 
 const validUser = {
   requestId: 91,
@@ -38,7 +38,7 @@ const EMPTY_EMPRESA_ROLES = [];
 const renderEditForm = ({ initialData, onSubmit = vi.fn() }) =>
   render(
     <ThemeProvider theme={createTheme()}>
-      <FormUsuario
+      <UsuarioForm
         open
         mode="edit"
         onClose={vi.fn()}
