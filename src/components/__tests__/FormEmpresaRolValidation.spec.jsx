@@ -2,8 +2,8 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import FormEmpresaRol from "../EmpresaRol/FormEmpresaRol";
-import axios from "../axiosConfig";
+import FormEmpresaRol from "@/features/empresa-rol/EmpresaRolForm.jsx";
+import axios from "@/lib/http.js";
 
 // Mock i18next
 vi.mock("react-i18next", () => ({
@@ -27,7 +27,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 // Mock axios
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),

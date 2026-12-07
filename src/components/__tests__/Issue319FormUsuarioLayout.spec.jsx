@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import FormUsuario from "../Usuario/FormUsuario";
+import UsuarioForm from "../../features/usuario/UsuarioForm.jsx";
 
 describe("Issue #319 - FormUsuario layout y definición de componentes", () => {
   it("exporta FormUsuario como componente funcional React válido con PropTypes definidos", () => {
-    expect(typeof FormUsuario).toBe("function");
-    expect(FormUsuario.propTypes).toBeDefined();
-    expect(FormUsuario.propTypes.open).toBeDefined();
-    expect(FormUsuario.propTypes.onClose).toBeDefined();
+    expect(typeof UsuarioForm).toBe("function");
+    expect(UsuarioForm.propTypes).toBeDefined();
+    expect(UsuarioForm.propTypes.open).toBeDefined();
+    expect(UsuarioForm.propTypes.onClose).toBeDefined();
   });
 });

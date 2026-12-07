@@ -2,9 +2,9 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(),
     delete: vi.fn(),
@@ -19,23 +19,23 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: translate }),
 }));
 
-vi.mock("../common/AppDataGrid", () => ({
+vi.mock("@/components/common/AppDataGrid.jsx", () => ({
   default: ({ rows, setSelectedRow }) => (
     <button data-testid="select-empresa-rol" onClick={() => setSelectedRow(rows[0])}>
       Seleccionar relación
     </button>
   ),
 }));
-vi.mock("../common/GridActionBar", () => ({
+vi.mock("@/components/common/GridActionBar.jsx", () => ({
   default: ({ onDelete }) => <button onClick={onDelete}>Eliminar relación</button>,
 }));
-vi.mock("../EmpresaRol/FormEmpresaRol", () => ({ default: () => null }));
-vi.mock("../EmpresaRol/ModalVerPermisos", () => ({ default: () => null }));
-vi.mock("../common/CrudFilterModal", () => ({ default: () => null }));
-vi.mock("../MessageSnackBar", () => ({ default: () => null }));
-vi.mock("../common/SectionHeader", () => ({ default: () => null }));
+vi.mock("@/features/empresa-rol/EmpresaRolForm.jsx", () => ({ default: () => null }));
+vi.mock("@/features/empresa-rol/EmpresaRolPermissionsDialog.jsx", () => ({ default: () => null }));
+vi.mock("@/components/common/CrudFilterModal.jsx", () => ({ default: () => null }));
+vi.mock("@/components/MessageSnackBar.jsx", () => ({ default: () => null }));
+vi.mock("@/components/common/SectionHeader.jsx", () => ({ default: () => null }));
 
-import EmpresaRol from "../EmpresaRol/EmpresaRol";
+import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 
 const theme = createTheme({ palette: { mode: "light" } });
 

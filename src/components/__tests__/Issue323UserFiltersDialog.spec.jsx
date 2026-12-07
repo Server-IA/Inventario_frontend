@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import i18n from "../../i18n";
-import UserFiltersDialog from "../Usuario/UserFiltersDialog";
+import UserFiltersDialog from "../../features/usuario/UserFiltersDialog.jsx";
 
 const renderDialog = ({ themeMode = "light", ...overrides } = {}) => {
   const callbacks = {

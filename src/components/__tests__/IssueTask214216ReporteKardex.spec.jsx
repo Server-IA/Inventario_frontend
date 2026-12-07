@@ -2,13 +2,17 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
-  default: {
+const { mockHttp } = vi.hoisted(() => ({
+  mockHttp: {
     get: vi.fn(),
     post: vi.fn(),
   },
+}));
+
+vi.mock("@/lib/http.js", () => ({
+  default: mockHttp,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -22,7 +26,7 @@ vi.mock("react-date-range", () => ({
   DateRange: () => <div data-testid="mock-date-range" />,
 }));
 
-vi.mock("../common/AppDataGrid.jsx", () => ({
+vi.mock("@/components/common/AppDataGrid.jsx", () => ({
   default: ({ rows = [], columns = [], paginationModel, setPaginationModel }) => (
     <div data-testid="mock-app-data-grid">
       <div data-testid="pagination-controls">
@@ -52,7 +56,7 @@ vi.mock("../common/AppDataGrid.jsx", () => ({
   ),
 }));
 
-import Rkardex from "../RKardex/Rkardex";
+import ReporteKardex from "../../features/re-kardex/ReporteKardex.jsx";
 
 describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kardex V2", () => {
   const theme = createTheme({ palette: { mode: "light" } });
@@ -140,7 +144,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
     it("1. Inicializa y consulta filtros inteligentes desde GET /v2/report/kardex/filtros", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <Rkardex />
+          <ReporteKardex />
         </ThemeProvider>
       );
 
@@ -157,7 +161,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
     it("2. Ejecuta búsqueda mediante POST /v2/report/kardex/resumen con DTO tipado sin condicion, SQL ni EMPRESA_ID", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <Rkardex />
+          <ReporteKardex />
         </ThemeProvider>
       );
 
@@ -205,7 +209,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
 
       render(
         <ThemeProvider theme={theme}>
-          <Rkardex />
+          <ReporteKardex />
         </ThemeProvider>
       );
 
@@ -228,7 +232,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
 
       render(
         <ThemeProvider theme={theme}>
-          <Rkardex />
+          <ReporteKardex />
         </ThemeProvider>
       );
 
@@ -247,7 +251,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
     it("5. Exporta reporte en PDF conectando a POST /v2/report/kardex con DTO tipado", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <Rkardex />
+          <ReporteKardex />
         </ThemeProvider>
       );
 
@@ -278,7 +282,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
     it("6. Exporta reporte en Excel conectando a POST /v2/report/kardex/exportar?formato=XLSX", async () => {
       render(
         <ThemeProvider theme={theme}>
-          <Rkardex />
+          <ReporteKardex />
         </ThemeProvider>
       );
 
@@ -309,7 +313,7 @@ describe("HU-039.2 & HU-039.3 - Previsualización y Exportación del Reporte Kar
   it("5. Ejecuta paginación server-side y cambio de tamaño solicitando nueva página a backend", async () => {
     render(
       <ThemeProvider theme={theme}>
-        <Rkardex />
+        <ReporteKardex />
       </ThemeProvider>
     );
 
