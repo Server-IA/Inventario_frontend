@@ -533,57 +533,13 @@ async function waitForRegisterScreen(page, timeout = 15000) {
 }
 
 export async function goToRegisterFromHome(page) {
-  await page.goto(buildAppUrl('registro'));
-
-  try {
-    await waitForRegisterScreen(page);
-    return;
-  } catch {
-    // Fallback a la portada sólo si la ruta directa no quedó lista.
-  }
-
-  await openPublicHome(page);
-
-  const startNowButton = page.getByRole('button', { name: /Empezar Ya/i }).first();
-  if (await startNowButton.isVisible().catch(() => false)) {
-    await startNowButton.click();
-  } else {
-    const registerLink = page.getByRole('button', { name: /regístrate aquí|register here/i }).first();
-    if (await registerLink.isVisible().catch(() => false)) {
-      await registerLink.click();
-    } else {
-      await page.goto(buildAppUrl('registro'));
-    }
-  }
-
-  await waitForRegisterScreen(page);
+  await page.goto(buildAppUrl('registro'), { waitUntil: 'domcontentloaded' });
+  await waitForRegisterScreen(page, 20000);
 }
 
 export async function goToLoginFromHome(page) {
-  await page.goto(buildAppUrl('login'));
-
-  try {
-    await waitForLoginScreen(page);
-    return;
-  } catch {
-    // Fallback a la portada sólo si la ruta directa no quedó lista.
-  }
-
-  await openPublicHome(page);
-
-  const alreadyHaveAccountButton = page.getByRole('button', { name: /Ya tengo cuenta/i }).first();
-  if (await alreadyHaveAccountButton.isVisible().catch(() => false)) {
-    await alreadyHaveAccountButton.click();
-  } else {
-    const loginLink = page.getByRole('button', { name: /inicia sesión aquí|login here/i }).first();
-    if (await loginLink.isVisible().catch(() => false)) {
-      await loginLink.click();
-    } else {
-      await page.goto(buildAppUrl('login'));
-    }
-  }
-
-  await waitForLoginScreen(page);
+  await page.goto(buildAppUrl('login'), { waitUntil: 'domcontentloaded' });
+  await waitForLoginScreen(page, 20000);
 }
 
 export async function fillLoginForm(page, email, password) {
@@ -632,21 +588,27 @@ export async function openModuleScreen(page, request, moduleKey, headingRegex) {
 }
 
 async function openProfileMenu(page) {
-  const candidates = [
-    page.locator('button[aria-controls="simple-menu"]').first(),
-    page.locator('button:has(svg[data-testid="AccountCircleIcon"])').first(),
-    page.locator('header button').last(),
-  ];
+  const roleMenuItem = page.getByRole('menuitem', { name: /Cambiar empresa\/rol/i }).first();
 
-  for (const candidate of candidates) {
-    if (await candidate.isVisible().catch(() => false)) {
-      await expect(candidate).toBeEnabled({ timeout: 10000 });
-      await candidate.click();
-      const roleMenuItem = page.getByRole('menuitem', { name: /Cambiar empresa\/rol/i }).first();
-      if (await roleMenuItem.isVisible().catch(() => false)) {
-        return;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const candidates = [
+      page.locator('button[aria-controls="simple-menu"]').first(),
+      page.locator('button[aria-haspopup="true"]:has(svg[data-testid="AccountCircleIcon"])').first(),
+      page.locator('header button[aria-haspopup="true"]').filter({ hasNot: page.locator('#language-menu') }).last(),
+      page.locator('header button').last(),
+    ];
+
+    for (const candidate of candidates) {
+      if (await candidate.isVisible().catch(() => false)) {
+        await expect(candidate).toBeEnabled({ timeout: 10000 });
+        await candidate.click({ timeout: 10000 });
+        if (await roleMenuItem.isVisible().catch(() => false)) {
+          return;
+        }
       }
     }
+
+    await page.waitForTimeout(400);
   }
 
   throw new Error('No se pudo abrir el menú de perfil para cambiar empresa/rol.');
@@ -659,6 +621,7 @@ export async function switchCompanyRoleFromProfile(page, options = {}) {
   } = options;
 
   await page.goto('/inventario/');
+  await expectBaseMenuVisible(page);
   await openProfileMenu(page);
 
   const switchMenuItem = page.getByRole('menuitem', { name: /Cambiar empresa\/rol/i }).first();
