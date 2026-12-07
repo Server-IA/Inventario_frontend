@@ -10,7 +10,7 @@
  |            |         |                      | menú backend para Fase 04.  |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-import { toMenuKey } from "@/routes/dashboardRouting.js";
+import { toMenuKey } from "./dashboardRouting.js";
 
 export const normalizeDashboardTipoAplicacion = (value) =>
   value === "movil" ? "movil" : "web";

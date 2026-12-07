@@ -13,7 +13,7 @@
 import React from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 
 import Contenido from "@/components/dashboard/Contenido.jsx";
 import { resolveDashboardStartPath } from "@/routes/dashboardRouting.js";
@@ -28,9 +28,6 @@ export default function DashboardNotFoundPage() {
     return <Contenido />;
   }
 
-  if (!startPath) {
-    return <Navigate to="/login" replace />;
-  }
 
   return (
     <Contenido>
@@ -55,11 +52,13 @@ export default function DashboardNotFoundPage() {
               "La URL no corresponde a una sección o módulo disponible para tu contexto.",
           })}
         </Typography>
-        <Button variant="contained" onClick={() => navigate(startPath, { replace: true })}>
-          {t("common.routeNotFoundAction", {
-            defaultValue: "Ir a una ruta válida del dashboard",
-          })}
-        </Button>
+        {startPath && (
+          <Button variant="contained" onClick={() => navigate(startPath, { replace: true })}>
+            {t("common.routeNotFoundAction", {
+              defaultValue: "Ir a una ruta válida del dashboard",
+            })}
+          </Button>
+        )}
       </Box>
     </Contenido>
   );

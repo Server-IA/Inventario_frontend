@@ -136,17 +136,13 @@ export const resolveDashboardSection = (items, sectionKey) => {
 };
 
 export const resolveDashboardStartPath = (items) => {
-  const firstMenu = (items || []).find((item) => toMenuKey(item.id));
+  const firstMenu = (items || []).find((item) => toMenuKey(item.id) && item.children?.length);
 
   if (!firstMenu) {
     return null;
   }
 
-  if (firstMenu.children?.length) {
-    return `/${encodeURIComponent(toMenuKey(firstMenu.id))}`;
-  }
-
-  return buildDashboardModulePath(firstMenu.id, firstMenu.id);
+  return `/${encodeURIComponent(toMenuKey(firstMenu.id))}`;
 };
 
 export const resolveDashboardEntryRoute = (items, entryKey) => {

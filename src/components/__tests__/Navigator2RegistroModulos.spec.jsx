@@ -183,6 +183,18 @@ describe("Navigator2 module registry", () => {
     });
   });
 
+  it("skips empty sections and never authorizes a matching module by name alone", () => {
+    const menuItems = [
+      { id: "Inventario", children: [] },
+      { id: "Seguridad", children: [{ id: "Usuario" }] },
+    ];
+
+    expect(resolveDashboardStartPath(menuItems)).toBe("/Seguridad");
+    expect(validateDashboardModuleRoute(menuItems, "Inventario", "Inventario").type).toBe("not_found");
+    expect(resolveRouteSelection(menuItems, "/Inventario/Inventario")).toBeNull();
+    expect(resolveDashboardStartPath([menuItems[0]])).toBeNull();
+  });
+
   it("resolves a valid initial dashboard destination when entering the protected root", () => {
     const menuItems = [
       { id: "Seguridad", children: [{ id: "Usuario" }] },

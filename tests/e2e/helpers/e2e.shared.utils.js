@@ -1,5 +1,6 @@
 /* eslint-env node */
 import { expect } from '@playwright/test';
+import { adaptDashboardMenuData } from '../../../src/routes/dashboardMenu.js';
 
 const env = globalThis.process?.env ?? {};
 
@@ -53,7 +54,9 @@ export function authHeaders(token) {
 }
 
 function getE2EAppEntryUrl() {
-  return E2E_BASE_URL || '/inventario/';
+  const base = (E2E_BASE_URL || '').replace(/\/+$/, '');
+  if (!base) return '/inventario/';
+  return /\/inventario$/.test(base) ? `${base}/` : `${base}/inventario/`;
 }
 
 function buildAppUrl(path = '') {
@@ -81,50 +84,6 @@ function buildDashboardSectionPath(sectionKey) {
   return `/inventario/${encodeURIComponent(String(sectionKey ?? '').trim())}`;
 }
 
-function shouldHideLegacyRoleModule(moduleId) {
-  return ['Rol_usuario', 'UsuarioRoles', 'UsuarioRol'].includes(String(moduleId ?? '').trim());
-}
-
-function adaptDashboardMenuDataForE2E(data) {
-  const adapted = (Array.isArray(data) ? data : []).map((subsystem) => ({
-    id: subsystem.nombre,
-    text: subsystem.nombre,
-    children: (subsystem.modulos ?? []).map((moduleItem) => ({
-      id: moduleItem.id,
-      text: moduleItem.nombre,
-      url: moduleItem.url,
-    })),
-  }));
-
-  const seguridadIndex = adapted.findIndex((item) => String(item.id ?? '').trim() === 'Seguridad');
-  if (seguridadIndex !== -1) {
-    const children = adapted[seguridadIndex].children || [];
-    const exists = children.some((child) => String(child.id ?? '').trim() === 'Usuario');
-    if (!exists) {
-      children.push({
-        id: 'Usuario',
-        text: 'Usuario',
-        url: '/api/v1/usuario',
-      });
-      adapted[seguridadIndex] = { ...adapted[seguridadIndex], children };
-    }
-  }
-
-  adapted.forEach((category) => {
-    if (!Array.isArray(category.children)) {
-      return;
-    }
-
-    category.children = category.children.filter((child) => {
-      const childId = String(child.id ?? '').trim().toLowerCase();
-      return !['pais', 'departamento', 'municipio'].includes(childId)
-        && !shouldHideLegacyRoleModule(child.id);
-    });
-  });
-
-  return adapted;
-}
-
 const DASHBOARD_MODULE_SECTION_FALLBACKS = {
   EmpresaRol: 'Seguridad',
   Usuario: 'Seguridad',
@@ -140,7 +99,7 @@ export async function fetchDashboardMenu(request, token, tipoAplicacion = 'web')
   });
 
   expect(response.ok(), `No fue posible consultar el menú del dashboard (${response.status()})`).toBeTruthy();
-  return adaptDashboardMenuDataForE2E(await response.json());
+  return adaptDashboardMenuData(await response.json());
 }
 
 function resolveDashboardSectionFromMenu(menuItems, sectionKey) {
@@ -169,26 +128,17 @@ function resolveDashboardModuleFromMenu(menuItems, moduleKey) {
 
 export async function resolveDashboardStartRoute(request, token, tipoAplicacion = 'web') {
   const menuItems = await fetchDashboardMenu(request, token, tipoAplicacion);
-  const firstMenu = menuItems.find((item) => String(item.id ?? '').trim());
+  const firstMenu = menuItems.find((item) => String(item.id ?? '').trim() && item.children?.length);
 
   if (!firstMenu) {
     throw new Error('No se encontró un destino inicial en el menú del dashboard.');
   }
 
-  if (firstMenu.children?.length) {
-    return {
-      menuItems,
-      section: firstMenu,
-      path: buildDashboardSectionPath(firstMenu.id),
-      type: 'section',
-    };
-  }
-
   return {
     menuItems,
     section: firstMenu,
-    path: buildDashboardModulePath(firstMenu.id, firstMenu.id),
-    type: 'module',
+    path: buildDashboardSectionPath(firstMenu.id),
+    type: 'section',
   };
 }
 
