@@ -119,5 +119,25 @@
       "duplicateName": "Ya existe un tipo de costo indirecto con ese nombre para la empresa.",
       "hasActiveCosts": "No se puede inactivar porque tiene costos indirectos activos asociados."
     }
+  },
+  "categoriaActividad": {
+    "title": "Gestión de Categorías de Actividad",
+    "columns": {
+      "nombre": "Nombre",
+      "descripcion": "Descripción",
+      "estado": "Estado"
+    },
+    "grid": {
+      "empty": "No hay categorías de actividad para mostrar.",
+      "noResults": "No se encontraron categorías de actividad con los filtros aplicados."
+    },
+    "filters": {
+      "title": "Filtrar categorías de actividad",
+      "nombre": "Nombre",
+      "estado": "Estado"
+    },
+    "messages": {
+      "listError": "No se pudo cargar el listado de categorías de actividad. Intenta de nuevo más tarde."
+    }
   }
 }

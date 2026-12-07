@@ -292,6 +292,7 @@ import ReporteFactura from "@/features/re-factura/ReporteFactura.jsx";
 import TipoUnidad from "@/features/tipo-unidad/TipoUnidad.jsx";
 import TipoCostoIndirecto from "@/features/costos/tipo-costo-indirecto/TipoCostoIndirecto.jsx";
 import CostoIndirecto from "@/features/costos/costo-indirecto/CostoIndirecto.jsx";
+import CategoriaActividad from "@/features/categoria-actividad/CategoriaActividad.jsx";
 import Estado from "@/features/estado/Estado.jsx";
 import PedidoCotizacion from "@/features/pedido-cotizacion/PedidoCotizacion.jsx";
 import Usuario from "@/features/usuario/Usuario.jsx";
@@ -525,6 +526,7 @@ export const components = {
   tipo_unidad: TipoUnidad,
   "tipo-costo-indirecto": TipoCostoIndirecto,
   CostoIndirecto: CostoIndirecto,
+  "categoria-actividad": CategoriaActividad,
   CategoriaEstado: CategoriaEstado,
   rol: Rol,
 };
