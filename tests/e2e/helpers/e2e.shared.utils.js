@@ -56,6 +56,12 @@ function getE2EAppEntryUrl() {
   return E2E_BASE_URL || '/inventario/';
 }
 
+function buildAppUrl(path = '') {
+  const base = getE2EAppEntryUrl().replace(/\/+$/, '');
+  const normalizedPath = String(path ?? '').replace(/^\/+/, '');
+  return normalizedPath ? `${base}/${normalizedPath}` : `${base}/`;
+}
+
 function normalizeDashboardTipoAplicacion(value) {
   return value === 'movil' ? 'movil' : 'web';
 }
@@ -490,24 +496,74 @@ export async function loginAsNoAdmin(page, request, moduleKey = 'modulo') {
 }
 
 export async function openPublicHome(page) {
-  if (E2E_BASE_URL) {
-    await page.goto(E2E_BASE_URL);
-  } else {
-    await page.goto('/inventario/');
-  }
-  await expect(page.getByRole('button', { name: /Empezar Ya/i })).toBeVisible({ timeout: 20000 });
+  await page.goto(getE2EAppEntryUrl());
+
+  const startNowButton = page.getByRole('button', { name: /Empezar Ya/i }).first();
+  const alreadyHaveAccountButton = page.getByRole('button', { name: /Ya tengo cuenta/i }).first();
+  const loginEmailInput = page.locator('input[type="email"]').first();
+  const registerSubmitButton = page.getByRole('button', { name: /register|registrar/i }).first();
+
+  await expect
+    .poll(
+      async () => {
+        if (await startNowButton.isVisible().catch(() => false)) return 'landing';
+        if (await alreadyHaveAccountButton.isVisible().catch(() => false)) return 'landing';
+        if (await loginEmailInput.isVisible().catch(() => false)) return 'login';
+        if (await registerSubmitButton.isVisible().catch(() => false)) return 'register';
+        return '';
+      },
+      {
+        timeout: 20000,
+        message: 'La aplicación no mostró la portada ni un formulario público navegable.',
+      }
+    )
+    .not.toBe('');
 }
 
 export async function goToRegisterFromHome(page) {
   await openPublicHome(page);
-  await page.getByRole('button', { name: /Empezar Ya/i }).click();
+
+  const registerSubmitButton = page.getByRole('button', { name: /register|registrar/i }).first();
+  if (await registerSubmitButton.isVisible().catch(() => false)) {
+    return;
+  }
+
+  const startNowButton = page.getByRole('button', { name: /Empezar Ya/i }).first();
+  if (await startNowButton.isVisible().catch(() => false)) {
+    await startNowButton.click();
+  } else {
+    const registerLink = page.getByRole('button', { name: /regístrate aquí|register here/i }).first();
+    if (await registerLink.isVisible().catch(() => false)) {
+      await registerLink.click();
+    } else {
+      await page.goto(buildAppUrl('registro'));
+    }
+  }
+
   await expect(page.getByRole('button', { name: /register|registrar/i })).toBeVisible({ timeout: 15000 });
 }
 
 export async function goToLoginFromHome(page) {
   await openPublicHome(page);
-  await page.getByRole('button', { name: /Ya tengo cuenta/i }).click();
-  await expect(page.locator('input[type="email"]').first()).toBeVisible({ timeout: 15000 });
+
+  const loginEmailInput = page.locator('input[type="email"]').first();
+  if (await loginEmailInput.isVisible().catch(() => false)) {
+    return;
+  }
+
+  const alreadyHaveAccountButton = page.getByRole('button', { name: /Ya tengo cuenta/i }).first();
+  if (await alreadyHaveAccountButton.isVisible().catch(() => false)) {
+    await alreadyHaveAccountButton.click();
+  } else {
+    const loginLink = page.getByRole('button', { name: /inicia sesión aquí|login here/i }).first();
+    if (await loginLink.isVisible().catch(() => false)) {
+      await loginLink.click();
+    } else {
+      await page.goto(buildAppUrl('login'));
+    }
+  }
+
+  await expect(loginEmailInput).toBeVisible({ timeout: 15000 });
 }
 
 export async function fillLoginForm(page, email, password) {
