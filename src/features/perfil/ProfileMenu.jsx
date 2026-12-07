@@ -9,6 +9,11 @@
  | 2026-05-08 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra perfil                |
  |            |         |                      | a src/features/perfil.      |
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Redirige el cierre de       |
+ |            |         |                      | sesión mediante rutas.      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina props de navegación |
+ |            |         |                      | legadas del router manual.  |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -21,23 +26,23 @@ import { Button, Menu, MenuItem, Divider, Box, Typography } from "@mui/material"
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import ChangePasswordDialog from "@/features/seguridad/ChangePasswordDialog.jsx";
 import MessageSnackBar from "@/components/MessageSnackBar.jsx";
-import Login from "@/features/seguridad/Login.jsx";
 import RoleSwitcherModal from "./RoleSwitcherModal.jsx";
 import ChangeLogoDialog from "./ChangeLogoDialog.jsx";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { clearSessionStorage } from "@/lib/auth.js";
 
 /**
  * Extra: si algún día quieres forzar que sólo salga "Cerrar Sesión"
  * desde arriba, puedes pasar la prop optional onlyLogout={true}.
  */
 const ProfileMenu = ({
-  setCurrentModule,
   setIsAuthenticated,
   onlyLogout = false,
   compact = false,
 }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
@@ -82,22 +87,11 @@ const ProfileMenu = ({
   const handleClose = () => setAnchorEl(null);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("empresaNombre");
-    localStorage.removeItem("empresaId");
-    localStorage.removeItem("rolId");
-    localStorage.removeItem("rolesByCompany");
-    localStorage.removeItem("nombrePersona"); // 🔹 limpiar nombrePersona también
+    clearSessionStorage();
+    localStorage.removeItem("onboardingPersonaId");
 
     setIsAuthenticated(false);
-    setCurrentModule(
-      <Login
-        setIsAuthenticated={setIsAuthenticated}
-        setCurrentModule={setCurrentModule}
-      />
-    );
+    navigate("/login", { replace: true });
     handleClose();
   };
 

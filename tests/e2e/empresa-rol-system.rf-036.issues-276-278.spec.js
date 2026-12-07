@@ -297,7 +297,7 @@ test.describe('Empresa-Rol - cobertura E2E issues #276, #277 y #278', () => {
     const resource = createdResources.find((item) => item.roleId === role.id);
 
     await loginAsSystemAdmin(page, request, 'EmpresaRol');
-    await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+    await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
 
     const initialEmpresaId = await page.evaluate(() => Number(localStorage.getItem('empresaId')));
     const companiesResponse = await request.get(`${BACKEND_URI}/api/v1/items/empresa/0`, {
@@ -353,7 +353,7 @@ test.describe('Empresa-Rol - cobertura E2E issues #276, #277 y #278', () => {
     }
 
     await loginAsSystemAdmin(page, request, 'EmpresaRol');
-    await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+    await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
     const row = await getRowByRoleName(page, role.nombre);
     await row.click();
     await clickActionButton(page, 'ACTUALIZAR');
@@ -382,7 +382,7 @@ test.describe('Empresa-Rol - cobertura E2E issues #276, #277 y #278', () => {
 
   test('#276: falla puntual al consultar permisos muestra reintento y la recarga posterior recupera la fila', async ({ page, request }) => {
     await loginAsSystemAdmin(page, request, 'EmpresaRol');
-    await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+    await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
     await waitForEmpresaRolGridReady(page);
 
     const visibleRoleCell = page.locator('[role="row"][data-id] [role="cell"][aria-colindex="3"]').first();
@@ -403,7 +403,7 @@ test.describe('Empresa-Rol - cobertura E2E issues #276, #277 y #278', () => {
         await route.continue();
       });
 
-      await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+      await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
       await waitForEmpresaRolGridReady(page);
 
       const row = await getRowByRoleName(page, visibleRoleName);

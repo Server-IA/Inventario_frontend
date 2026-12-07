@@ -21,9 +21,6 @@ export default function Verify() {
   const [ok, setOk] = useState(null);
   const [msg, setMsg] = useState("");
   const [s, setS] = useState(6);
-  const base = import.meta.env.BASE_URL.replace(/\/$/, ""); // "/"H/ ó "/inventario"
-  const to = (p) => `${base}${p.startsWith("/") ? p : `/${p}`}`;
-
 
   // evita el doble-disparo del efecto (StrictMode)
   const ranRef = useRef(false);
@@ -31,9 +28,6 @@ export default function Verify() {
   useEffect(() => {
     if (ranRef.current) return;        // ya corrí antes → no repetir
     ranRef.current = true;
-
-    console.log("[VERIFY] raw search:", window.location.search);
-    console.log("[VERIFY] token param:", token, "len:", token.length);
 
     if (!token) {
       setOk(false);
@@ -45,7 +39,6 @@ export default function Verify() {
     (async () => {
       try {
         const { data } = await verifyEmail(token);
-        console.log("[VERIFY] Response:", data);
 
         if (data?.success) {
           setOk(true);
@@ -56,7 +49,6 @@ export default function Verify() {
           setMsg(data?.message || data?.code || "Invalid verification link");
         }
       } catch (e) {
-        console.error("[VERIFY][ERROR]:", e?.response?.data || e?.message);
         setOk(false);
         setMsg(e?.response?.data?.message || e?.message || "No fue posible verificar la cuenta.");
       } finally {
@@ -67,9 +59,13 @@ export default function Verify() {
 
   useEffect(() => {
     if (ok !== true) return;
-    const t = setTimeout(() => setS((x) => x - 1), 1000);
-    if (s <= 0) navigate("/inventario/inventario/login", { replace: true });
-    return () => clearTimeout(t);
+    if (s <= 0) {
+      navigate("/login", { replace: true });
+      return undefined;
+    }
+
+    const timerId = setTimeout(() => setS((x) => x - 1), 1000);
+    return () => clearTimeout(timerId);
   }, [ok, s, navigate]);
 
   return (
@@ -87,10 +83,10 @@ export default function Verify() {
             <Alert severity="success" sx={{ width: "100%" }}>{msg}</Alert>
             <Chip label={`Redirigiendo en ${s}s…`} />
             <Stack direction="row" spacing={1}>
-              <Button variant="contained" onClick={() => navigate(to("/inventario/login"), { replace: true })}>
+              <Button variant="contained" onClick={() => navigate("/login", { replace: true })}>
                 Ir a Iniciar sesión
               </Button>
-              <Button variant="text" onClick={() => navigate(to("/"), { replace: true })}>
+              <Button variant="text" onClick={() => navigate("/", { replace: true })}>
                 Inicio
               </Button>
             </Stack>
@@ -102,10 +98,10 @@ export default function Verify() {
               Verifica que el enlace no haya expirado o ya haya sido usado.
             </Typography>
             <Stack direction="row" spacing={1}>
-             <Button variant="contained" onClick={() => navigate(to("/inventario/login"), { replace: true })}>
+             <Button variant="contained" onClick={() => navigate("/login", { replace: true })}>
                 Ir a Iniciar sesión
               </Button>
-              <Button variant="text" onClick={() => navigate(to("/"), { replace: true })}>
+              <Button variant="text" onClick={() => navigate("/", { replace: true })}>
                 Inicio
               </Button>
             </Stack>

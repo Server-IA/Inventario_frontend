@@ -5,6 +5,7 @@ import {
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import axios from "axios";
+import { clearSessionStorage } from "@/lib/auth.js";
 
 const decodeJwt = (jwt) => {
   try {
@@ -40,12 +41,7 @@ export default function ChangePasswordDialog({ open, setOpen, setMessage }) {
 
   const clearAuth = () => {
     try {
-      localStorage.removeItem("token");
-      localStorage.removeItem("token_expiration");
-      localStorage.removeItem("tver");
-      localStorage.removeItem("empresaId");
-      localStorage.removeItem("rolId");
-      localStorage.removeItem("empresaNombre");
+      clearSessionStorage();
       localStorage.removeItem("rolNombre");
     } catch {}
   };
@@ -117,7 +113,7 @@ export default function ChangePasswordDialog({ open, setOpen, setMessage }) {
       // Si ya quedó inválido -> forzar logout
       if (status === 401 || status === 403) {
         clearAuth();
-        setTimeout(() => go("/inventario"), 800);
+        setTimeout(() => go(""), 800);
       }
     } finally {
       setSubmitting(false);
