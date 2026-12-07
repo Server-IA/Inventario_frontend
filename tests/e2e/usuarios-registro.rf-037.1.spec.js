@@ -23,7 +23,7 @@ test("Registro bloquea sin tipo de documento, identificación y fecha inicio con
   });
 
   await authenticateByApi(page, request, ADMIN_EMAIL, ADMIN_PASSWORD, "Usuario");
-  await openModuleScreen(page, "Usuario", /[Uu]suarios/i);
+  await openModuleScreen(page, request, "Usuario", /[Uu]suarios/i);
 
   await page.getByRole("button", { name: /^Agregar$/i }).click();
   const dialog = page.locator('[role="dialog"]:visible').last();

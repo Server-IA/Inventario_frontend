@@ -52,6 +52,279 @@ export function authHeaders(token) {
   };
 }
 
+function getE2EAppEntryUrl() {
+  return E2E_BASE_URL || '/inventario/';
+}
+
+function normalizeDashboardTipoAplicacion(value) {
+  return value === 'movil' ? 'movil' : 'web';
+}
+
+function buildDashboardModulePath(moduleKey, sectionKey) {
+  const normalizedModuleKey = String(moduleKey ?? '').trim();
+  const normalizedSectionKey = String(sectionKey ?? '').trim();
+
+  if (normalizedSectionKey) {
+    return `/inventario/${encodeURIComponent(normalizedSectionKey)}/${encodeURIComponent(normalizedModuleKey)}`;
+  }
+
+  return `/inventario/${encodeURIComponent(normalizedModuleKey)}`;
+}
+
+function buildDashboardSectionPath(sectionKey) {
+  return `/inventario/${encodeURIComponent(String(sectionKey ?? '').trim())}`;
+}
+
+function shouldHideLegacyRoleModule(moduleId) {
+  return ['Rol_usuario', 'UsuarioRoles', 'UsuarioRol'].includes(String(moduleId ?? '').trim());
+}
+
+function adaptDashboardMenuDataForE2E(data) {
+  const adapted = (Array.isArray(data) ? data : []).map((subsystem) => ({
+    id: subsystem.nombre,
+    text: subsystem.nombre,
+    children: (subsystem.modulos ?? []).map((moduleItem) => ({
+      id: moduleItem.id,
+      text: moduleItem.nombre,
+      url: moduleItem.url,
+    })),
+  }));
+
+  const seguridadIndex = adapted.findIndex((item) => String(item.id ?? '').trim() === 'Seguridad');
+  if (seguridadIndex !== -1) {
+    const children = adapted[seguridadIndex].children || [];
+    const exists = children.some((child) => String(child.id ?? '').trim() === 'Usuario');
+    if (!exists) {
+      children.push({
+        id: 'Usuario',
+        text: 'Usuario',
+        url: '/api/v1/usuario',
+      });
+      adapted[seguridadIndex] = { ...adapted[seguridadIndex], children };
+    }
+  }
+
+  adapted.forEach((category) => {
+    if (!Array.isArray(category.children)) {
+      return;
+    }
+
+    category.children = category.children.filter((child) => {
+      const childId = String(child.id ?? '').trim().toLowerCase();
+      return !['pais', 'departamento', 'municipio'].includes(childId)
+        && !shouldHideLegacyRoleModule(child.id);
+    });
+  });
+
+  return adapted;
+}
+
+const DASHBOARD_MODULE_SECTION_FALLBACKS = {
+  EmpresaRol: 'Seguridad',
+  Usuario: 'Seguridad',
+  modulo: 'Seguridad',
+  producto: 'Inventario',
+  rol: 'Seguridad',
+};
+
+export async function fetchDashboardMenu(request, token, tipoAplicacion = 'web') {
+  const tipo = normalizeDashboardTipoAplicacion(tipoAplicacion);
+  const response = await request.get(`${BACKEND_URI}/api/v2/menu?tipoAplicacion=${encodeURIComponent(tipo)}`, {
+    headers: authHeaders(token),
+  });
+
+  expect(response.ok(), `No fue posible consultar el menú del dashboard (${response.status()})`).toBeTruthy();
+  return adaptDashboardMenuDataForE2E(await response.json());
+}
+
+function resolveDashboardSectionFromMenu(menuItems, sectionKey) {
+  const normalizedSectionKey = String(sectionKey ?? '').trim();
+  return (menuItems || []).find((item) => String(item.id ?? '').trim() === normalizedSectionKey) || null;
+}
+
+function resolveDashboardModuleFromMenu(menuItems, moduleKey) {
+  const normalizedModuleKey = String(moduleKey ?? '').trim();
+
+  for (const section of menuItems || []) {
+    const child = (section.children || []).find(
+      (item) => String(item.id ?? '').trim() === normalizedModuleKey
+    );
+    if (child) {
+      return {
+        section,
+        module: child,
+        path: buildDashboardModulePath(child.id, section.id),
+      };
+    }
+  }
+
+  return null;
+}
+
+export async function resolveDashboardStartRoute(request, token, tipoAplicacion = 'web') {
+  const menuItems = await fetchDashboardMenu(request, token, tipoAplicacion);
+  const firstMenu = menuItems.find((item) => String(item.id ?? '').trim());
+
+  if (!firstMenu) {
+    throw new Error('No se encontró un destino inicial en el menú del dashboard.');
+  }
+
+  if (firstMenu.children?.length) {
+    return {
+      menuItems,
+      section: firstMenu,
+      path: buildDashboardSectionPath(firstMenu.id),
+      type: 'section',
+    };
+  }
+
+  return {
+    menuItems,
+    section: firstMenu,
+    path: buildDashboardModulePath(firstMenu.id, firstMenu.id),
+    type: 'module',
+  };
+}
+
+export async function resolveDashboardSectionRoute(request, token, sectionKey, tipoAplicacion = 'web') {
+  const menuItems = await fetchDashboardMenu(request, token, tipoAplicacion);
+  const section = resolveDashboardSectionFromMenu(menuItems, sectionKey);
+
+  if (!section) {
+    return null;
+  }
+
+  return {
+    menuItems,
+    section,
+    path: buildDashboardSectionPath(section.id),
+  };
+}
+
+export async function resolveDashboardModuleRoute(request, token, moduleKey, tipoAplicacion = 'web') {
+  const menuItems = await fetchDashboardMenu(request, token, tipoAplicacion);
+  const resolved = resolveDashboardModuleFromMenu(menuItems, moduleKey);
+
+  if (resolved) {
+    return { menuItems, ...resolved };
+  }
+
+  const fallbackSection = DASHBOARD_MODULE_SECTION_FALLBACKS[moduleKey];
+  if (fallbackSection) {
+    return {
+      menuItems,
+      section: { id: fallbackSection, text: fallbackSection, children: [] },
+      module: { id: moduleKey, text: moduleKey },
+      path: buildDashboardModulePath(moduleKey, fallbackSection),
+    };
+  }
+
+  return null;
+}
+
+async function persistAuthStateInCurrentPage(page, state) {
+  try {
+    await page.evaluate((payload) => {
+      localStorage.setItem('token', payload.jwt);
+      localStorage.setItem('token_expiration', String(payload.expTs));
+
+      if (typeof payload.tokenVersion !== 'undefined' && payload.tokenVersion !== null) {
+        localStorage.setItem('tver', String(payload.tokenVersion));
+      } else {
+        localStorage.removeItem('tver');
+      }
+
+      if (payload.empId != null) {
+        localStorage.setItem('empresaId', String(payload.empId));
+      } else {
+        localStorage.removeItem('empresaId');
+      }
+
+      if (payload.roleId != null) {
+        localStorage.setItem('rolId', String(payload.roleId));
+      } else {
+        localStorage.removeItem('rolId');
+      }
+
+      if (payload.empName) {
+        localStorage.setItem('empresaNombre', String(payload.empName));
+      } else {
+        localStorage.removeItem('empresaNombre');
+      }
+
+      if (payload.personName) {
+        localStorage.setItem('nombrePersona', String(payload.personName));
+      } else {
+        localStorage.removeItem('nombrePersona');
+      }
+
+      localStorage.setItem('rolesByCompany', JSON.stringify(payload.rolesByCo || []));
+      localStorage.setItem('tipoAplicacion', payload.tipoAplicacion || 'web');
+      window.sessionStorage.setItem('e2e', 'true');
+      window.dispatchEvent(new Event('auth:updated'));
+    }, state);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function registerAuthStateInitScript(page, state) {
+  await page.addInitScript((payload) => {
+    localStorage.setItem('token', payload.jwt);
+    localStorage.setItem('token_expiration', String(payload.expTs));
+
+    if (typeof payload.tokenVersion !== 'undefined' && payload.tokenVersion !== null) {
+      localStorage.setItem('tver', String(payload.tokenVersion));
+    } else {
+      localStorage.removeItem('tver');
+    }
+
+    if (payload.empId != null) {
+      localStorage.setItem('empresaId', String(payload.empId));
+    } else {
+      localStorage.removeItem('empresaId');
+    }
+
+    if (payload.roleId != null) {
+      localStorage.setItem('rolId', String(payload.roleId));
+    } else {
+      localStorage.removeItem('rolId');
+    }
+
+    if (payload.empName) {
+      localStorage.setItem('empresaNombre', String(payload.empName));
+    } else {
+      localStorage.removeItem('empresaNombre');
+    }
+
+    if (payload.personName) {
+      localStorage.setItem('nombrePersona', String(payload.personName));
+    } else {
+      localStorage.removeItem('nombrePersona');
+    }
+
+    localStorage.setItem('rolesByCompany', JSON.stringify(payload.rolesByCo || []));
+    localStorage.setItem('tipoAplicacion', payload.tipoAplicacion || 'web');
+    window.sessionStorage.setItem('e2e', 'true');
+  }, state);
+}
+
+async function getStoredToken(page) {
+  const readToken = () => page.evaluate(() => localStorage.getItem('token'));
+
+  try {
+    return await readToken();
+  } catch (error) {
+    if (!/SecurityError/i.test(String(error))) {
+      throw error;
+    }
+  }
+
+  await page.goto(getE2EAppEntryUrl());
+  return readToken();
+}
+
 export async function findFirstAvailableEmpresaRolPermission(request, token, excludeIds = []) {
   const subsystemsResponse = await request.get(`${BACKEND_URI}/api/v1/sub-sistemas?campos=id,nombre`, {
     headers: authHeaders(token),
@@ -100,20 +373,22 @@ export async function loginApiGetToken(request, email, password) {
   return data.token;
 }
 
-export async function injectAuthStorage(page, token, moduleKey = 'modulo') {
+export async function injectAuthStorage(page, token) {
   const expiration = Date.now() + 3 * 60 * 60 * 1000;
+  const state = {
+    jwt: token,
+    expTs: expiration,
+    tokenVersion: null,
+    empId: null,
+    roleId: null,
+    empName: '',
+    rolesByCo: [],
+    personName: '',
+    tipoAplicacion: 'web',
+  };
 
-  await page.addInitScript(
-    ({ jwt, exp, activeModule }) => {
-      localStorage.setItem('token', jwt);
-      localStorage.setItem('token_expiration', String(exp));
-      localStorage.setItem('activeModule', activeModule);
-      localStorage.setItem('activeMenu', 'Seguridad');
-      localStorage.setItem('tipoAplicacion', 'web');
-      window.sessionStorage.setItem('e2e', 'true');
-    },
-    { jwt: token, exp: expiration, activeModule: moduleKey }
-  );
+  await registerAuthStateInitScript(page, state);
+  await persistAuthStateInCurrentPage(page, state);
 }
 
 function decodeJwtForStorage(jwt = '') {
@@ -155,48 +430,32 @@ function normalizeLoginContext(data = {}) {
   };
 }
 
-export async function injectAuthStorageFromLoginData(page, loginData, moduleKey = 'modulo') {
+export async function injectAuthStorageFromLoginData(page, loginData) {
   const token = loginData?.token;
   expect(token, 'No se recibió token en login').toBeTruthy();
 
   const { exp, tver } = decodeJwtForStorage(token || '');
   const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
   const { empresaId, rolId, empresaNombre, rolesByCompany, nombrePersona } = normalizeLoginContext(loginData);
+  const state = {
+    jwt: token,
+    expTs: expiration,
+    tokenVersion: tver,
+    empId: empresaId,
+    roleId: rolId,
+    empName: empresaNombre,
+    rolesByCo: rolesByCompany,
+    personName: nombrePersona,
+    tipoAplicacion: 'web',
+  };
 
-  await page.addInitScript(
-    ({ jwt, expTs, tokenVersion, activeModule, empId, roleId, empName, rolesByCo, personName }) => {
-      localStorage.setItem('token', jwt);
-      localStorage.setItem('token_expiration', String(expTs));
-      if (typeof tokenVersion !== 'undefined') localStorage.setItem('tver', String(tokenVersion));
-
-      if (empId != null) localStorage.setItem('empresaId', String(empId));
-      if (roleId != null) localStorage.setItem('rolId', String(roleId));
-      if (empName) localStorage.setItem('empresaNombre', String(empName));
-      if (personName) localStorage.setItem('nombrePersona', String(personName));
-
-      localStorage.setItem('rolesByCompany', JSON.stringify(rolesByCo || []));
-      localStorage.setItem('activeModule', activeModule);
-      localStorage.setItem('activeMenu', 'Seguridad');
-      localStorage.setItem('tipoAplicacion', 'web');
-      window.sessionStorage.setItem('e2e', 'true');
-    },
-    {
-      jwt: token,
-      expTs: expiration,
-      tokenVersion: tver,
-      activeModule: moduleKey,
-      empId: empresaId,
-      roleId: rolId,
-      empName: empresaNombre,
-      rolesByCo: rolesByCompany,
-      personName: nombrePersona,
-    }
-  );
+  await registerAuthStateInitScript(page, state);
+  await persistAuthStateInCurrentPage(page, state);
 }
 
-export async function authenticateByApi(page, request, email, password, moduleKey = 'modulo') {
+export async function authenticateByApi(page, request, email, password) {
   const data = await loginByApi(request, email, password);
-  await injectAuthStorageFromLoginData(page, data, moduleKey);
+  await injectAuthStorageFromLoginData(page, data);
   return data;
 }
 
@@ -248,7 +507,7 @@ export async function goToRegisterFromHome(page) {
 export async function goToLoginFromHome(page) {
   await openPublicHome(page);
   await page.getByRole('button', { name: /Ya tengo cuenta/i }).click();
-  await expect(page.getByRole('button', { name: /iniciar sesión|login/i })).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('input[type="email"]').first()).toBeVisible({ timeout: 15000 });
 }
 
 export async function fillLoginForm(page, email, password) {
@@ -257,7 +516,7 @@ export async function fillLoginForm(page, email, password) {
 }
 
 export async function submitLogin(page) {
-  await page.getByRole('button', { name: /iniciar sesión|login/i }).click();
+  await page.locator('form').getByRole('button', { name: /iniciar sesión|login/i }).first().click();
 }
 
 export async function fillFieldByName(page, name, value) {
@@ -281,19 +540,16 @@ export async function expectBaseMenuVisible(page) {
   await expect(page.getByText(/Menú/i).first()).toBeVisible({ timeout: 20000 });
 }
 
-export async function openModuleScreen(page, moduleKey, headingRegex) {
-  // Ensure we have an origin before touching localStorage.
-  await page.goto('/inventario/');
+export async function openModuleScreen(page, request, moduleKey, headingRegex) {
+  const token = await getStoredToken(page);
+  expect(token, 'No hay token en localStorage para abrir un módulo por ruta real.').toBeTruthy();
 
-  await page.evaluate(
-    ({ activeModule }) => {
-      localStorage.setItem('activeModule', activeModule);
-      localStorage.setItem('activeMenu', 'Seguridad');
-    },
-    { activeModule: moduleKey }
-  );
+  const resolvedRoute = await resolveDashboardModuleRoute(request, token, moduleKey);
+  expect(resolvedRoute, `No se pudo resolver la ruta del módulo "${moduleKey}" desde el menú.`).toBeTruthy();
 
-  await page.goto('/inventario/');
+  await page.goto(resolvedRoute.path);
+  await expectBaseMenuVisible(page);
+
   if (headingRegex) {
     await expect(page.getByRole('heading', { name: headingRegex })).toBeVisible({ timeout: 20000 });
   }
@@ -301,13 +557,14 @@ export async function openModuleScreen(page, moduleKey, headingRegex) {
 
 async function openProfileMenu(page) {
   const candidates = [
-    page.getByRole('button', { name: /mi perfil|perfil/i }).first(),
+    page.locator('button[aria-controls="simple-menu"]').first(),
     page.locator('button:has(svg[data-testid="AccountCircleIcon"])').first(),
     page.locator('header button').last(),
   ];
 
   for (const candidate of candidates) {
     if (await candidate.isVisible().catch(() => false)) {
+      await expect(candidate).toBeEnabled({ timeout: 10000 });
       await candidate.click();
       const roleMenuItem = page.getByRole('menuitem', { name: /Cambiar empresa\/rol/i }).first();
       if (await roleMenuItem.isVisible().catch(() => false)) {
@@ -360,8 +617,28 @@ export async function switchCompanyRoleFromProfile(page, options = {}) {
   await page.waitForLoadState('domcontentloaded');
 }
 
-export async function openModuloScreen(page) {
-  await openModuleScreen(page, 'modulo', /Gestión de Módulos/i);
+export async function openModuloScreen(page, request) {
+  await openModuleScreen(page, request, 'modulo', /Gestión de Módulos/i);
+}
+
+export async function openDashboardStart(page, request) {
+  const token = await getStoredToken(page);
+  expect(token, 'No hay token en localStorage para resolver el destino inicial.').toBeTruthy();
+
+  const resolvedRoute = await resolveDashboardStartRoute(request, token);
+  await page.goto('/inventario/');
+  await expect(page).toHaveURL(new RegExp(`${resolvedRoute.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`), {
+    timeout: 20000,
+  });
+  await expectBaseMenuVisible(page);
+  return resolvedRoute;
+}
+
+export async function expectDashboardRouteNotFound(page) {
+  await expect(page.getByText(/Ruta no encontrada/i).first()).toBeVisible({ timeout: 20000 });
+  await expect(
+    page.getByText(/La URL no corresponde a una sección o módulo disponible para tu contexto/i).first()
+  ).toBeVisible({ timeout: 20000 });
 }
 
 export async function clickActionButton(page, actionLabel) {

@@ -3,21 +3,36 @@ import {
   loginAsAdmin,
   loginAsAdminGetToken,
   fetchBackendModuloPaginationStats,
+  fetchModulos,
+  createModuloByApi,
   openModuloScreen,
   ensureGridColumnVisible,
   expectGridCheckboxIndicatorInColumn,
   expectGridIconIndicatorInColumn,
-  findGridCellInColumnAcrossPages,
   getGridColumnIndex,
   countFrontendGridPages,
+  goToGridFirstPage,
+  goToNextGridPage,
   fillModuloForm,
   clickCreateModuloButton,
   clickDialogButton,
   fillDialogField,
   clickDialogSelectOption,
+  authHeaders,
+  BACKEND_URI,
 } from './helpers/e2e.shared.utils';
 
 const TEST_MODULE_PREFIX = 'E2E Modulo';
+
+function buildModuleSlug(value) {
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 100);
+}
 
 async function setGridRowsPerPage(page, size = '50') {
   const footer = page.locator('.MuiDataGrid-footerContainer').first();
@@ -33,38 +48,75 @@ async function setGridRowsPerPage(page, size = '50') {
 }
 
 async function getModuleRowAcrossPages(page, nombre) {
-  await ensureGridColumnVisible(page, 'Nombre');
-  const cell = await waitForModuleVisibleAcrossPages(page, 'Nombre', nombre, 15000);
-  return cell.locator('xpath=ancestor::*[@role="row" and @data-id]').first();
+  await goToGridFirstPage(page);
+
+  for (let pageIndex = 0; pageIndex < 80; pageIndex += 1) {
+    const nameCell = page.getByRole('cell', { name: nombre, exact: true }).first();
+    if (await nameCell.isVisible().catch(() => false)) {
+      return nameCell.locator('xpath=ancestor::*[@role="row" and @data-id]').first();
+    }
+
+    const moved = await goToNextGridPage(page);
+    if (!moved) {
+      break;
+    }
+
+    await page.waitForTimeout(250);
+  }
+
+  throw new Error(`No apareció el valor "${nombre}" en la grilla de módulos.`);
 }
 
-async function waitForModuleVisibleAcrossPages(page, columnName, value, timeout = 30000) {
-  await expect
-    .poll(
-      async () => {
-        try {
-          await findGridCellInColumnAcrossPages(page, columnName, value, {
-            maxPages: 80,
-            timeout: 3000,
-          });
-          return true;
-        } catch {
-          return false;
-        }
-      },
-      {
-        timeout,
-        message: `No apareció el valor "${value}" en la columna "${columnName}"`,
-      }
-    )
-    .toBe(true);
+async function searchModuleRow(page, nombre) {
+  const searchBox = page.getByRole('searchbox', { name: /search/i }).first();
+  if (!(await searchBox.isVisible().catch(() => false))) {
+    return null;
+  }
 
-  return findGridCellInColumnAcrossPages(page, columnName, value, { maxPages: 80, timeout: 15000 });
+  await searchBox.fill(nombre);
+  await page.waitForTimeout(350);
+
+  const row = page.locator('[role="row"][data-id]').filter({ hasText: nombre }).first();
+  if (await row.isVisible().catch(() => false)) {
+    return row;
+  }
+
+  return null;
+}
+
+async function resolveModuleRow(page, nombre) {
+  return (await searchModuleRow(page, nombre)) || (await getModuleRowAcrossPages(page, nombre));
+}
+
+async function clickModuleRow(page, nombre) {
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const progressbar = page.locator('[role="progressbar"]').first();
+    if (await progressbar.isVisible().catch(() => false)) {
+      await expect(progressbar).not.toBeVisible({ timeout: 10000 });
+    }
+
+    const row = await resolveModuleRow(page, nombre);
+
+    try {
+      await row.scrollIntoViewIfNeeded();
+      await row.click();
+      return row;
+    } catch (error) {
+      lastError = error;
+      if (!/detached|not visible|not stable|intercepts pointer events/i.test(String(error))) {
+        throw error;
+      }
+      await page.waitForTimeout(250);
+    }
+  }
+
+  throw lastError || new Error(`No se pudo seleccionar la fila del módulo "${nombre}".`);
 }
 
 async function openEditModalForModule(page, nombre) {
-  const row = await getModuleRowAcrossPages(page, nombre);
-  await row.click();
+  const row = await clickModuleRow(page, nombre);
   await page.getByRole('button', { name: 'Editar' }).click();
 
   // Pequeña pausa para permitir precarga de combos y datos derivados del modal.
@@ -75,6 +127,68 @@ async function openEditModalForModule(page, nombre) {
   await expect(dialog.locator('input[name="nombre"]').first()).toHaveValue(nombre, { timeout: 10000 });
 
   return { row, dialog };
+}
+
+async function ensureTrackedModuleExists(request, existingName) {
+  const token = await loginAsAdminGetToken(request);
+
+  if (existingName) {
+    const modules = await fetchModulos(request, token);
+    const found = modules.find((item) => String(item?.nombre ?? '').trim() === existingName);
+    if (found) {
+      return existingName;
+    }
+  }
+
+  const unique = Date.now();
+  const nombre = `${TEST_MODULE_PREFIX} ${unique}`;
+  const [subsystemsRes, moduleTypesRes, appTypesRes] = await Promise.all([
+    request.get(`${BACKEND_URI}/api/v1/sub-sistemas?campos=id,nombre`, {
+      headers: authHeaders(token),
+    }),
+    request.get(`${BACKEND_URI}/api/v1/tipo-modulos?campos=id,nombre`, {
+      headers: authHeaders(token),
+    }),
+    request.get(`${BACKEND_URI}/api/v1/tipo-aplicaciones?campos=id,nombre`, {
+      headers: authHeaders(token),
+    }),
+  ]);
+
+  expect(subsystemsRes.ok()).toBeTruthy();
+  expect(moduleTypesRes.ok()).toBeTruthy();
+  expect(appTypesRes.ok()).toBeTruthy();
+
+  const subsystems = await subsystemsRes.json();
+  const moduleTypes = await moduleTypesRes.json();
+  const appTypes = await appTypesRes.json();
+  const subsystemsList = Array.isArray(subsystems) ? subsystems : subsystems?.content ?? [];
+  const moduleTypesList = Array.isArray(moduleTypes) ? moduleTypes : moduleTypes?.content ?? [];
+  const appTypesList = Array.isArray(appTypes) ? appTypes : appTypes?.content ?? [];
+
+  const tipoAplicacionWeb = appTypesList.find((item) => /web/i.test(String(item?.nombre ?? item?.name ?? '')));
+  const tipoModuloCrud = moduleTypesList.find((item) => /crud/i.test(String(item?.nombre ?? item?.name ?? '')));
+  const subSistema = subsystemsList[0];
+
+  expect(subSistema?.id, 'No se encontró sub-sistema para crear módulo de continuidad.').toBeTruthy();
+  expect(tipoModuloCrud?.id, 'No se encontró tipo de módulo CRUD para crear módulo de continuidad.').toBeTruthy();
+  expect(tipoAplicacionWeb?.id, 'No se encontró tipo de aplicación Web para crear módulo de continuidad.').toBeTruthy();
+
+  const payload = {
+    nombre,
+    nombreId: buildModuleSlug(nombre),
+    url: `/e2e-modulo-${unique}`,
+    descripcion: 'Módulo preparado por API para continuidad E2E',
+    icono: 'ViewModule',
+    requerido: true,
+    subSistemaId: subSistema.id,
+    tipoModuloId: tipoModuloCrud.id,
+    tipoAplicacionId: tipoAplicacionWeb.id,
+    estadoId: 1,
+  };
+
+  const { response } = await createModuloByApi(request, token, payload);
+  expect([200, 201]).toContain(response.status());
+  return nombre;
 }
 
 test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
@@ -89,7 +203,7 @@ test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
   });
 
   test('HU-035.1: visualiza listado de módulos', async ({ page, request }) => {
-    await openModuloScreen(page);
+    await openModuloScreen(page, request);
     await setGridRowsPerPage(page, '50');
 
     await expect(page.getByRole('columnheader', { name: 'Nombre' })).toBeVisible();
@@ -113,7 +227,7 @@ test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
       expectedFrontendPages);
   });
 
-  test('HU-035.2: crear módulo con datos válidos', async ({ page }) => {
+  test('HU-035.2: crear módulo con datos válidos', async ({ page, request }) => {
     const unique = Date.now();
     const nombre = `${TEST_MODULE_PREFIX} ${unique}`;
     testModuleName = nombre;
@@ -121,7 +235,7 @@ test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
     const token = await loginAsAdminGetToken(page.request);
     const beforeStats = await fetchBackendModuloPaginationStats(page.request, token, { backendPageSize: 20 });
 
-    await openModuloScreen(page);
+    await openModuloScreen(page, request);
     await setGridRowsPerPage(page, '50');
     await clickCreateModuloButton(page);
 
@@ -173,8 +287,9 @@ test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
     }
   });
 
-  test('HU-035.3: modifica módulo existente', async ({ page }) => {
-    await openModuloScreen(page);
+  test('HU-035.3: modifica módulo existente', async ({ page, request }) => {
+    testModuleName = await ensureTrackedModuleExists(request, testModuleName);
+    await openModuloScreen(page, request);
     await setGridRowsPerPage(page, '50');
     expect(testModuleName, 'HU-035.2 debió crear un módulo primero').toBeTruthy();
     await openEditModalForModule(page, testModuleName);
@@ -194,12 +309,13 @@ test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
     await expect(page.getByText('Módulo guardado correctamente.')).toBeVisible({ timeout: 15000 });
   });
 
-  test('HU-035.4: cambia obligatoriedad desde switch en listado', async ({ page }) => {
-    await openModuloScreen(page);
+  test('HU-035.4: cambia obligatoriedad desde switch en listado', async ({ page, request }) => {
+    testModuleName = await ensureTrackedModuleExists(request, testModuleName);
+    await openModuloScreen(page, request);
     await setGridRowsPerPage(page, '50');
     await page.waitForTimeout(500);
     expect(testModuleName, 'HU-035.2 debió crear un módulo primero').toBeTruthy();
-    const row = await getModuleRowAcrossPages(page, testModuleName);
+    const row = await clickModuleRow(page, testModuleName);
 
     const requeridoResponsePromise = page.waitForResponse(
       (res) => /\/api\/v2\/modulos\/\d+$/.test(res.url()) && res.request().method() === 'PATCH'
@@ -214,8 +330,9 @@ test.describe('RF-035.0 - Gestión de módulos (casos positivos)', () => {
     await expect(page.getByText('Obligatoriedad actualizada correctamente.')).toBeVisible({ timeout: 15000 });
   });
 
-  test('HU-035.5: inactiva módulo desde edición (estado Inactivo)', async ({ page }) => {
-    await openModuloScreen(page);
+  test('HU-035.5: inactiva módulo desde edición (estado Inactivo)', async ({ page, request }) => {
+    testModuleName = await ensureTrackedModuleExists(request, testModuleName);
+    await openModuloScreen(page, request);
     await setGridRowsPerPage(page, '50');
     expect(testModuleName, 'HU-035.2 debió crear un módulo primero').toBeTruthy();
     await openEditModalForModule(page, testModuleName);

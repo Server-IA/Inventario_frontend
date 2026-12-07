@@ -10,7 +10,7 @@ import {
 test.describe('RF-036 - Empresa Rol (admin sistema) validaciones', () => {
   test.beforeEach(async ({ page, request }) => {
     await loginAsSystemAdmin(page, request, 'EmpresaRol');
-    await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+    await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
   });
 
   test('ERSV-01: guardar sin rol seleccionado muestra validación', async ({ page }) => {
