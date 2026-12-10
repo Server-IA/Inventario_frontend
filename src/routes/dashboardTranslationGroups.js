@@ -8,6 +8,8 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Mapea bloques de traduccion |
  |            |         |                      | para carga diferida.        |
+ | 2026-12-10 | 0.5.0   | Cesar Medina         | Agrega el grupo de          |
+ |            |         |                      | traducciones de Produccion. |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import { defaultTranslationGroups, translationGroups } from "@/i18n.js";
@@ -25,7 +27,7 @@ const dashboardModuleTranslationGroups = {
   proveedor: ["empresa", "ordenCompra"],
   PedidoCotizacion: ["pedido"],
   pedido: ["pedido"],
-  produccion: ["pedido"],
+  produccion: ["produccion"],
   almacen: ["almacen"],
   espacio: ["almacen", "sede"],
   tipo_espacio: ["almacen", "sede"],

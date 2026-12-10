@@ -1,0 +1,31 @@
+{
+  "title": "Gestión de Producciones",
+  "columns": {
+    "nombre": "Nombre",
+    "tipoProduccion": "Tipo de producción",
+    "fechaInicio": "Fecha de inicio",
+    "fechaFinal": "Fecha de finalización",
+    "espacio": "Espacio",
+    "seccion": "Sección",
+    "subseccion": "Subsección"
+  },
+  "filters": {
+    "title": "Filtros de Producciones",
+    "nombre": "Nombre",
+    "nombrePlaceholder": "Buscar por nombre",
+    "tipoProduccion": "Tipo de producción",
+    "fechaInicioDesde": "Fecha inicial",
+    "fechaFinalHasta": "Fecha final",
+    "espacio": "Espacio",
+    "seccion": "Sección",
+    "subseccion": "Subsección",
+    "searchPlaceholder": "Buscar..."
+  },
+  "messages": {
+    "empty": "No hay producciones activas para mostrar.",
+    "noResults": "No se encontraron producciones con los filtros aplicados.",
+    "forbidden": "No tiene permisos para consultar el módulo de producciones.",
+    "notFound": "No fue posible consultar las producciones solicitadas.",
+    "listError": "No fue posible cargar el listado de producciones."
+  }
+}

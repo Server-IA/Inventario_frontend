@@ -8,6 +8,9 @@ CONTROL DE CAMBIOS
 +------------+---------+----------------------+-----------------------------+
 | 2026-05-06 | 0.4.0   | Cesar Medina         | Creacion del archivo.       |
 +------------+---------+----------------------+-----------------------------+
+| 2026-12-10 | 0.5.0   | Cesar Medina         | Se reutiliza en el listado  |
+|            |         |                      | paginado del modulo         |
+|            |         |                      | Produccion.                 |
 | 2026-06-03 | 0.4.0   | Jeisson Sanchez      |  Reestructuracion de paises.       |
 | 2026-05-06 | 0.4.0   | Cesar Medina         | Creación del archivo.       |
 | 2026-05-22 | 0.4.0   | Cesar Medina         | Se ajusta Tooltip en botones|
@@ -62,6 +65,8 @@ export default function GridActionBar({
   hasActiveFilters = false,
   rightActions,
   labels,
+  showAdd = true,
+  showUpdate = true,
   showDelete = true,
 }) {
   const theme = useTheme();
@@ -264,34 +269,38 @@ export default function GridActionBar({
       >
         {extraActions ? <Box sx={extraActionsSx}>{extraActions}</Box> : null}
         {/* Cambio 2026-05-22: se envuelven botones en span para evitar warnings de Tooltip con disabled. */}
-        <Tooltip title={resolvedLabels.add}>
-          <Button
-            onClick={onAdd}
-            startIcon={<AddIcon />}
-            disabled={!canAdd}
-            sx={{
-              ...addButtonSx,
-              "&.Mui-disabled": {
-                color: isDark ? alpha("#e7f6f7", 0.38) : "#7f9790",
-                bgcolor: isDark ? alpha("#173f39", 0.12) : "#edf3f0",
-              },
-            }}
-          >
-            {resolvedLabels.add}
-          </Button>
-        </Tooltip>
-        <Tooltip title={resolvedLabels.update}>
-          <span>
+        {showAdd && (
+          <Tooltip title={resolvedLabels.add}>
             <Button
-              onClick={onUpdate}
-              startIcon={<ModeEditOutlineIcon />}
-              disabled={!canUpdate}
-              sx={editButtonSx}
+              onClick={onAdd}
+              startIcon={<AddIcon />}
+              disabled={!canAdd}
+              sx={{
+                ...addButtonSx,
+                "&.Mui-disabled": {
+                  color: isDark ? alpha("#e7f6f7", 0.38) : "#7f9790",
+                  bgcolor: isDark ? alpha("#173f39", 0.12) : "#edf3f0",
+                },
+              }}
             >
-              {resolvedLabels.update}
+              {resolvedLabels.add}
             </Button>
-          </span>
-        </Tooltip>
+          </Tooltip>
+        )}
+        {showUpdate && (
+          <Tooltip title={resolvedLabels.update}>
+            <span>
+              <Button
+                onClick={onUpdate}
+                startIcon={<ModeEditOutlineIcon />}
+                disabled={!canUpdate}
+                sx={editButtonSx}
+              >
+                {resolvedLabels.update}
+              </Button>
+            </span>
+          </Tooltip>
+        )}
         {showDelete && (
           <Tooltip title={resolvedLabels.delete}>
             <span>
@@ -330,5 +339,7 @@ GridActionBar.propTypes = {
     filters: PropTypes.string,
     clear: PropTypes.string,
   }),
+  showAdd: PropTypes.bool,
+  showUpdate: PropTypes.bool,
   showDelete: PropTypes.bool,
 };
