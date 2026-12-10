@@ -55,6 +55,8 @@
       "created": "Producción creada correctamente.",
       "updated": "Producción actualizada correctamente.",
       "saveError": "No fue posible registrar la producción.",
+      "updateError": "No fue posible actualizar la producción.",
+      "loadDetailError": "No fue posible cargar completamente el detalle de la producción. Puede revisar y completar la información antes de guardar.",
       "emptyProducts": "Aún no hay productos agregados a la producción."
     },
     "validations": {

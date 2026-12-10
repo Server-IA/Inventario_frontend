@@ -6,10 +6,15 @@ import {
   createEmptyProductoDraft,
   extractBackendFieldErrors,
   filterChildCatalog,
+  getProductoId,
   getProductoPresentacionLabel,
   getProductoPresentacionProductoId,
+  hasDuplicateProduccionProducts,
+  hasInvalidProduccionProducts,
   isValidDateRange,
+  isValidOptionalQuantity,
   mapCatalogOptions,
+  normalizeProduccionDetailForm,
   validateProduccionForm,
   validateProduccionProductDraft,
 } from "../produccionForm.utils.js";
@@ -39,6 +44,20 @@ describe("produccionForm.utils", () => {
 
     expect(errors.fechaFinal).toBe("invalidDateRange");
     expect(isValidDateRange("2026-12-10T09:00", "2026-12-09T09:00")).toBe(false);
+  });
+
+  it("marca el listado cuando una cantidad editada es inválida", () => {
+    const errors = validateProduccionForm({
+      ...createEmptyProduccionForm(),
+      nombre: "Producción",
+      tipoProduccionId: "4",
+      espacioId: "8",
+      productos: [{ productoId: 1, productoPresentacionId: 2, cantidad: "0" }],
+    });
+
+    expect(isValidOptionalQuantity("0")).toBe(false);
+    expect(hasInvalidProduccionProducts([{ cantidad: "-5" }])).toBe(true);
+    expect(errors.productos).toBe("invalidQuantity");
   });
 
   it("valida duplicados y cantidad inválida al agregar productos", () => {
@@ -121,8 +140,65 @@ describe("produccionForm.utils", () => {
       presentacion: { nombre: "Caja 20 kg" },
     };
 
+    expect(getProductoId(item)).toBe(7);
     expect(getProductoPresentacionProductoId(item)).toBe(7);
     expect(getProductoPresentacionLabel(item)).toBe("Caja 20 kg");
+  });
+
+  it("normaliza el detalle para precargar el formulario de edición", () => {
+    const form = normalizeProduccionDetailForm(
+      {
+        id: 15,
+        nombre: "Producción de prueba",
+        descripcion: "Detalle de jornada",
+        fechaInicio: "2026-12-10T09:21:23.282Z",
+        fechaFinal: "2026-12-10T12:21:23.282Z",
+        tipoProduccionId: 5,
+        espacioId: 8,
+        seccionId: 13,
+        subseccionId: 21,
+        productos: [
+          {
+            productoId: 11,
+            productoPresentacionId: 22,
+            cantidad: 15,
+          },
+        ],
+      },
+      {
+        productos: [{ id: 11, nombre: "Tomate" }],
+        presentaciones: [{ id: 22, nombre: "Caja 20 kg", productoId: 11 }],
+      },
+    );
+
+    expect(form).toMatchObject({
+      nombre: "Producción de prueba",
+      descripcion: "Detalle de jornada",
+      fechaInicio: "2026-12-10T09:21",
+      fechaFinal: "2026-12-10T12:21",
+      tipoProduccionId: "5",
+      espacioId: "8",
+      seccionId: "13",
+      subseccionId: "21",
+      productos: [
+        {
+          productoId: "11",
+          productoNombre: "Tomate",
+          productoPresentacionId: "22",
+          productoPresentacionNombre: "Caja 20 kg",
+          cantidad: "15",
+        },
+      ],
+    });
+  });
+
+  it("detecta duplicados ya presentes en el listado final", () => {
+    expect(
+      hasDuplicateProduccionProducts([
+        { productoId: "11", productoPresentacionId: "22" },
+        { productoId: "11", productoPresentacionId: "22" },
+      ]),
+    ).toBe(true);
   });
 
   it("extrae errores de campo devueltos por backend", () => {
