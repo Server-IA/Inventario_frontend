@@ -21,6 +21,49 @@
     "subseccion": "Subsección",
     "searchPlaceholder": "Buscar..."
   },
+  "form": {
+    "createTitle": "Nueva Producción",
+    "editTitle": "Editar Producción",
+    "fields": {
+      "nombre": "Nombre",
+      "tipoProduccion": "Tipo de producción",
+      "descripcion": "Descripción",
+      "fechaInicio": "Fecha y hora de inicio",
+      "fechaFinal": "Fecha y hora de fin",
+      "espacio": "Espacio",
+      "seccion": "Sección",
+      "subseccion": "Subsección",
+      "producto": "Producto",
+      "presentacion": "Presentación",
+      "cantidad": "Cantidad"
+    },
+    "sections": {
+      "products": "Productos",
+      "productsHelp": "Seleccione el producto, su presentación y una cantidad opcional para agregarlo al listado."
+    },
+    "actions": {
+      "addProduct": "Añadir",
+      "removeProduct": "Quitar producto"
+    },
+    "table": {
+      "producto": "Producto",
+      "presentacion": "Presentación",
+      "cantidad": "Cantidad",
+      "actions": "Acciones"
+    },
+    "messages": {
+      "created": "Producción creada correctamente.",
+      "updated": "Producción actualizada correctamente.",
+      "saveError": "No fue posible registrar la producción.",
+      "emptyProducts": "Aún no hay productos agregados a la producción."
+    },
+    "validations": {
+      "required": "Campo obligatorio.",
+      "invalidQuantity": "La cantidad debe ser numérica y mayor a cero.",
+      "duplicate": "La presentación ya fue agregada al listado.",
+      "invalidDateRange": "La fecha y hora de fin no puede ser anterior a la fecha y hora de inicio."
+    }
+  },
   "messages": {
     "empty": "No hay producciones activas para mostrar.",
     "noResults": "No se encontraron producciones con los filtros aplicados.",

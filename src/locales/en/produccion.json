@@ -21,6 +21,49 @@
     "subseccion": "Subsection",
     "searchPlaceholder": "Search..."
   },
+  "form": {
+    "createTitle": "New Production",
+    "editTitle": "Edit Production",
+    "fields": {
+      "nombre": "Name",
+      "tipoProduccion": "Production type",
+      "descripcion": "Description",
+      "fechaInicio": "Start date and time",
+      "fechaFinal": "End date and time",
+      "espacio": "Space",
+      "seccion": "Section",
+      "subseccion": "Subsection",
+      "producto": "Product",
+      "presentacion": "Presentation",
+      "cantidad": "Quantity"
+    },
+    "sections": {
+      "products": "Products",
+      "productsHelp": "Select the product, its presentation, and an optional quantity to add it to the list."
+    },
+    "actions": {
+      "addProduct": "Add",
+      "removeProduct": "Remove product"
+    },
+    "table": {
+      "producto": "Product",
+      "presentacion": "Presentation",
+      "cantidad": "Quantity",
+      "actions": "Actions"
+    },
+    "messages": {
+      "created": "Production created successfully.",
+      "updated": "Production updated successfully.",
+      "saveError": "The production could not be saved.",
+      "emptyProducts": "There are no products added to the production yet."
+    },
+    "validations": {
+      "required": "Required field.",
+      "invalidQuantity": "Quantity must be numeric and greater than zero.",
+      "duplicate": "This presentation has already been added.",
+      "invalidDateRange": "The end date and time cannot be earlier than the start date and time."
+    }
+  },
   "messages": {
     "empty": "There are no active productions to display.",
     "noResults": "No productions matched the applied filters.",
