@@ -13,13 +13,16 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Retira props legadas del    |
  |            |         |                      | router manual anterior.     |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-11 | 0.5.0   | Cesar Medina         | Muestra empresa y rol       |
+ |            |         |                      | activos en la barra superior|
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module AppBarComponent
  * @description Renderiza la barra superior principal de la aplicación e integra
  * navegación pública, selector de idioma, cambio de tema y menú de perfil.
  */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   AppBar,
   Toolbar,
@@ -42,6 +45,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "react-i18next";
 
+import ContextSelectorMenu from "@/features/perfil/ContextSelectorMenu.jsx";
 import ProfileMenu from "@/features/perfil/ProfileMenu.jsx";
 import { hasValidToken } from "@/lib/auth.js";
 import { useThemeToggle } from "./ThemeToggleProvider";
@@ -56,24 +60,6 @@ const HIDE_AUTH_BTNS_ROUTES = [
   "/registro/persona",
   "/registro/empresa",
 ];
-
-// Helper local para leer estado del JWT
-const decodeJwt = (jwt = "") => {
-  try {
-    const [, raw] = jwt.split(".");
-    if (!raw) return {};
-    const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
-    const pad = b64.length % 4 === 2 ? "==" : b64.length % 4 === 3 ? "=" : "";
-    const json = atob(b64 + pad);
-    const payload = JSON.parse(json);
-    return {
-      ...payload,
-      estado: payload?.estado != null ? Number(payload.estado) : undefined,
-    };
-  } catch {
-    return {};
-  }
-};
 
 export default function AppBarComponent({
   isAuthenticated,
@@ -133,42 +119,6 @@ export default function AppBarComponent({
   const showProfileUI =
     isAuthenticated || hasSession || HIDE_AUTH_BTNS_ROUTES.includes(location.pathname);
 
-  // ===== Estado para el título dinámico =====
-  const [empresaNombre, setEmpresaNombre] = useState(
-    () => localStorage.getItem("empresaNombre") || ""
-  );
-  const [estadoActivo, setEstadoActivo] = useState(false);
-
-  // Refresca empresa y estado desde localStorage/JWT
-  const refreshTitleState = () => {
-    const name = localStorage.getItem("empresaNombre") || "";
-    setEmpresaNombre(name);
-
-    const token = localStorage.getItem("token") || "";
-    const { estado } = decodeJwt(token);
-    setEstadoActivo(Number(estado) === 4);
-  };
-
-  useEffect(() => {
-    // Inicial
-    refreshTitleState();
-
-    // Actualiza cuando cambie algo relevante
-    const onStorage = () => refreshTitleState();
-    const onAuthUpdated = () => refreshTitleState();
-    const onFocus = () => refreshTitleState();
-
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("auth:updated", onAuthUpdated); // emítelo cuando hagas login/cambio de rol
-    window.addEventListener("focus", onFocus);
-
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("auth:updated", onAuthUpdated);
-      window.removeEventListener("focus", onFocus);
-    };
-  }, []);
-
   return (
     <AppBar
       position="fixed"
@@ -219,72 +169,20 @@ export default function AppBarComponent({
               alt="Inventario Usco"
               sx={{ width: 28, height: 28, objectFit: "contain" }}
             />
-            {isCompact ? (
-              <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
-                <Typography
-                  variant="h6"
-                  sx={{
-                    fontWeight: 700,
-                    lineHeight: 1.05,
-                    fontSize: { xs: "1rem", sm: "1.05rem" },
-                  }}
-                  component="span"
-                >
-                  Inventario Usco
-                </Typography>
-                {estadoActivo && empresaNombre && (
-                  <Typography
-                    variant="body2"
-                    component="span"
-                    sx={{
-                      fontWeight: 600,
-                      lineHeight: 1.1,
-                      mt: 0.15,
-                      color: alpha(theme.palette.common.white, 0.84),
-                      fontSize: { xs: "0.72rem", sm: "0.78rem" },
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      maxWidth: { xs: 150, sm: 220 },
-                    }}
-                  >
-                    {empresaNombre}
-                  </Typography>
-                )}
-              </Box>
-            ) : (
-              <Box sx={{ minWidth: 0, display: "flex", alignItems: "baseline", gap: 1 }}>
-                <Typography
-                  variant="h6"
-                  sx={{
-                    fontWeight: 700,
-                    lineHeight: 1.05,
-                    fontSize: { md: "1.2rem", lg: "1.25rem" },
-                    whiteSpace: "nowrap",
-                  }}
-                  component="span"
-                >
-                  Inventario Usco
-                </Typography>
-                {estadoActivo && empresaNombre && (
-                  <Typography
-                    variant="body2"
-                    component="span"
-                    sx={{
-                      fontWeight: 600,
-                      color: alpha(theme.palette.common.white, 0.84),
-                      fontSize: { md: "0.84rem", lg: "0.9rem" },
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      maxWidth: { md: 260, lg: 420 },
-                    }}
-                  >
-                    — {empresaNombre}
-                  </Typography>
-                )}
-              </Box>
-            )}
+            <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  lineHeight: 1.05,
+                  fontSize: isCompact ? { xs: "1rem", sm: "1.05rem" } : { md: "1.2rem", lg: "1.25rem" },
+                  whiteSpace: "nowrap",
+                }}
+                component="span"
+              >
+                Inventario Usco
+              </Typography>
+            </Box>
           </Box>
         )}
 
@@ -471,10 +369,13 @@ export default function AppBarComponent({
             )}
           </>
         ) : (
-          <ProfileMenu
-            setIsAuthenticated={setIsAuthenticated}
-            compact={isCompact}
-          />
+          <>
+            <ContextSelectorMenu compact={isCompact} />
+            <ProfileMenu
+              setIsAuthenticated={setIsAuthenticated}
+              compact={isCompact}
+            />
+          </>
         )}
       </Toolbar>
     </AppBar>
