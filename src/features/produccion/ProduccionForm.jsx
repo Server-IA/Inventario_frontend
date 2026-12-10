@@ -36,6 +36,7 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import AddIcon from "@mui/icons-material/Add";
 import { useTranslation } from "react-i18next";
@@ -66,12 +67,17 @@ const getDialogUi = (theme) => {
   const isDark = theme.palette.mode === "dark";
   const darkGreen = isDark ? "#E7F6F7" : "#173f39";
   const green = isDark ? "#2b6b60" : "#1d4d45";
-  const paperBg = isDark ? "#10211f" : theme.palette.common.white;
+  const paperBg = isDark ? "#0f1b1a" : theme.palette.common.white;
   const modalBg = isDark ? "#1a2a28" : "#dfeae6";
-  const cardBg = theme.palette.common.white;
-  const subtleBorder = alpha(green, isDark ? 0.26 : 0.14);
-  const sectionShadow = `0 10px 24px ${alpha(darkGreen, isDark ? 0.18 : 0.08)}`;
+  const cardBg = isDark ? "#152422" : theme.palette.common.white;
+  const fieldBg = isDark ? "#10211f" : cardBg;
+  const subtleBorder = alpha(isDark ? darkGreen : green, isDark ? 0.14 : 0.14);
+  const sectionShadow = isDark
+    ? "0 14px 30px rgba(0,0,0,0.34), 0 4px 12px rgba(0,0,0,0.22)"
+    : `0 10px 24px ${alpha(darkGreen, 0.08)}`;
   const focusRing = `0 0 0 3px ${alpha(green, isDark ? 0.24 : 0.12)}`;
+  const bodyText = isDark ? alpha(darkGreen, 0.9) : darkGreen;
+  const mutedText = isDark ? alpha(darkGreen, 0.72) : alpha(darkGreen, 0.76);
   const buttonTransition = theme.transitions.create(
     ["transform", "background-color", "border-color", "box-shadow"],
     { duration: theme.transitions.duration.shorter },
@@ -81,34 +87,36 @@ const getDialogUi = (theme) => {
     darkGreen,
     green,
     paperSx: {
-      width: { xs: "calc(100% - 24px)", lg: "min(1040px, calc(100% - 56px))" },
+      width: { xs: "100%", sm: "calc(100% - 24px)", lg: "min(1040px, calc(100% - 56px))" },
       maxWidth: "1040px",
-      borderRadius: 3,
+      borderRadius: { xs: 0, sm: 3 },
       overflow: "hidden",
       backgroundColor: paperBg,
       boxShadow: `0 14px 36px ${alpha(darkGreen, isDark ? 0.2 : 0.12)}`,
     },
     titleSx: {
-      px: { xs: 2.25, sm: 3 },
-      py: 2.15,
+      px: { xs: 1.75, sm: 3 },
+      py: { xs: 1.75, sm: 2.15 },
       backgroundColor: paperBg,
-      borderTop: `3px solid ${darkGreen}`,
+      borderTop: `3px solid ${green}`,
       borderBottom: `1px solid ${subtleBorder}`,
       color: darkGreen,
     },
     contentSx: {
-      px: { xs: 2, sm: 3 },
-      py: { xs: 2.5, sm: 3 },
+      px: { xs: 1.25, sm: 3 },
+      py: { xs: 1.5, sm: 3 },
       backgroundColor: modalBg,
     },
     actionsSx: {
-      px: { xs: 2.25, sm: 3 },
-      py: 2,
+      px: { xs: 1.25, sm: 3 },
+      py: { xs: 1.25, sm: 2 },
       backgroundColor: paperBg,
       borderTop: `1px solid ${subtleBorder}`,
       justifyContent: "space-between",
+      alignItems: { xs: "stretch", sm: "center" },
+      flexDirection: { xs: "column", sm: "row" },
       gap: 1.25,
-      flexWrap: "wrap",
+      flexWrap: { xs: "nowrap", sm: "wrap" },
     },
     sectionCardSx: {
       borderRadius: 3,
@@ -119,27 +127,30 @@ const getDialogUi = (theme) => {
     },
     centeredCardSx: {
       width: "100%",
-      maxWidth: { xs: "100%", md: 820 },
+      maxWidth: { xs: "100%", sm: 720, md: 820 },
       mx: "auto",
     },
     sectionContentSx: {
-      px: { xs: 1.9, sm: 2.35 },
-      py: { xs: 2.2, sm: 2.7 },
+      px: { xs: 1.2, sm: 2.35 },
+      py: { xs: 1.5, sm: 2.7 },
     },
     sectionHeaderSx: {
-      color: darkGreen,
+      color: bodyText,
       fontWeight: 700,
       letterSpacing: 0.2,
     },
     sectionHelpSx: {
-      color: alpha(darkGreen, 0.76),
+      color: mutedText,
       fontWeight: 500,
     },
     fieldSx: {
       "& .MuiInputLabel-root": {
-        color: darkGreen,
+        color: mutedText,
         fontWeight: 600,
         fontSize: "0.88rem",
+      },
+      "& .MuiInputBase-root": {
+        color: bodyText,
       },
       "& .MuiInputBase-input": {
         py: 1.15,
@@ -148,15 +159,18 @@ const getDialogUi = (theme) => {
       "& .MuiInputBase-inputMultiline": {
         fontSize: "0.98rem",
       },
+      "& .MuiSvgIcon-root": {
+        color: alpha(bodyText, 0.8),
+      },
       "& .MuiInputLabel-root.Mui-focused": {
-        color: darkGreen,
+        color: bodyText,
       },
       "& .MuiInputLabel-root.Mui-disabled": {
-        color: alpha(darkGreen, 0.55),
+        color: alpha(bodyText, 0.45),
       },
       "& .MuiOutlinedInput-root": {
         borderRadius: 2,
-        backgroundColor: cardBg,
+        backgroundColor: fieldBg,
         transition: theme.transitions.create(["box-shadow", "border-color"], {
           duration: theme.transitions.duration.shorter,
         }),
@@ -172,15 +186,20 @@ const getDialogUi = (theme) => {
         "&.Mui-focused fieldset": {
           borderColor: green,
         },
+        "&.Mui-disabled": {
+          backgroundColor: isDark ? alpha(fieldBg, 0.78) : alpha(cardBg, 0.6),
+        },
       },
       "& .MuiFormHelperText-root": {
         mx: 0.5,
+        color: alpha(bodyText, 0.72),
       },
     },
     primaryButtonSx: {
       px: 2.5,
       minWidth: { xs: 132, sm: 148 },
       minHeight: 42,
+      width: { xs: "100%", sm: "auto" },
       textTransform: "none",
       fontWeight: 700,
       borderRadius: 2,
@@ -198,15 +217,17 @@ const getDialogUi = (theme) => {
     },
     secondaryButtonSx: {
       px: 2.5,
+      width: { xs: "100%", sm: "auto" },
       textTransform: "none",
       fontWeight: 700,
       borderRadius: 2,
-      color: darkGreen,
-      border: `1px solid ${alpha(darkGreen, 0.18)}`,
+      color: bodyText,
+      backgroundColor: isDark ? cardBg : "transparent",
+      border: `1px solid ${alpha(bodyText, isDark ? 0.18 : 0.18)}`,
       transition: buttonTransition,
       "&:hover": {
-        borderColor: alpha(darkGreen, 0.26),
-        backgroundColor: alpha(darkGreen, 0.06),
+        borderColor: alpha(bodyText, isDark ? 0.28 : 0.26),
+        backgroundColor: isDark ? alpha(darkGreen, 0.06) : alpha(darkGreen, 0.06),
         transform: "translateY(-1px)",
       },
       "&:active": {
@@ -216,6 +237,7 @@ const getDialogUi = (theme) => {
     addButtonSx: {
       minHeight: 42,
       minWidth: { xs: 132, sm: 148 },
+      width: { xs: "100%", sm: "auto" },
       whiteSpace: "nowrap",
     },
     stepContentSx: {
@@ -226,23 +248,25 @@ const getDialogUi = (theme) => {
       width: "100%",
       mx: "auto",
       display: "flex",
-      alignItems: "center",
+      alignItems: { xs: "stretch", sm: "center" },
       justifyContent: "center",
-      minHeight: { xs: "auto", md: 580 },
+      minHeight: { xs: "auto", sm: 460, md: 580 },
     },
     stepNavigationSx: {
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       gap: 0,
-      flex: 1,
-      minWidth: 136,
+      flex: { xs: "0 0 auto", sm: 1 },
+      width: { xs: "100%", sm: "auto" },
+      minWidth: { xs: "auto", sm: 136 },
+      order: { xs: 2, sm: 0 },
     },
     stepConnectorSx: {
       width: 56,
       height: 3,
       borderRadius: 999,
-      backgroundColor: alpha(darkGreen, 0.12),
+      backgroundColor: alpha(bodyText, isDark ? 0.18 : 0.12),
       transition: theme.transitions.create(["background-color", "opacity"], {
         duration: theme.transitions.duration.shorter,
       }),
@@ -257,19 +281,21 @@ const getDialogUi = (theme) => {
       fontWeight: 800,
       fontSize: "0.82rem",
       lineHeight: 1,
-      color: active ? theme.palette.common.white : darkGreen,
-      backgroundColor: active ? green : theme.palette.common.white,
-      border: `1px solid ${active ? green : alpha(darkGreen, 0.18)}`,
+      color: active ? theme.palette.common.white : bodyText,
+      backgroundColor: active ? green : (isDark ? cardBg : theme.palette.common.white),
+      border: `1px solid ${active ? green : alpha(bodyText, isDark ? 0.18 : 0.18)}`,
       boxShadow: active
         ? `0 10px 20px ${alpha(green, 0.22)}`
-        : `0 6px 14px ${alpha(darkGreen, 0.08)}`,
+        : isDark
+          ? "0 8px 18px rgba(0,0,0,0.28)"
+          : `0 6px 14px ${alpha(darkGreen, 0.08)}`,
       transition: theme.transitions.create(
         ["transform", "background-color", "border-color", "box-shadow", "color"],
         { duration: theme.transitions.duration.shorter },
       ),
       "&:hover": {
-        backgroundColor: active ? darkGreen : alpha(darkGreen, 0.06),
-        borderColor: active ? darkGreen : alpha(darkGreen, 0.28),
+        backgroundColor: active ? darkGreen : (isDark ? alpha(darkGreen, 0.08) : alpha(darkGreen, 0.06)),
+        borderColor: active ? darkGreen : alpha(bodyText, isDark ? 0.28 : 0.28),
         transform: "translateY(-1px) scale(1.03)",
       },
       "&:active": {
@@ -335,6 +361,7 @@ export default function ProduccionForm({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const fullScreenDialog = useMediaQuery(theme.breakpoints.down("sm"));
   const dialogUi = useMemo(() => getDialogUi(theme), [theme]);
   const [formData, setFormData] = useState(createEmptyProduccionForm);
   const [productoDraft, setProductoDraft] = useState(createEmptyProductoDraft);
@@ -855,8 +882,10 @@ export default function ProduccionForm({
     <Dialog
       open={open}
       onClose={saving ? undefined : onClose}
+      fullScreen={fullScreenDialog}
       fullWidth
       maxWidth="lg"
+      scroll="paper"
       PaperProps={{ sx: dialogUi.paperSx }}
     >
       <DialogTitle sx={dialogUi.titleSx}>
@@ -1100,7 +1129,7 @@ export default function ProduccionForm({
                         />
                       </Box>
 
-                      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+                      <Box sx={{ display: "flex", justifyContent: { xs: "stretch", sm: "flex-end" } }}>
                         <Button
                           variant="contained"
                           startIcon={<AddIcon />}
@@ -1117,25 +1146,29 @@ export default function ProduccionForm({
                         </Alert>
                       )}
 
-                      <AppDataGrid
-                        rows={productRows}
-                        columns={productColumns}
-                        getRowId={(row) => row.rowId}
-                        autoHeight
-                        selectOnClick={false}
-                        pageSizeOptions={[5, 10]}
-                        localeText={{
-                          noRowsLabel: t(
-                            "produccion.form.messages.emptyProducts",
-                            "Aún no hay productos agregados a la producción.",
-                          ),
-                        }}
-                        containerSx={{
-                          borderRadius: 4,
-                          boxShadow: "none",
-                          border: `1px solid ${alpha(dialogUi.green, 0.12)}`,
-                        }}
-                      />
+                      <Box sx={{ width: "100%", overflowX: "auto" }}>
+                        <Box sx={{ minWidth: { xs: 640, sm: "100%" } }}>
+                          <AppDataGrid
+                            rows={productRows}
+                            columns={productColumns}
+                            getRowId={(row) => row.rowId}
+                            autoHeight
+                            selectOnClick={false}
+                            pageSizeOptions={[5, 10]}
+                            localeText={{
+                              noRowsLabel: t(
+                                "produccion.form.messages.emptyProducts",
+                                "Aún no hay productos agregados a la producción.",
+                              ),
+                            }}
+                            containerSx={{
+                              borderRadius: 4,
+                              boxShadow: "none",
+                              border: `1px solid ${alpha(dialogUi.green, 0.12)}`,
+                            }}
+                          />
+                        </Box>
+                      </Box>
                     </Stack>
                   </CardContent>
                 </Card>
@@ -1146,7 +1179,12 @@ export default function ProduccionForm({
       </DialogContent>
 
       <DialogActions sx={dialogUi.actionsSx}>
-        <Button onClick={onClose} disabled={saving} variant="outlined" sx={dialogUi.secondaryButtonSx}>
+        <Button
+          onClick={onClose}
+          disabled={saving}
+          variant="outlined"
+          sx={{ ...dialogUi.secondaryButtonSx, order: { xs: 1, sm: 0 } }}
+        >
           {t("common.actions.cancel", "Cancelar")}
         </Button>
         <Box sx={dialogUi.stepNavigationSx}>

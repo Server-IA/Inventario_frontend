@@ -29,6 +29,7 @@ import {
   InputAdornment,
   Typography,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import SearchIcon from "@mui/icons-material/Search";
 
 export default function SearchableSelect({
@@ -51,6 +52,11 @@ export default function SearchableSelect({
   InputLabelProps,
   sx,
 }) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
+  const menuBg = isDark ? "#152422" : theme.palette.background.paper;
+  const searchBg = isDark ? "#10211f" : theme.palette.background.paper;
+  const borderColor = isDark ? alpha("#E7F6F7", 0.12) : alpha("#173f39", 0.08);
   const [searchTerm, setSearchTerm] = useState("");
 
   const normalizedOptions = useMemo(
@@ -103,8 +109,16 @@ export default function SearchableSelect({
           PaperProps: {
             sx: {
               maxHeight,
+              backgroundColor: menuBg,
+              border: `1px solid ${borderColor}`,
+              boxShadow: isDark
+                ? "0 12px 28px rgba(0,0,0,0.34), 0 4px 12px rgba(0,0,0,0.2)"
+                : undefined,
               "& .MuiList-root": {
                 pt: 0,
+              },
+              "& .MuiMenuItem-root": {
+                color: isDark ? alpha("#E7F6F7", 0.9) : undefined,
               },
             },
           },
@@ -115,8 +129,9 @@ export default function SearchableSelect({
             pt: 1,
             pb: 1,
             px: 1.5,
-            bgcolor: "background.paper",
+            bgcolor: searchBg,
             lineHeight: "normal",
+            borderBottom: `1px solid ${borderColor}`,
           }}
         >
           <TextField
@@ -133,6 +148,11 @@ export default function SearchableSelect({
                   <SearchIcon fontSize="small" />
                 </InputAdornment>
               ),
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                backgroundColor: searchBg,
+              },
             }}
           />
         </ListSubheader>
