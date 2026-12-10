@@ -4,6 +4,7 @@ import {
   Button, Stack, Typography, Card, CardActionArea, CardMedia, CardContent,
   Grid, useTheme, Box, Paper
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import axios from "axios";
 
 // Imágenes por rol (ejemplo)
@@ -38,6 +39,27 @@ function getRolesFromStorage() {
 
 export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
   const theme = useTheme();
+  const modalSurfaceSx = {
+    borderRadius: 4,
+    overflow: "hidden",
+    backgroundColor: theme.palette.mode === "dark" ? "#1a2a28" : "#dfeae6",
+    border: `1px solid ${alpha(theme.palette.divider, 0.18)}`,
+    boxShadow:
+      theme.palette.mode === "dark"
+        ? "0 26px 60px rgba(0,0,0,0.42)"
+        : "0 26px 60px rgba(17,66,50,0.18)",
+  };
+  const cardSurfaceSx = {
+    borderRadius: 3,
+    backgroundColor:
+      theme.palette.mode === "dark"
+        ? alpha(theme.palette.background.paper, 0.78)
+        : alpha(theme.palette.common.white, 0.88),
+    boxShadow:
+      theme.palette.mode === "dark"
+        ? "0 14px 30px rgba(0,0,0,0.22)"
+        : "0 12px 26px rgba(17,66,50,0.10)",
+  };
 
   const roles = useMemo(() => {
     const raw = getRolesFromStorage();
@@ -153,18 +175,45 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
   const roleCardSx = {
     width: 240,
     flex: "0 1 240px",
-    border: (theme) => `1px solid ${theme.palette.divider}`,
     borderRadius: 3,
-    boxShadow: 2,
-    transition: "box-shadow .15s ease",
-    "&:hover": { boxShadow: 4 },
-    bgcolor: (theme) => theme.palette.background.paper,
+    boxShadow: theme.palette.mode === "dark" ? 1 : 2,
+    transition: "box-shadow .15s ease, transform .15s ease, border-color .15s ease",
+    "&:hover": {
+      boxShadow: theme.palette.mode === "dark" ? 4 : 5,
+      transform: "translateY(-2px)",
+    },
+    bgcolor:
+      theme.palette.mode === "dark"
+        ? alpha(theme.palette.background.paper, 0.86)
+        : alpha(theme.palette.common.white, 0.92),
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Cambiar empresa/rol</DialogTitle>
-      <DialogContent>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      PaperProps={{ sx: modalSurfaceSx }}
+    >
+      <DialogTitle sx={{ pt: 2.4, pb: 1 }}>
+        <Typography variant="h6" fontWeight={800}>
+          Cambiar empresa y rol
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 0.45,
+            color:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.common.white, 0.7)
+                : "text.secondary",
+          }}
+        >
+          Selecciona el contexto con el que quieres seguir trabajando.
+        </Typography>
+      </DialogTitle>
+      <DialogContent sx={{ pt: 1, pb: 1 }}>
         <Stack spacing={3} sx={{ mt: 1 }}>
           {empresas.length === 0 ? (
             <Stack
@@ -172,8 +221,7 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
               justifyContent="center"
               sx={{
                 p: 4,
-                bgcolor: theme.palette.mode === "dark" ? "#333" : "#f5f5f5",
-                borderRadius: 2,
+                ...cardSurfaceSx,
               }}
             >
               <Typography variant="h6">No hay empresas disponibles</Typography>
@@ -191,8 +239,7 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
                   variant="outlined"
                   sx={{
                     p: 2,
-                    borderRadius: 2,
-                    background: theme.palette.background.default,
+                    ...cardSurfaceSx,
                   }}
                 >
                   {/* Cabecera de empresa */}
@@ -200,10 +247,17 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
                     <Card
                       sx={{
                         width: 260,
-                        border: Number(empresaId) === e.id ? "2px solid #1976d2" : `1px solid ${theme.palette.divider}`,
                         borderRadius: 2,
-                        boxShadow: Number(empresaId) === e.id ? 3 : 1,
-                        bgcolor: theme.palette.background.paper,
+                        boxShadow:
+                          Number(empresaId) === e.id
+                            ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
+                            : theme.palette.mode === "dark"
+                              ? "0 10px 22px rgba(0,0,0,0.18)"
+                              : "0 10px 20px rgba(17,66,50,0.08)",
+                        bgcolor:
+                          theme.palette.mode === "dark"
+                            ? alpha(theme.palette.background.paper, 0.92)
+                            : alpha(theme.palette.common.white, 0.96),
                       }}
                     >
                       <CardActionArea onClick={() => handleEmpresaClick(e.id)}>
@@ -223,10 +277,10 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
                         key={`${r.empresaId}-${r.rolId}`}
                         sx={{
                           ...roleCardSx,
-                          border:
+                          boxShadow:
                             Number(rolId) === r.rolId
-                              ? "2px solid #1976d2"
-                              : roleCardSx.border,
+                              ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
+                              : roleCardSx.boxShadow,
                         }}
                       >
                         <CardActionArea onClick={() => handleRolClick(r.rolId)}>
@@ -259,8 +313,7 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
                       variant="outlined"
                       sx={{
                         p: 2,
-                        borderRadius: 2,
-                        background: theme.palette.background.default,
+                        ...cardSurfaceSx,
                       }}
                     >
                       {/* Cabecera de empresa */}
@@ -268,10 +321,17 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
                         <Card
                           sx={{
                             width: 260,
-                            border: Number(empresaId) === e.id ? "2px solid #1976d2" : `1px solid ${theme.palette.divider}`,
                             borderRadius: 2,
-                            boxShadow: Number(empresaId) === e.id ? 3 : 1,
-                            bgcolor: theme.palette.background.paper,
+                            boxShadow:
+                              Number(empresaId) === e.id
+                                ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
+                                : theme.palette.mode === "dark"
+                                  ? "0 10px 22px rgba(0,0,0,0.18)"
+                                  : "0 10px 20px rgba(17,66,50,0.08)",
+                            bgcolor:
+                              theme.palette.mode === "dark"
+                                ? alpha(theme.palette.background.paper, 0.92)
+                                : alpha(theme.palette.common.white, 0.96),
                           }}
                         >
                           <CardActionArea onClick={() => handleEmpresaClick(e.id)}>
@@ -291,10 +351,10 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
                             key={`${r.empresaId}-${r.rolId}`}
                             sx={{
                               ...roleCardSx,
-                              border:
+                              boxShadow:
                                 Number(rolId) === r.rolId
-                                  ? "2px solid #1976d2"
-                                  : roleCardSx.border,
+                                  ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
+                                  : roleCardSx.boxShadow,
                             }}
                           >
                             <CardActionArea onClick={() => handleRolClick(r.rolId)}>
@@ -322,12 +382,19 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose} disabled={submitting}>Cancelar</Button>
+      <DialogActions sx={{ p: 2.4, pt: 1.2, justifyContent: "center", gap: 1.2 }}>
+        <Button
+          onClick={onClose}
+          disabled={submitting}
+          sx={{ minWidth: 120, borderRadius: 999 }}
+        >
+          Cancelar
+        </Button>
         <Button
           variant="contained"
           disabled={empresaId == null || rolId == null || submitting}
           onClick={handleConfirm}
+          sx={{ minWidth: 160, borderRadius: 999 }}
         >
           {submitting ? "Cambiando..." : "Cambiar"}
         </Button>

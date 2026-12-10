@@ -83,9 +83,25 @@
   "profile": {
     "defaultName": "My profile",
     "userLabel": "User",
+    "activeContext": "Active context",
     "changePassword": "Change password",
     "switchCompanyRole": "Switch company/role",
     "changeLogo": "Change logo",
-    "logout": "Log out"
+    "logout": "Log out",
+    "systemAdminAccess": "Access to all companies",
+    "singleContextHint": "Your user currently has only one available context."
+  },
+  "contextSwitcher": {
+    "buttonLabel": "Select context",
+    "activeContext": "Active context",
+    "changeRoleSection": "Change role",
+    "otherCompaniesSection": "Other companies",
+    "viewAll": "See all companies and roles",
+    "withoutRole": "No role available",
+    "withoutAvailableRoles": "No other roles are available in this company.",
+    "withoutAvailableCompanies": "No other companies are available.",
+    "currentCompanyHelper": "Current company: {{company}}",
+    "switched": "You are now working in {{label}}.",
+    "switchError": "The context could not be changed right now."
   }
 }
