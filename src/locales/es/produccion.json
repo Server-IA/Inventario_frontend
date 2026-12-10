@@ -71,6 +71,13 @@
     "noResults": "No se encontraron producciones con los filtros aplicados.",
     "forbidden": "No tiene permisos para consultar el módulo de producciones.",
     "notFound": "No fue posible consultar las producciones solicitadas.",
-    "listError": "No fue posible cargar el listado de producciones."
+    "listError": "No fue posible cargar el listado de producciones.",
+    "deleted": "Producción eliminada correctamente.",
+    "deleteError": "No fue posible eliminar la producción."
+  },
+  "delete": {
+    "title": "Eliminar producción",
+    "message": "¿Está seguro que desea inactivar la producción \"{{name}}\"?",
+    "confirmAction": "Inactivar"
   }
 }
