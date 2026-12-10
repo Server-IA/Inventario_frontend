@@ -71,6 +71,13 @@
     "noResults": "No productions matched the applied filters.",
     "forbidden": "You do not have permission to view the production module.",
     "notFound": "The requested productions could not be found.",
-    "listError": "The production list could not be loaded."
+    "listError": "The production list could not be loaded.",
+    "deleted": "Production deleted successfully.",
+    "deleteError": "The production could not be deleted."
+  },
+  "delete": {
+    "title": "Delete production",
+    "message": "Are you sure you want to inactivate production \"{{name}}\"?",
+    "confirmAction": "Inactivate"
   }
 }
