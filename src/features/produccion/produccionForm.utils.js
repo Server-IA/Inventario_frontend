@@ -33,6 +33,11 @@ export const createEmptyProductoDraft = () => ({
   cantidad: "",
 });
 
+export const toLocalDateTimeInputValue = (value) => {
+  if (!value) return "";
+  return String(value).replace("Z", "").slice(0, 16);
+};
+
 export const isActiveCatalogItem = (item = {}) => {
   const estadoId =
     item?.estadoId ??
@@ -65,6 +70,31 @@ export const isValidDateRange = (fechaInicio, fechaFinal) => {
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false;
   return end >= start;
 };
+
+export const isValidOptionalQuantity = (value) => {
+  const normalized = asTrimmedString(value);
+  if (!normalized) return true;
+  const quantity = Number(normalized);
+  return Number.isFinite(quantity) && quantity > 0;
+};
+
+export const getProductoId = (item = {}) =>
+  item?.productoId ??
+  item?.producto_id ??
+  item?.producto?.id ??
+  item?.producto?.productoId ??
+  item?.productoPresentacion?.productoId ??
+  item?.producto_presentacion?.productoId ??
+  null;
+
+export const getProductoLabel = (item = {}) =>
+  item?.productoNombre ??
+  item?.producto_nombre ??
+  item?.producto?.nombre ??
+  item?.producto?.name ??
+  item?.nombreProducto ??
+  item?.nombre_producto ??
+  "";
 
 export const validateProduccionProductDraft = (
   draft = {},
@@ -105,6 +135,27 @@ export const validateProduccionProductDraft = (
   return errors;
 };
 
+export const hasDuplicateProduccionProducts = (productos = []) => {
+  const seen = new Set();
+
+  return (Array.isArray(productos) ? productos : []).some((item) => {
+    const key = [
+      asTrimmedString(item?.productoId),
+      asTrimmedString(item?.productoPresentacionId),
+    ].join(":");
+
+    if (key === ":") return false;
+    if (seen.has(key)) return true;
+    seen.add(key);
+    return false;
+  });
+};
+
+export const hasInvalidProduccionProducts = (productos = []) =>
+  (Array.isArray(productos) ? productos : []).some(
+    (item) => !isValidOptionalQuantity(item?.cantidad),
+  );
+
 export const validateProduccionForm = (formData = {}) => {
   const errors = {};
 
@@ -122,6 +173,14 @@ export const validateProduccionForm = (formData = {}) => {
 
   if (!Array.isArray(formData.productos) || formData.productos.length === 0) {
     errors.productos = "required";
+  }
+
+  if (!errors.productos && hasInvalidProduccionProducts(formData.productos)) {
+    errors.productos = "invalidQuantity";
+  }
+
+  if (!errors.productos && hasDuplicateProduccionProducts(formData.productos)) {
+    errors.productos = "duplicate";
   }
 
   if (!isValidDateRange(formData.fechaInicio, formData.fechaFinal)) {
@@ -177,6 +236,87 @@ export const getProductoPresentacionLabel = (item = {}) =>
   item?.presentacionProducto?.nombre ??
   item?.presentacionProducto?.name ??
   "";
+
+export const getProduccionDetailPayload = (payload = {}) =>
+  payload?.data && !Array.isArray(payload.data) ? payload.data : payload;
+
+export const getProduccionDetailProducts = (payload = {}) =>
+  unwrapCollection(
+    payload?.productos ??
+      payload?.detalleProductos ??
+      payload?.produccionProductos ??
+      payload?.produccionDetalles ??
+      payload?.items,
+  );
+
+export const normalizeProduccionProducts = (
+  items = [],
+  catalogs = {},
+) => {
+  const productNameById = Object.fromEntries(
+    mapCatalogOptions(catalogs?.productos, "Producto").map((item) => [String(item.value), item.label]),
+  );
+  const presentationNameById = Object.fromEntries(
+    unwrapCollection(catalogs?.presentaciones)
+      .filter((item) => item?.id != null)
+      .map((item) => [String(item.id), getProductoPresentacionLabel(item)]),
+  );
+
+  return getProduccionDetailProducts({ items }).map((item) => {
+    const productoId = asTrimmedString(getProductoId(item));
+    const productoPresentacionId = asTrimmedString(
+      item?.productoPresentacionId ??
+        item?.producto_presentacion_id ??
+        item?.presentacionId ??
+        item?.presentacion_id ??
+        item?.productoPresentacion?.id ??
+        item?.productoPresentacion?.productoPresentacionId ??
+        item?.producto_presentacion?.id,
+    );
+    const cantidad = asTrimmedString(item?.cantidad);
+
+    return {
+      productoId,
+      productoNombre:
+        getProductoLabel(item) ||
+        productNameById[productoId] ||
+        productoId,
+      productoPresentacionId,
+      productoPresentacionNombre:
+        getProductoPresentacionLabel(item) ||
+        presentationNameById[productoPresentacionId] ||
+        productoPresentacionId,
+      cantidad,
+    };
+  });
+};
+
+export const normalizeProduccionDetailForm = (
+  payload = {},
+  catalogs = {},
+) => {
+  const detail = getProduccionDetailPayload(payload);
+
+  return {
+    ...createEmptyProduccionForm(),
+    nombre: asTrimmedString(detail?.nombre),
+    descripcion: asTrimmedString(detail?.descripcion),
+    fechaInicio: toLocalDateTimeInputValue(detail?.fechaInicio),
+    fechaFinal: toLocalDateTimeInputValue(detail?.fechaFinal),
+    tipoProduccionId: asTrimmedString(
+      detail?.tipoProduccionId ?? detail?.tipoProduccion?.id,
+    ),
+    espacioId: asTrimmedString(detail?.espacioId ?? detail?.espacio?.id),
+    seccionId: asTrimmedString(detail?.seccionId ?? detail?.seccion?.id),
+    subseccionId: asTrimmedString(
+      detail?.subseccionId ??
+        detail?.subSeccionId ??
+        detail?.subseccion?.id ??
+        detail?.subSeccion?.id,
+    ),
+    productos: normalizeProduccionProducts(getProduccionDetailProducts(detail), catalogs),
+  };
+};
 
 export const mapCatalogOptions = (items = [], fallbackPrefix = "Item") =>
   unwrapCollection(items)
