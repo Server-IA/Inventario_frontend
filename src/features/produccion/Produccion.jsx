@@ -12,7 +12,7 @@
  |            |         |                      | filtros y manejo de acceso. |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
@@ -27,6 +27,7 @@ import SectionHeader from "@/components/common/SectionHeader.jsx";
 import GridActionBar from "@/components/common/GridActionBar.jsx";
 import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 import CrudFilterModal from "@/components/common/CrudFilterModal.jsx";
+import ProduccionForm from "./ProduccionForm.jsx";
 import {
   buildProduccionFetchParams,
   extractProduccionHeader,
@@ -52,12 +53,18 @@ export default function Produccion() {
   const [rowCount, setRowCount] = useState(0);
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
   const [accessDenied, setAccessDenied] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [lookups, setLookups] = useState({
     tiposProduccion: [],
     espacios: [],
     secciones: [],
     subsecciones: [],
   });
+
+  const reloadData = useCallback(() => {
+    setReloadKey((previous) => previous + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +120,7 @@ export default function Produccion() {
     return () => {
       cancelled = true;
     };
-  }, [filters, paginationModel.page, paginationModel.pageSize, paginationModel.size, t]);
+  }, [filters, paginationModel.page, paginationModel.pageSize, paginationModel.size, reloadKey, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -472,10 +479,11 @@ export default function Produccion() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       <GridActionBar
+        onAdd={() => setFormOpen(true)}
         onFilters={openFilters}
         onClearFilters={handleClearFilters}
         hasActiveFilters={hasFilters}
-        showAdd={false}
+        canAdd={!accessDenied}
         showUpdate={false}
         showDelete={false}
         labels={{ filters: t("common.actions.filters") }}
@@ -506,7 +514,7 @@ export default function Produccion() {
       ) : (
         <>
           <AppDataGrid
-              rows={rows}
+            rows={rows}
             columns={columns}
             loading={loading}
             rowCount={rowCount}
@@ -540,6 +548,21 @@ export default function Produccion() {
         onChange={handleDraftFilterChange}
         onApply={handleApplyFilters}
         onClear={() => setDraftFilters(filtrosProduccionVacios)}
+      />
+
+      <ProduccionForm
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSaved={() => {
+          setFormOpen(false);
+          setPaginationModel((previous) => ({ ...previous, page: 0 }));
+          reloadData();
+        }}
+        setMessage={setMessage}
+        initialLookups={{
+          tiposProduccion: lookups.tiposProduccion,
+          espacios: lookups.espacios,
+        }}
       />
     </Box>
   );

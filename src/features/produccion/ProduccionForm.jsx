@@ -1,333 +1,1216 @@
-// ProduccionForm.jsx
-import React, { useEffect, useState } from "react";
+/*=============================================================================
+ Nombre del archivo : ProduccionForm.jsx
+ Descripcion        : Formulario modal para registrar producciones en HU-047.2.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-10 | 0.5.0   | Cesar Medina         | Reemplaza el formulario     |
+ |            |         |                      | legado por el flujo de      |
+ |            |         |                      | registro con productos,     |
+ |            |         |                      | cascadas y validaciones.    |
+ | 2026-12-10 | 0.5.0   | Cesar Medina         | Rediseña el modal con cards |
+ |            |         |                      | blancas, fondo verde suave  |
+ |            |         |                      | y grilla alineada al        |
+ |            |         |                      | sistema visual del proyecto.|
+ +------------+---------+----------------------+-----------------------------+
+=============================================================================*/
+import React, { useEffect, useMemo, useState } from "react";
+import PropTypes from "prop-types";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, Button, FormControl, InputLabel, Select, MenuItem
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Fade,
+  IconButton,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import AddIcon from "@mui/icons-material/Add";
+import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import SearchableSelect from "@/components/common/SearchableSelect.jsx";
+import {
+  buildProduccionPayload,
+  createEmptyProduccionForm,
+  createEmptyProductoDraft,
+  extractBackendFieldErrors,
+  filterChildCatalog,
+  getCatalogLabel,
+  getProductoPresentacionLabel,
+  getProductoPresentacionProductoId,
+  mapCatalogOptions,
+  validateProduccionForm,
+  validateProduccionProductDraft,
+} from "./produccionForm.utils.js";
+import { unwrapCollection } from "./produccionList.utils.js";
+
+const resolveLocalDateTime = (value) => {
+  if (!value) return "";
+  return String(value).replace("Z", "").slice(0, 16);
+};
+
+const getDialogUi = (theme) => {
+  const isDark = theme.palette.mode === "dark";
+  const darkGreen = isDark ? "#E7F6F7" : "#173f39";
+  const green = isDark ? "#2b6b60" : "#1d4d45";
+  const paperBg = isDark ? "#10211f" : theme.palette.common.white;
+  const modalBg = isDark ? "#1a2a28" : "#dfeae6";
+  const cardBg = theme.palette.common.white;
+  const subtleBorder = alpha(green, isDark ? 0.26 : 0.14);
+  const sectionShadow = `0 10px 24px ${alpha(darkGreen, isDark ? 0.18 : 0.08)}`;
+  const focusRing = `0 0 0 3px ${alpha(green, isDark ? 0.24 : 0.12)}`;
+  const buttonTransition = theme.transitions.create(
+    ["transform", "background-color", "border-color", "box-shadow"],
+    { duration: theme.transitions.duration.shorter },
+  );
+
+  return {
+    darkGreen,
+    green,
+    paperSx: {
+      width: { xs: "calc(100% - 24px)", lg: "min(1040px, calc(100% - 56px))" },
+      maxWidth: "1040px",
+      borderRadius: 3,
+      overflow: "hidden",
+      backgroundColor: paperBg,
+      boxShadow: `0 14px 36px ${alpha(darkGreen, isDark ? 0.2 : 0.12)}`,
+    },
+    titleSx: {
+      px: { xs: 2.25, sm: 3 },
+      py: 2.15,
+      backgroundColor: paperBg,
+      borderTop: `3px solid ${darkGreen}`,
+      borderBottom: `1px solid ${subtleBorder}`,
+      color: darkGreen,
+    },
+    contentSx: {
+      px: { xs: 2, sm: 3 },
+      py: { xs: 2.5, sm: 3 },
+      backgroundColor: modalBg,
+    },
+    actionsSx: {
+      px: { xs: 2.25, sm: 3 },
+      py: 2,
+      backgroundColor: paperBg,
+      borderTop: `1px solid ${subtleBorder}`,
+      justifyContent: "space-between",
+      gap: 1.25,
+      flexWrap: "wrap",
+    },
+    sectionCardSx: {
+      borderRadius: 3,
+      border: `1px solid ${subtleBorder}`,
+      backgroundColor: cardBg,
+      boxShadow: sectionShadow,
+      minHeight: { xs: "auto", md: 560 },
+    },
+    centeredCardSx: {
+      width: "100%",
+      maxWidth: { xs: "100%", md: 820 },
+      mx: "auto",
+    },
+    sectionContentSx: {
+      px: { xs: 1.9, sm: 2.35 },
+      py: { xs: 2.2, sm: 2.7 },
+    },
+    sectionHeaderSx: {
+      color: darkGreen,
+      fontWeight: 700,
+      letterSpacing: 0.2,
+    },
+    sectionHelpSx: {
+      color: alpha(darkGreen, 0.76),
+      fontWeight: 500,
+    },
+    fieldSx: {
+      "& .MuiInputLabel-root": {
+        color: darkGreen,
+        fontWeight: 600,
+        fontSize: "0.88rem",
+      },
+      "& .MuiInputBase-input": {
+        py: 1.15,
+        fontSize: "0.98rem",
+      },
+      "& .MuiInputBase-inputMultiline": {
+        fontSize: "0.98rem",
+      },
+      "& .MuiInputLabel-root.Mui-focused": {
+        color: darkGreen,
+      },
+      "& .MuiInputLabel-root.Mui-disabled": {
+        color: alpha(darkGreen, 0.55),
+      },
+      "& .MuiOutlinedInput-root": {
+        borderRadius: 2,
+        backgroundColor: cardBg,
+        transition: theme.transitions.create(["box-shadow", "border-color"], {
+          duration: theme.transitions.duration.shorter,
+        }),
+        "& fieldset": {
+          borderColor: subtleBorder,
+        },
+        "&:hover fieldset": {
+          borderColor: alpha(green, 0.34),
+        },
+        "&.Mui-focused": {
+          boxShadow: focusRing,
+        },
+        "&.Mui-focused fieldset": {
+          borderColor: green,
+        },
+      },
+      "& .MuiFormHelperText-root": {
+        mx: 0.5,
+      },
+    },
+    primaryButtonSx: {
+      px: 2.5,
+      minWidth: { xs: 132, sm: 148 },
+      minHeight: 42,
+      textTransform: "none",
+      fontWeight: 700,
+      borderRadius: 2,
+      backgroundColor: green,
+      boxShadow: `0 12px 24px ${alpha(green, isDark ? 0.28 : 0.18)}`,
+      transition: buttonTransition,
+      "&:hover": {
+        backgroundColor: darkGreen,
+        boxShadow: `0 14px 28px ${alpha(green, isDark ? 0.32 : 0.24)}`,
+        transform: "translateY(-1px)",
+      },
+      "&:active": {
+        transform: "translateY(1px) scale(0.99)",
+      },
+    },
+    secondaryButtonSx: {
+      px: 2.5,
+      textTransform: "none",
+      fontWeight: 700,
+      borderRadius: 2,
+      color: darkGreen,
+      border: `1px solid ${alpha(darkGreen, 0.18)}`,
+      transition: buttonTransition,
+      "&:hover": {
+        borderColor: alpha(darkGreen, 0.26),
+        backgroundColor: alpha(darkGreen, 0.06),
+        transform: "translateY(-1px)",
+      },
+      "&:active": {
+        transform: "translateY(1px) scale(0.99)",
+      },
+    },
+    addButtonSx: {
+      minHeight: 42,
+      minWidth: { xs: 132, sm: 148 },
+      whiteSpace: "nowrap",
+    },
+    stepContentSx: {
+      width: "100%",
+      minHeight: 0,
+    },
+    centeredStepSx: {
+      width: "100%",
+      mx: "auto",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: { xs: "auto", md: 580 },
+    },
+    stepNavigationSx: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 0,
+      flex: 1,
+      minWidth: 136,
+    },
+    stepConnectorSx: {
+      width: 56,
+      height: 3,
+      borderRadius: 999,
+      backgroundColor: alpha(darkGreen, 0.12),
+      transition: theme.transitions.create(["background-color", "opacity"], {
+        duration: theme.transitions.duration.shorter,
+      }),
+    },
+    stepCircleSx: (active) => ({
+      minWidth: 38,
+      width: 38,
+      height: 38,
+      borderRadius: "50%",
+      p: 0,
+      textTransform: "none",
+      fontWeight: 800,
+      fontSize: "0.82rem",
+      lineHeight: 1,
+      color: active ? theme.palette.common.white : darkGreen,
+      backgroundColor: active ? green : theme.palette.common.white,
+      border: `1px solid ${active ? green : alpha(darkGreen, 0.18)}`,
+      boxShadow: active
+        ? `0 10px 20px ${alpha(green, 0.22)}`
+        : `0 6px 14px ${alpha(darkGreen, 0.08)}`,
+      transition: theme.transitions.create(
+        ["transform", "background-color", "border-color", "box-shadow", "color"],
+        { duration: theme.transitions.duration.shorter },
+      ),
+      "&:hover": {
+        backgroundColor: active ? darkGreen : alpha(darkGreen, 0.06),
+        borderColor: active ? darkGreen : alpha(darkGreen, 0.28),
+        transform: "translateY(-1px) scale(1.03)",
+      },
+      "&:active": {
+        transform: "translateY(1px) scale(0.98)",
+      },
+      "& .MuiTouchRipple-root": {
+        borderRadius: "50%",
+      },
+    }),
+  };
+};
+
+const fetchProductoPresentaciones = async () => {
+  try {
+    const pageSize = 500;
+    const firstResponse = await axios.get("/v1/producto_presentacion", {
+      params: { page: 0, size: pageSize },
+    });
+
+    const firstPayload = firstResponse?.data ?? {};
+    const firstRows = unwrapCollection(firstPayload);
+    const totalPages = Number(
+      firstPayload?.page?.totalPages ??
+        firstPayload?.totalPages ??
+        firstPayload?.header?.totalPages ??
+        1,
+    );
+
+    if (!Number.isFinite(totalPages) || totalPages <= 1) {
+      return firstRows;
+    }
+
+    const remainingRequests = Array.from({ length: totalPages - 1 }, (_, index) =>
+      axios.get("/v1/producto_presentacion", {
+        params: { page: index + 1, size: pageSize },
+      }),
+    );
+
+    const remainingResults = await Promise.allSettled(remainingRequests);
+    const mergedRows = [...firstRows];
+
+    remainingResults.forEach((result) => {
+      if (result.status === "fulfilled") {
+        mergedRows.push(...unwrapCollection(result.value?.data));
+      }
+    });
+
+    return mergedRows;
+  } catch {
+    const fallbackResponse = await axios.get("/v1/items/producto_presentacion/0");
+    return unwrapCollection(fallbackResponse?.data);
+  }
+};
 
 export default function ProduccionForm({
   open = false,
-  setOpen = () => {},
-  formMode = "create",      // 'create' | 'edit'
+  onClose = () => {},
+  formMode = "create",
   selectedRow = null,
-  reloadData = () => {},
+  onSaved = () => {},
   setMessage = () => {},
+  initialLookups = {},
 }) {
-  const token = localStorage.getItem("token");
-  const headers = { headers: { Authorization: `Bearer ${token}` } };
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const dialogUi = useMemo(() => getDialogUi(theme), [theme]);
+  const [formData, setFormData] = useState(createEmptyProduccionForm);
+  const [productoDraft, setProductoDraft] = useState(createEmptyProductoDraft);
+  const [errors, setErrors] = useState({});
+  const [productoDraftErrors, setProductoDraftErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [loadingCatalogs, setLoadingCatalogs] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [catalogs, setCatalogs] = useState({
+    tiposProduccion: unwrapCollection(initialLookups?.tiposProduccion),
+    espacios: unwrapCollection(initialLookups?.espacios),
+    productos: [],
+    presentaciones: [],
+    secciones: [],
+    subsecciones: [],
+  });
 
-  const initialForm = {
-    id: undefined,
-    nombre: "",
-    descripcion: "",
-    fechaInicio: "",        // 'YYYY-MM-DDTHH:mm'
-    fechaFinal: "",
-    tipoProduccionId: "",
-    espacioId: "",
-    subSeccionId: "",
-    estadoId: 1,            // 1=Activo, 2=Inactivo
+  const validationMessages = useMemo(
+    () => ({
+      required: t("produccion.form.validations.required", "Campo obligatorio."),
+      invalidQuantity: t(
+        "produccion.form.validations.invalidQuantity",
+        "La cantidad debe ser numérica y mayor a cero.",
+      ),
+      duplicate: t(
+        "produccion.form.validations.duplicate",
+        "La presentación ya fue agregada al listado.",
+      ),
+      invalidDateRange: t(
+        "produccion.form.validations.invalidDateRange",
+        "La fecha y hora de fin no puede ser anterior a la fecha y hora de inicio.",
+      ),
+    }),
+    [t],
+  );
+
+  const resolveErrorMessage = (value) => validationMessages[value] ?? value ?? "";
+  const isGeneralStep = currentStep === 0;
+  const generalStepFields = ["nombre", "tipoProduccionId", "espacioId", "fechaFinal"];
+
+  const getGeneralStepErrors = () =>
+    Object.fromEntries(
+      Object.entries(validateProduccionForm(formData)).filter(([field]) =>
+        generalStepFields.includes(field),
+      ),
+    );
+
+  const validateGeneralStep = () => {
+    const nextErrors = getGeneralStepErrors();
+
+    setErrors((previous) => ({
+      ...previous,
+      ...Object.fromEntries(generalStepFields.map((field) => [field, nextErrors[field] ?? ""])),
+    }));
+
+    return Object.keys(nextErrors).length === 0;
   };
 
-  const [formData, setFormData] = useState(initialForm);
-  const [tiposProduccion, setTiposProduccion] = useState([]);
-  const [espacios, setEspacios] = useState([]);
-  const [subsecciones, setSubsecciones] = useState([]);
-  const [errors, setErrors] = useState({});
+  const handleStepChange = (targetStep) => {
+    if (targetStep === currentStep) return;
 
-  // Normaliza respuestas (paginadas o planas)
-  const takeList = (data) =>
-    Array.isArray(data) ? data :
-    Array.isArray(data?.content) ? data.content :
-    Array.isArray(data?.data) ? data.data : [];
+    if (targetStep > currentStep && !validateGeneralStep()) {
+      return;
+    }
 
-  // Si el id elegido ya no existe en la lista, lo limpia
-  const ensureInListOrEmpty = (id, list) =>
-    list?.some?.(x => String(x.id) === String(id)) ? id : "";
+    setCurrentStep(targetStep);
+  };
 
-  // ---------- CARGA CATÁLOGOS (SIN CASCADA) ----------
   useEffect(() => {
     if (!open) return;
 
-    (async () => {
-      try {
-        const [tpRes, espRes, subRes] = await Promise.all([
-          axios.get("/v1/items/tipo_produccion/0", headers),
-          axios.get("/v1/items/espacio/0", headers),
-          axios.get("/v1/items/sub_seccion/0", headers),
-        ]);
-
-        const tp = takeList(tpRes.data);
-        const esp = takeList(espRes.data);
-        const sub = takeList(subRes.data);
-
-        setTiposProduccion(tp);
-        setEspacios(esp);
-        setSubsecciones(sub);
-
-        // Asegura que los ids actuales sigan siendo válidos
-        setFormData((p) => ({
-          ...p,
-          tipoProduccionId: ensureInListOrEmpty(p.tipoProduccionId, tp),
-          espacioId: ensureInListOrEmpty(p.espacioId, esp),
-          subSeccionId: ensureInListOrEmpty(p.subSeccionId, sub),
-        }));
-      } catch (e) {
-        console.error("[ProduccionForm] Error cargando catálogos:", e);
-        setTiposProduccion([]); setEspacios([]); setSubsecciones([]);
-      }
-    })();
-
-    // Prefill en modo edición
-    if (formMode === "edit" && selectedRow) {
-      const toLocal = (iso) => (iso ? String(iso).replace("Z", "").slice(0, 16) : "");
-      setFormData({
-        id: selectedRow.id,
-        nombre: selectedRow.nombre ?? "",
-        descripcion: selectedRow.descripcion ?? "",
-        fechaInicio: toLocal(selectedRow.fechaInicio),
-        fechaFinal: toLocal(selectedRow.fechaFinal),
-        tipoProduccionId: selectedRow.tipoProduccionId ?? selectedRow?.tipoProduccion?.id ?? "",
-        espacioId: selectedRow.espacioId ?? selectedRow?.espacio?.id ?? "",
-        subSeccionId: selectedRow.subSeccionId ?? selectedRow?.subSeccion?.id ?? "",
-        estadoId: selectedRow.estadoId ?? selectedRow?.estado?.id ?? 1,
-      });
-      setErrors({});
-    } else {
-      setFormData(initialForm);
-      setErrors({});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, formMode, selectedRow]);
-
-  // ---------- HANDLERS ----------
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-  };
-
-  // ---------- VALIDACIONES ----------
-  const onlyNumbersRegex = /^\s*\d+\s*$/;
-  const sqliWordsRegex = /\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|UNION|EXEC|EXECUTE|MERGE)\b|(--|\/\*|\*\/|;)/i;
-  const invalidCharsRegex = /[<>`$\\]/;
-
-  const validate = () => {
-    const e = {};
-    if (!formData.nombre.trim()) e.nombre = "Obligatorio";
-    if (!formData.tipoProduccionId) e.tipoProduccionId = "Obligatorio";
-    if (!formData.fechaInicio) e.fechaInicio = "Obligatorio";
-    if (!formData.fechaFinal) e.fechaFinal = "Obligatorio";
-    // Requeridos (SIN cascada)
-    if (!formData.espacioId) e.espacioId = "Obligatorio";
-    if (!formData.subSeccionId) e.subSeccionId = "Obligatorio";
-
-    const nombre = (formData.nombre ?? "").trim();
-    const descripcion = (formData.descripcion ?? "").trim();
-
-    if (!e.nombre) {
-      if (onlyNumbersRegex.test(nombre)) {
-        e.nombre = "El nombre no puede ser solo números.";
-      } else if (sqliWordsRegex.test(nombre) || invalidCharsRegex.test(nombre)) {
-        e.nombre = "El nombre contiene patrones no permitidos.";
-      }
-    }
-
-    if (!e.descripcion && descripcion) {
-      if (onlyNumbersRegex.test(descripcion)) {
-        e.descripcion = "La descripción no puede ser solo números.";
-      } else if (sqliWordsRegex.test(descripcion) || invalidCharsRegex.test(descripcion)) {
-        e.descripcion = "La descripción contiene patrones no permitidos.";
-      }
-    }
-
-    if (formData.fechaInicio) {
-      const inicio = new Date(formData.fechaInicio);
-      const ahora  = new Date();
-      if (inicio > ahora) e.fechaInicio = "La fecha de inicio no puede ser mayor a la fecha actual";
-    }
-
-    if (formData.fechaInicio && formData.fechaFinal) {
-      const a = new Date(formData.fechaInicio);
-      const b = new Date(formData.fechaFinal);
-      if (a > b) e.fechaFinal = "La fecha final debe ser >= a la fecha inicio";
-    }
-
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
-  // ---------- SAVE ----------
-  const asIntOrNull = (v) => {
-    if (v === "" || v === null || v === undefined) return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
-
-  const addSeconds = (val) => (val ? (val.length === 16 ? `${val}:00` : val) : null);
-
-  const handleSubmit = async () => {
-    if (!validate()) return;
-
-    const payload = {
-      id: asIntOrNull(formData.id),
-      nombre: formData.nombre?.trim() ?? "",
-      descripcion: formData.descripcion?.trim() ?? "",
-      fechaInicio: addSeconds(formData.fechaInicio),
-      fechaFinal: addSeconds(formData.fechaFinal),
-      tipoProduccionId: asIntOrNull(formData.tipoProduccionId),
-      // SIN cascada: ambas listas son independientes
-      espacioId: asIntOrNull(formData.espacioId),
-      subSeccionId: asIntOrNull(formData.subSeccionId),
-      estadoId: asIntOrNull(formData.estadoId),
+    const baseForm = {
+      ...createEmptyProduccionForm(),
+      nombre: selectedRow?.nombre ?? "",
+      descripcion: selectedRow?.descripcion ?? "",
+      fechaInicio: resolveLocalDateTime(selectedRow?.fechaInicio),
+      fechaFinal: resolveLocalDateTime(selectedRow?.fechaFinal),
+      tipoProduccionId: String(
+        selectedRow?.tipoProduccionId ?? selectedRow?.tipoProduccion?.id ?? "",
+      ),
+      espacioId: String(selectedRow?.espacioId ?? selectedRow?.espacio?.id ?? ""),
+      seccionId: String(selectedRow?.seccionId ?? selectedRow?.seccion?.id ?? ""),
+      subseccionId: String(
+        selectedRow?.subseccionId ?? selectedRow?.subSeccionId ?? selectedRow?.subseccion?.id ?? "",
+      ),
+      productos: [],
     };
 
-    const method = formMode === "edit" ? axios.put : axios.post;
-    const url = formMode === "edit" ? `/v1/produccion/${formData.id}` : "/v1/produccion";
+    setFormData(baseForm);
+    setProductoDraft(createEmptyProductoDraft());
+    setErrors({});
+    setProductoDraftErrors({});
+    setSubmitError("");
+    setCurrentStep(0);
+
+    let cancelled = false;
+
+    const loadBaseCatalogs = async () => {
+      setLoadingCatalogs(true);
+
+      const requests = await Promise.allSettled([
+        initialLookups?.tiposProduccion?.length
+          ? Promise.resolve({ data: initialLookups.tiposProduccion })
+          : axios.get("/v1/items/tipo_produccion/0"),
+        initialLookups?.espacios?.length
+          ? Promise.resolve({ data: initialLookups.espacios })
+          : axios.get("/v1/espacio", { params: { page: 0, size: 2000 } }),
+        axios.get("/v1/items/producto/0"),
+        fetchProductoPresentaciones().then((rows) => ({ data: rows })),
+      ]);
+
+      if (cancelled) return;
+
+      setCatalogs((previous) => ({
+        ...previous,
+        tiposProduccion:
+          requests[0].status === "fulfilled"
+            ? unwrapCollection(requests[0].value?.data)
+            : [],
+        espacios:
+          requests[1].status === "fulfilled"
+            ? unwrapCollection(requests[1].value?.data)
+            : [],
+        productos:
+          requests[2].status === "fulfilled"
+            ? unwrapCollection(requests[2].value?.data)
+            : [],
+        presentaciones:
+          requests[3].status === "fulfilled"
+            ? unwrapCollection(requests[3].value?.data)
+            : [],
+        secciones: [],
+        subsecciones: [],
+      }));
+
+      setLoadingCatalogs(false);
+    };
+
+    loadBaseCatalogs().catch(() => {
+      if (!cancelled) {
+        setLoadingCatalogs(false);
+        setCatalogs((previous) => ({
+          ...previous,
+          tiposProduccion: [],
+          espacios: [],
+          productos: [],
+          presentaciones: [],
+          secciones: [],
+          subsecciones: [],
+        }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialLookups?.espacios, initialLookups?.tiposProduccion, open, selectedRow]);
+
+  useEffect(() => {
+    if (!open || !formData.espacioId) {
+      setCatalogs((previous) => ({ ...previous, secciones: [], subsecciones: [] }));
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadSecciones = async () => {
+      const response = await axios.get("/v1/seccion", {
+        params: {
+          espacioId: Number(formData.espacioId),
+          page: 0,
+          size: 2000,
+        },
+      });
+
+      if (cancelled) return;
+
+      setCatalogs((previous) => ({
+        ...previous,
+        secciones: unwrapCollection(response?.data),
+      }));
+    };
+
+    loadSecciones().catch(() => {
+      if (!cancelled) {
+        setCatalogs((previous) => ({ ...previous, secciones: [] }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData.espacioId, open]);
+
+  useEffect(() => {
+    if (!open || !formData.seccionId) {
+      setCatalogs((previous) => ({ ...previous, subsecciones: [] }));
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadSubsecciones = async () => {
+      const response = await axios.get("/v1/subseccion", {
+        params: {
+          seccionId: Number(formData.seccionId),
+          page: 0,
+          size: 2000,
+        },
+      });
+
+      if (cancelled) return;
+
+      setCatalogs((previous) => ({
+        ...previous,
+        subsecciones: unwrapCollection(response?.data),
+      }));
+    };
+
+    loadSubsecciones().catch(() => {
+      if (!cancelled) {
+        setCatalogs((previous) => ({ ...previous, subsecciones: [] }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData.seccionId, open]);
+
+  const tipoProduccionOptions = useMemo(
+    () => mapCatalogOptions(catalogs.tiposProduccion, "Tipo"),
+    [catalogs.tiposProduccion],
+  );
+
+  const espacioOptions = useMemo(
+    () => mapCatalogOptions(catalogs.espacios, "Espacio"),
+    [catalogs.espacios],
+  );
+
+  const seccionOptions = useMemo(
+    () =>
+      mapCatalogOptions(
+        filterChildCatalog(
+          catalogs.secciones,
+          (item) => item?.espacioId ?? item?.espacio?.id,
+          formData.espacioId,
+        ),
+        "Sección",
+      ),
+    [catalogs.secciones, formData.espacioId],
+  );
+
+  const subseccionOptions = useMemo(
+    () =>
+      mapCatalogOptions(
+        filterChildCatalog(
+          catalogs.subsecciones,
+          (item) => item?.seccionId ?? item?.seccion?.id,
+          formData.seccionId,
+        ),
+        "Subsección",
+      ),
+    [catalogs.subsecciones, formData.seccionId],
+  );
+
+  const productoOptions = useMemo(
+    () => mapCatalogOptions(catalogs.productos, "Producto"),
+    [catalogs.productos],
+  );
+
+  const presentacionOptions = useMemo(
+    () =>
+      filterChildCatalog(
+        catalogs.presentaciones,
+        getProductoPresentacionProductoId,
+        productoDraft.productoId,
+      )
+        .filter((item) => item?.id != null)
+        .map((item) => ({
+          value: String(item.id),
+          label:
+            getProductoPresentacionLabel(item) ||
+            getCatalogLabel(item, t("produccion.form.sections.products", "Presentación")),
+          raw: item,
+        }))
+        .sort((left, right) =>
+          String(left.label).localeCompare(String(right.label), "es", {
+            sensitivity: "base",
+          }),
+        ),
+    [catalogs.presentaciones, productoDraft.productoId, t],
+  );
+
+  const productNameById = useMemo(
+    () =>
+      Object.fromEntries(
+        productoOptions.map((item) => [String(item.value), item.label]),
+      ),
+    [productoOptions],
+  );
+
+  const presentacionNameById = useMemo(
+    () =>
+      Object.fromEntries(
+        presentacionOptions.map((item) => [String(item.value), item.label]),
+      ),
+    [presentacionOptions],
+  );
+
+  const handleFieldChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => {
+      const next = { ...previous, [name]: value };
+
+      if (name === "espacioId") {
+        next.seccionId = "";
+        next.subseccionId = "";
+      }
+
+      if (name === "seccionId") {
+        next.subseccionId = "";
+      }
+
+      return next;
+    });
+
+    setErrors((previous) => ({
+      ...previous,
+      [name]: "",
+      ...(name === "espacioId" ? { seccionId: "", subseccionId: "" } : {}),
+      ...(name === "seccionId" ? { subseccionId: "" } : {}),
+    }));
+    setSubmitError("");
+  };
+
+  const handleProductoDraftChange = (event) => {
+    const { name, value } = event.target;
+
+    setProductoDraft((previous) => {
+      const next = { ...previous, [name]: value };
+      if (name === "productoId") {
+        next.productoPresentacionId = "";
+      }
+      return next;
+    });
+
+    setProductoDraftErrors((previous) => ({
+      ...previous,
+      [name]: "",
+      ...(name === "productoId" ? { productoPresentacionId: "" } : {}),
+    }));
+    setSubmitError("");
+  };
+
+  const handleAddProducto = () => {
+    const nextErrors = validateProduccionProductDraft(productoDraft, formData.productos);
+
+    if (Object.keys(nextErrors).length > 0) {
+      setProductoDraftErrors(nextErrors);
+      return;
+    }
+
+    const productoId = String(productoDraft.productoId);
+    const productoPresentacionId = String(productoDraft.productoPresentacionId);
+
+    setFormData((previous) => ({
+      ...previous,
+      productos: [
+        ...previous.productos,
+        {
+          productoId,
+          productoNombre: productNameById[productoId] ?? productoId,
+          productoPresentacionId,
+          productoPresentacionNombre:
+            presentacionNameById[productoPresentacionId] ?? productoPresentacionId,
+          cantidad: productoDraft.cantidad,
+        },
+      ],
+    }));
+
+    setErrors((previous) => ({ ...previous, productos: "" }));
+    setProductoDraft(createEmptyProductoDraft());
+    setProductoDraftErrors({});
+  };
+
+  const handleRemoveProducto = (indexToRemove) => {
+    setFormData((previous) => ({
+      ...previous,
+      productos: previous.productos.filter((_, index) => index !== indexToRemove),
+    }));
+  };
+
+  const productRows = useMemo(
+    () =>
+      (formData.productos || []).map((item, index) => ({
+        ...item,
+        index,
+        rowId: `${item.productoId}-${item.productoPresentacionId}-${index}`,
+      })),
+    [formData.productos],
+  );
+
+  const productColumns = useMemo(
+    () => [
+      {
+        field: "productoNombre",
+        headerName: t("produccion.form.table.producto", "Producto"),
+        flex: 1.1,
+        minWidth: 180,
+      },
+      {
+        field: "productoPresentacionNombre",
+        headerName: t("produccion.form.table.presentacion", "Presentación"),
+        flex: 1.2,
+        minWidth: 220,
+      },
+      {
+        field: "cantidad",
+        headerName: t("produccion.form.table.cantidad", "Cantidad"),
+        minWidth: 130,
+        align: "right",
+        headerAlign: "right",
+        renderCell: (params) => params?.row?.cantidad || "-",
+      },
+      {
+        field: "actions",
+        type: "actions",
+        headerName: t("produccion.form.table.actions", "Acciones"),
+        width: 110,
+        renderCell: (params) => (
+          <Box sx={{ display: "flex", justifyContent: "center", width: "100%" }}>
+            <IconButton
+              aria-label={t("produccion.form.actions.removeProduct", "Eliminar producto")}
+              color="error"
+              onClick={() => handleRemoveProducto(params?.row?.index ?? 0)}
+            >
+              <DeleteOutlineIcon />
+            </IconButton>
+          </Box>
+        ),
+      },
+    ],
+    [handleRemoveProducto, t],
+  );
+
+  const handleSubmit = async () => {
+    const nextErrors = validateProduccionForm(formData);
+    setErrors(nextErrors);
+    setSubmitError("");
+
+    if (Object.keys(nextErrors).length > 0) {
+      if (Object.keys(getGeneralStepErrors()).length > 0) {
+        setCurrentStep(0);
+      } else if (nextErrors.productos) {
+        setCurrentStep(1);
+      }
+      return;
+    }
+
+    setSaving(true);
 
     try {
-      await method(url, payload, headers);
-      reloadData?.();
-      setMessage?.({
+      const payload = buildProduccionPayload(formData);
+      const response =
+        formMode === "edit" && selectedRow?.id
+          ? await axios.put(`/v1/produccion/${selectedRow.id}`, payload)
+          : await axios.post("/v1/produccion", payload);
+
+      setMessage({
         open: true,
         severity: "success",
-        text: `Producción ${formMode === "edit" ? "actualizada" : "creada"} correctamente`,
+        text:
+          response?.data?.message ??
+          t(
+            formMode === "edit"
+              ? "produccion.form.messages.updated"
+              : "produccion.form.messages.created",
+            formMode === "edit"
+              ? "Producción actualizada correctamente."
+              : "Producción creada correctamente.",
+          ),
       });
-      setOpen(false);
-    } catch (err) {
-      const status = err?.response?.status;
-      const api = err?.response?.data;
 
-      const serverMsg =
-        api?.message ||
-        api?.error ||
-        (Array.isArray(api?.errors) && api.errors.join(", ")) ||
-        (Array.isArray(api?.fieldErrors) &&
-          api.fieldErrors.map((fe) => `${fe.field}: ${fe.message}`).join(" | ")) ||
-        "Solicitud inválida (400). Revisa los datos.";
+      onSaved(response?.data);
+      onClose();
+    } catch (error) {
+      const backendPayload = error?.response?.data;
+      const backendFieldErrors = extractBackendFieldErrors(backendPayload);
+      const backendMessage =
+        backendPayload?.message ??
+        backendPayload?.detail ??
+        backendPayload?.mensaje ??
+        backendPayload?.error ??
+        t(
+          "produccion.form.messages.saveError",
+          "No fue posible registrar la producción.",
+        );
 
-      setMessage?.({
+      if (Object.keys(backendFieldErrors).length > 0) {
+        setErrors((previous) => ({ ...previous, ...backendFieldErrors }));
+      }
+
+      setSubmitError(backendMessage);
+      setMessage({
         open: true,
         severity: "error",
-        text: `Error ${status ?? ""}: ${serverMsg}`,
+        text: backendMessage,
       });
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
-      <DialogTitle>{formMode === "edit" ? "Editar Producción" : "Nueva Producción"}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={saving ? undefined : onClose}
+      fullWidth
+      maxWidth="lg"
+      PaperProps={{ sx: dialogUi.paperSx }}
+    >
+      <DialogTitle sx={dialogUi.titleSx}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: dialogUi.darkGreen }}>
+          {t(
+            formMode === "edit"
+              ? "produccion.form.editTitle"
+              : "produccion.form.createTitle",
+            formMode === "edit" ? "Editar Producción" : "Nueva Producción",
+          )}
+        </Typography>
+      </DialogTitle>
 
-      <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-        <TextField
-          label="Fecha inicio"
-          name="fechaInicio"
-          type="datetime-local"
-          value={formData.fechaInicio}
-          onChange={handleChange}
-          error={!!errors.fechaInicio}
-          helperText={errors.fechaInicio}
-          fullWidth
-          InputLabelProps={{ shrink: true }}
-        />
-        <TextField
-          label="Fecha final"
-          name="fechaFinal"
-          type="datetime-local"
-          value={formData.fechaFinal}
-          onChange={handleChange}
-          error={!!errors.fechaFinal}
-          helperText={errors.fechaFinal}
-          fullWidth
-          InputLabelProps={{ shrink: true }}
-        />
+      <DialogContent sx={dialogUi.contentSx}>
+        <Stack spacing={2.5} sx={dialogUi.stepContentSx}>
+          {submitError && <Alert severity="error">{submitError}</Alert>}
 
-        <TextField
-          label="Nombre"
-          name="nombre"
-          value={formData.nombre}
-          onChange={handleChange}
-          error={!!errors.nombre}
-          helperText={errors.nombre}
-          fullWidth
-        />
+          <Fade in key={currentStep} timeout={240}>
+            <Box sx={dialogUi.centeredStepSx}>
+              {isGeneralStep ? (
+                <Card
+                  elevation={0}
+                  sx={{
+                    ...dialogUi.sectionCardSx,
+                    ...dialogUi.centeredCardSx,
+                  }}
+                >
+                  <CardContent sx={dialogUi.sectionContentSx}>
+                    <Stack spacing={2.25}>
+                      <Box sx={{ textAlign: "center" }}>
+                        <Typography variant="h6" sx={dialogUi.sectionHeaderSx}>
+                          {t("produccion.form.sections.general", "Información general")}
+                        </Typography>
+                      </Box>
 
-        <FormControl fullWidth error={!!errors.tipoProduccionId}>
-          <InputLabel>Tipo de Producción</InputLabel>
-          <Select
-            name="tipoProduccionId"
-            value={formData.tipoProduccionId}
-            label="Tipo de Producción"
-            onChange={handleChange}
-          >
-            {tiposProduccion.map((tp) => (
-              <MenuItem key={tp.id} value={tp.id}>
-                {tp.nombre || tp.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+                      <Box
+                        sx={{
+                          display: "grid",
+                          gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+                          gap: 2,
+                        }}
+                      >
+                        <TextField
+                          size="small"
+                          label={t("produccion.form.fields.nombre", "Nombre")}
+                          name="nombre"
+                          value={formData.nombre}
+                          onChange={handleFieldChange}
+                          required
+                          error={Boolean(errors.nombre)}
+                          helperText={resolveErrorMessage(errors.nombre)}
+                          fullWidth
+                          sx={dialogUi.fieldSx}
+                        />
 
-        <TextField
-          label="Descripción"
-          name="descripcion"
-          value={formData.descripcion}
-          onChange={handleChange}
-          fullWidth
-          multiline
-          minRows={2}
-        />
+                        <SearchableSelect
+                          size="small"
+                          label={t("produccion.form.fields.tipoProduccion", "Tipo de producción")}
+                          name="tipoProduccionId"
+                          value={formData.tipoProduccionId}
+                          onChange={handleFieldChange}
+                          options={tipoProduccionOptions}
+                          required
+                          disabled={loadingCatalogs}
+                          error={Boolean(errors.tipoProduccionId)}
+                          helperText={resolveErrorMessage(errors.tipoProduccionId)}
+                          placeholder={t("produccion.filters.searchPlaceholder", "Buscar...")}
+                          emptyOptionLabel=""
+                          sx={dialogUi.fieldSx}
+                          InputLabelProps={{ sx: dialogUi.fieldSx["& .MuiInputLabel-root"] }}
+                        />
 
-        <FormControl fullWidth error={!!errors.espacioId}>
-          <InputLabel>Espacio</InputLabel>
-          <Select
-            name="espacioId"
-            value={formData.espacioId}
-            label="Espacio"
-            onChange={handleChange}
-          >
-            {espacios.map((e) => (
-              <MenuItem key={e.id} value={e.id}>
-                {e.nombre || e.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+                        <TextField
+                          size="small"
+                          label={t("produccion.form.fields.fechaInicio", "Fecha y hora de inicio")}
+                          name="fechaInicio"
+                          type="datetime-local"
+                          value={formData.fechaInicio}
+                          onChange={handleFieldChange}
+                          error={Boolean(errors.fechaInicio)}
+                          helperText={resolveErrorMessage(errors.fechaInicio)}
+                          fullWidth
+                          InputLabelProps={{ shrink: true }}
+                          sx={dialogUi.fieldSx}
+                        />
 
-        <FormControl fullWidth error={!!errors.subSeccionId}>
-          <InputLabel>Subsección</InputLabel>
-          <Select
-            name="subSeccionId"
-            value={formData.subSeccionId}
-            label="Subsección"
-            onChange={handleChange}
-          >
-            {subsecciones.map((ss) => (
-              <MenuItem key={ss.id} value={ss.id}>
-                {ss.nombre || ss.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+                        <TextField
+                          size="small"
+                          label={t("produccion.form.fields.fechaFinal", "Fecha y hora de fin")}
+                          name="fechaFinal"
+                          type="datetime-local"
+                          value={formData.fechaFinal}
+                          onChange={handleFieldChange}
+                          error={Boolean(errors.fechaFinal)}
+                          helperText={resolveErrorMessage(errors.fechaFinal)}
+                          fullWidth
+                          InputLabelProps={{ shrink: true }}
+                          sx={dialogUi.fieldSx}
+                        />
 
-        <FormControl fullWidth error={!!errors.estadoId}>
-          <InputLabel>Estado</InputLabel>
-          <Select
-            name="estadoId"
-            value={formData.estadoId}
-            label="Estado"
-            onChange={handleChange}
-          >
-            <MenuItem value={1}>Activo</MenuItem>
-            <MenuItem value={2}>Inactivo</MenuItem>
-          </Select>
-        </FormControl>
+                        <Box sx={{ gridColumn: "1 / -1" }}>
+                          <TextField
+                            size="small"
+                            label={t("produccion.form.fields.descripcion", "Descripción")}
+                            name="descripcion"
+                            value={formData.descripcion}
+                            onChange={handleFieldChange}
+                            fullWidth
+                            multiline
+                            minRows={3}
+                            sx={dialogUi.fieldSx}
+                          />
+                        </Box>
+
+                        <SearchableSelect
+                          size="small"
+                          label={t("produccion.form.fields.espacio", "Espacio")}
+                          name="espacioId"
+                          value={formData.espacioId}
+                          onChange={handleFieldChange}
+                          options={espacioOptions}
+                          required
+                          disabled={loadingCatalogs}
+                          error={Boolean(errors.espacioId)}
+                          helperText={resolveErrorMessage(errors.espacioId)}
+                          placeholder={t("produccion.filters.searchPlaceholder", "Buscar...")}
+                          emptyOptionLabel=""
+                          sx={dialogUi.fieldSx}
+                          InputLabelProps={{ sx: dialogUi.fieldSx["& .MuiInputLabel-root"] }}
+                        />
+
+                        <SearchableSelect
+                          size="small"
+                          label={t("produccion.form.fields.seccion", "Sección")}
+                          name="seccionId"
+                          value={formData.seccionId}
+                          onChange={handleFieldChange}
+                          options={seccionOptions}
+                          disabled={!formData.espacioId}
+                          error={Boolean(errors.seccionId)}
+                          helperText={resolveErrorMessage(errors.seccionId)}
+                          placeholder={t("produccion.filters.searchPlaceholder", "Buscar...")}
+                          emptyOptionLabel=""
+                          sx={dialogUi.fieldSx}
+                          InputLabelProps={{ sx: dialogUi.fieldSx["& .MuiInputLabel-root"] }}
+                        />
+
+                        <Box sx={{ gridColumn: { xs: "1 / -1", md: "1 / span 1" } }}>
+                          <SearchableSelect
+                            size="small"
+                            label={t("produccion.form.fields.subseccion", "Subsección")}
+                            name="subseccionId"
+                            value={formData.subseccionId}
+                            onChange={handleFieldChange}
+                            options={subseccionOptions}
+                            disabled={!formData.seccionId}
+                            error={Boolean(errors.subseccionId)}
+                            helperText={resolveErrorMessage(errors.subseccionId)}
+                            placeholder={t("produccion.filters.searchPlaceholder", "Buscar...")}
+                            emptyOptionLabel=""
+                            sx={dialogUi.fieldSx}
+                            InputLabelProps={{ sx: dialogUi.fieldSx["& .MuiInputLabel-root"] }}
+                          />
+                        </Box>
+                      </Box>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card
+                  elevation={0}
+                  sx={{
+                    ...dialogUi.sectionCardSx,
+                    ...dialogUi.centeredCardSx,
+                  }}
+                >
+                  <CardContent sx={dialogUi.sectionContentSx}>
+                    <Stack spacing={2}>
+                      <Box>
+                        <Typography variant="h6" sx={dialogUi.sectionHeaderSx}>
+                          {t("produccion.form.sections.products", "Productos")}
+                        </Typography>
+                        <Typography variant="body2" sx={dialogUi.sectionHelpSx}>
+                          {t(
+                            "produccion.form.sections.productsHelp",
+                            "Seleccione el producto, su presentación y una cantidad opcional para agregarlo al listado.",
+                          )}
+                        </Typography>
+                      </Box>
+
+                      <Box
+                        sx={{
+                          display: "grid",
+                          gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+                          gap: 2,
+                          alignItems: "start",
+                        }}
+                      >
+                        <SearchableSelect
+                          size="small"
+                          label={t("produccion.form.fields.producto", "Producto")}
+                          name="productoId"
+                          value={productoDraft.productoId}
+                          onChange={handleProductoDraftChange}
+                          options={productoOptions}
+                          disabled={loadingCatalogs}
+                          error={Boolean(productoDraftErrors.productoId)}
+                          helperText={resolveErrorMessage(productoDraftErrors.productoId)}
+                          placeholder={t("produccion.filters.searchPlaceholder", "Buscar...")}
+                          emptyOptionLabel=""
+                          sx={dialogUi.fieldSx}
+                          InputLabelProps={{ sx: dialogUi.fieldSx["& .MuiInputLabel-root"] }}
+                        />
+
+                        <SearchableSelect
+                          size="small"
+                          label={t("produccion.form.fields.presentacion", "Presentación")}
+                          name="productoPresentacionId"
+                          value={productoDraft.productoPresentacionId}
+                          onChange={handleProductoDraftChange}
+                          options={presentacionOptions}
+                          disabled={!productoDraft.productoId}
+                          error={Boolean(productoDraftErrors.productoPresentacionId)}
+                          helperText={resolveErrorMessage(productoDraftErrors.productoPresentacionId)}
+                          placeholder={t("produccion.filters.searchPlaceholder", "Buscar...")}
+                          emptyOptionLabel=""
+                          sx={dialogUi.fieldSx}
+                          InputLabelProps={{ sx: dialogUi.fieldSx["& .MuiInputLabel-root"] }}
+                        />
+
+                        <TextField
+                          size="small"
+                          label={t("produccion.form.fields.cantidad", "Cantidad")}
+                          name="cantidad"
+                          value={productoDraft.cantidad}
+                          onChange={handleProductoDraftChange}
+                          error={Boolean(productoDraftErrors.cantidad)}
+                          helperText={resolveErrorMessage(productoDraftErrors.cantidad)}
+                          fullWidth
+                          sx={dialogUi.fieldSx}
+                        />
+                      </Box>
+
+                      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+                        <Button
+                          variant="contained"
+                          startIcon={<AddIcon />}
+                          onClick={handleAddProducto}
+                          sx={{ ...dialogUi.primaryButtonSx, ...dialogUi.addButtonSx }}
+                        >
+                          {t("produccion.form.actions.addProduct", "Agregar")}
+                        </Button>
+                      </Box>
+
+                      {errors.productos && (
+                        <Alert severity="warning">
+                          {resolveErrorMessage(errors.productos)}
+                        </Alert>
+                      )}
+
+                      <AppDataGrid
+                        rows={productRows}
+                        columns={productColumns}
+                        getRowId={(row) => row.rowId}
+                        autoHeight
+                        selectOnClick={false}
+                        pageSizeOptions={[5, 10]}
+                        localeText={{
+                          noRowsLabel: t(
+                            "produccion.form.messages.emptyProducts",
+                            "Aún no hay productos agregados a la producción.",
+                          ),
+                        }}
+                        containerSx={{
+                          borderRadius: 4,
+                          boxShadow: "none",
+                          border: `1px solid ${alpha(dialogUi.green, 0.12)}`,
+                        }}
+                      />
+                    </Stack>
+                  </CardContent>
+                </Card>
+              )}
+            </Box>
+          </Fade>
+        </Stack>
       </DialogContent>
 
-      <DialogActions>
-        <Button onClick={() => setOpen(false)}>Cancelar</Button>
-        <Button onClick={handleSubmit} variant="contained">Guardar</Button>
+      <DialogActions sx={dialogUi.actionsSx}>
+        <Button onClick={onClose} disabled={saving} variant="outlined" sx={dialogUi.secondaryButtonSx}>
+          {t("common.actions.cancel", "Cancelar")}
+        </Button>
+        <Box sx={dialogUi.stepNavigationSx}>
+          <Button
+            onClick={() => handleStepChange(0)}
+            disabled={saving}
+            sx={dialogUi.stepCircleSx(currentStep === 0)}
+            aria-label={t("produccion.form.steps.general", "Paso 1")}
+          >
+            1
+          </Button>
+          <Box
+            aria-hidden="true"
+            sx={{
+              ...dialogUi.stepConnectorSx,
+              background:
+                currentStep === 1
+                  ? `linear-gradient(90deg, ${dialogUi.darkGreen} 0%, ${dialogUi.green} 100%)`
+                  : dialogUi.stepConnectorSx.backgroundColor,
+            }}
+          />
+          <Button
+            onClick={() => handleStepChange(1)}
+            disabled={saving}
+            sx={dialogUi.stepCircleSx(currentStep === 1)}
+            aria-label={t("produccion.form.steps.products", "Paso 2")}
+          >
+            2
+          </Button>
+        </Box>
+        {isGeneralStep ? (
+          <Button
+            variant="contained"
+            onClick={() => handleStepChange(1)}
+            disabled={saving}
+            sx={dialogUi.primaryButtonSx}
+          >
+            {t("common.actions.next", "Siguiente")}
+          </Button>
+        ) : (
+          <Button
+            variant="contained"
+            onClick={handleSubmit}
+            disabled={saving}
+            startIcon={saving ? <CircularProgress size={18} color="inherit" /> : null}
+            sx={dialogUi.primaryButtonSx}
+          >
+            {t("common.actions.save", "Guardar")}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );
 }
+
+ProduccionForm.propTypes = {
+  open: PropTypes.bool,
+  onClose: PropTypes.func,
+  formMode: PropTypes.oneOf(["create", "edit"]),
+  selectedRow: PropTypes.object,
+  onSaved: PropTypes.func,
+  setMessage: PropTypes.func,
+  initialLookups: PropTypes.shape({
+    tiposProduccion: PropTypes.array,
+    espacios: PropTypes.array,
+  }),
+};
