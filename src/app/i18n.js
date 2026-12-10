@@ -14,6 +14,8 @@
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se reubica la inicializacion de i18n en src/app. |
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Divide la carga de traducciones por grupos    |
  |            |         |                      | según la ruta o modulo activo.                |
+ | 2026-12-10 | 0.5.0   | Cesar Medina         | Agrega traducciones del modulo de             |
+ |            |         |                      | producciones al registro lazy.                |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -84,6 +86,10 @@ const translationGroupLoaders = {
   ordenCompra: {
     es: () => import("../locales/es/ordenCompra.json"),
     en: () => import("../locales/en/ordenCompra.json"),
+  },
+  produccion: {
+    es: () => import("../locales/es/produccion.json"),
+    en: () => import("../locales/en/produccion.json"),
   },
 };
 

@@ -9,6 +9,9 @@
  | 2026-10-30 | 0.4.0   | Cesar Medina         | Evita cargas de opciones    |
  |            |         |                      | con modal cerrado e ignora  |
  |            |         |                      | respuestas obsoletas.       |
+ | 2026-12-10 | 0.5.0   | Cesar Medina         | Reutiliza el modal para los |
+ |            |         |                      | filtros server-side de      |
+ |            |         |                      | producciones.               |
  | 2026-10-23 | 0.4.0   | Jeisson Sanchez      | Agrega filtros de texto y   |
  |            |         |                      | búsqueda reutilizables.     |
  | 2026-09-21 | 0.4.0   | Cesar Medina         | Permite personalizar el     |
@@ -188,7 +191,7 @@ export default function CrudFilterModal({
                     : field.placeholder || "";
                   const fieldOptions = field.options || options[field.name] || [];
 
-                  if (field.type === "text") {
+                  if (field.type === "text" || field.type === "date") {
                     return (
                       <Box key={field.name} sx={gridSx}>
                         <TextField
@@ -197,6 +200,7 @@ export default function CrudFilterModal({
                           id={`${field.name}-filter-input`}
                           label={fieldLabel}
                           placeholder={placeholder}
+                          type={field.type === "date" ? "date" : "text"}
                           value={values[field.name] || ""}
                           disabled={isDisabled}
                           onChange={(event) => handleFieldChange(field.name, event.target.value)}
