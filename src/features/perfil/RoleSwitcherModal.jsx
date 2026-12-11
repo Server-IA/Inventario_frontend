@@ -1,25 +1,49 @@
 import React, { useMemo, useState, useCallback, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
-  Button, Stack, Typography, Card, CardActionArea, CardMedia, CardContent,
-  Grid, useTheme, Box, Paper
+  Box,
+  Button,
+  Card,
+  CardActionArea,
+  CardContent,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  Drawer,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import PropTypes from "prop-types";
+import SearchIcon from "@mui/icons-material/Search";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import { getActiveContextInfo } from "@/lib/auth.js";
 import {
   getStoredContextAssignments,
   switchSessionContext,
 } from "./contextSwitcher.utils.js";
+import { useTranslation } from "react-i18next";
 
-// Imágenes por rol (ejemplo)
-import rol_admistrador from "/images/cards/rol_admistrador.webp";
-import usai_rol_sistema from "/images/cards/usai_rol_sistema.webp";
-import rol_nn from "/images/cards/rol_nn.webp";
-import rol_gerente from "/images/cards/rol_gerente.webp";
-import img1 from "/images/cards/1.jpg";
-import img2 from "/images/cards/2.jpg";
-import img3 from "/images/cards/3.jpg";
-const roleImages = { 1: rol_admistrador, 2:usai_rol_sistema, 3: rol_nn, 4: rol_gerente, 5: img1, 6: img2, 7: img3 };
+const formatContextLabel = ({ empresaNombre = "", rolNombre = "" } = {}) =>
+  [empresaNombre, rolNombre].filter(Boolean).join(" · ");
+
+const getRoleCountLabel = (count, t) =>
+  count === 1
+    ? t("common.contextSwitcher.roleCountSingle", { count })
+    : t("common.contextSwitcher.roleCountPlural", { count });
+
+const normalizeSearchText = (value = "") =>
+  String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 
 export default function RoleSwitcherModal({
   open,
@@ -29,9 +53,12 @@ export default function RoleSwitcherModal({
   initialRolId = null,
   rememberAsDefault = true,
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const activeContext = getActiveContextInfo();
   const modalSurfaceSx = {
-    borderRadius: 4,
+    borderRadius: isMobile ? "24px 24px 0 0" : 4,
     overflow: "hidden",
     backgroundColor: theme.palette.mode === "dark" ? "#1a2a28" : "#dfeae6",
     border: `1px solid ${alpha(theme.palette.divider, 0.18)}`,
@@ -51,57 +78,188 @@ export default function RoleSwitcherModal({
         ? "0 14px 30px rgba(0,0,0,0.22)"
         : "0 12px 26px rgba(17,66,50,0.10)",
   };
+  const sectionTitleSx = {
+    fontSize: "0.78rem",
+    fontWeight: 800,
+    letterSpacing: 0.35,
+    textTransform: "uppercase",
+    color:
+      theme.palette.mode === "dark"
+        ? alpha(theme.palette.common.white, 0.68)
+        : alpha(theme.palette.text.primary, 0.68),
+  };
 
   const roles = useMemo(() => {
     const raw = getStoredContextAssignments();
-    return raw.map(r => ({
-      ...r,
-      empresaId: Number(r.empresaId),
-      rolId: Number(r.rolId),
-    }));
+    return raw
+      .map((item) => ({
+        ...item,
+        empresaId: Number(item.empresaId),
+        rolId: Number(item.rolId),
+      }))
+      .filter((item) => Number.isFinite(item.empresaId) && Number.isFinite(item.rolId));
   }, []);
 
-  const empresas = useMemo(() => {
+  const companies = useMemo(() => {
     const map = new Map();
-    for (const r of roles) {
-      if (!map.has(r.empresaId)) {
-        map.set(r.empresaId, { id: r.empresaId, nombre: r.empresaNombre });
-      }
-    }
-    return [...map.values()];
-  }, [roles]);
+
+    roles.forEach((role) => {
+      const company = map.get(role.empresaId) ?? {
+        empresaId: role.empresaId,
+        empresaNombre: role.empresaNombre,
+        roles: [],
+      };
+
+      company.roles.push(role);
+      map.set(role.empresaId, company);
+    });
+
+    return [...map.values()]
+      .map((company) => ({
+        ...company,
+        roleCount: company.roles.length,
+        isCurrent: Number(company.empresaId) === Number(activeContext?.empresaId),
+        roles: [...company.roles].sort((left, right) => {
+          const leftScore = Number(left?.rolId) === Number(activeContext?.rolId) ? -1 : 0;
+          const rightScore = Number(right?.rolId) === Number(activeContext?.rolId) ? -1 : 0;
+
+          return (
+            leftScore - rightScore ||
+            String(left?.rolNombre ?? "").localeCompare(String(right?.rolNombre ?? ""))
+          );
+        }),
+      }))
+      .sort((left, right) => {
+        const leftScore = left.isCurrent ? -1 : 0;
+        const rightScore = right.isCurrent ? -1 : 0;
+
+        return (
+          leftScore - rightScore ||
+          String(left?.empresaNombre ?? "").localeCompare(String(right?.empresaNombre ?? ""))
+        );
+      });
+  }, [roles, activeContext?.empresaId, activeContext?.rolId]);
 
   const [empresaId, setEmpresaId] = useState(null);
   const [rolId, setRolId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [message, setMessage] = useState({
+    open: false,
+    severity: "info",
+    text: "",
+  });
 
   useEffect(() => {
     if (!open) return;
+    setSearchTerm("");
 
     const normalizedEmpresaId = Number(initialEmpresaId);
     const normalizedRolId = Number(initialRolId);
+    const currentEmpresaId = Number(activeContext?.empresaId);
+    const currentRolId = Number(activeContext?.rolId);
 
-    if (Number.isFinite(normalizedEmpresaId) && normalizedEmpresaId > 0) {
-      setEmpresaId(normalizedEmpresaId);
+    const nextEmpresaId =
+      Number.isFinite(normalizedEmpresaId) && normalizedEmpresaId > 0
+        ? normalizedEmpresaId
+        : Number.isFinite(currentEmpresaId) && currentEmpresaId > 0
+          ? currentEmpresaId
+          : companies[0]?.empresaId ?? null;
 
-      const rolesDeEmpresa = roles.filter((item) => item.empresaId === normalizedEmpresaId);
-      if (Number.isFinite(normalizedRolId) && normalizedRolId > 0) {
-        setRolId(normalizedRolId);
-      } else if (rolesDeEmpresa.length === 1) {
-        setRolId(rolesDeEmpresa[0]?.rolId ?? null);
-      } else {
-        setRolId(null);
-      }
+    setEmpresaId(nextEmpresaId);
+
+    const rolesForCompany =
+      companies.find((company) => Number(company?.empresaId) === Number(nextEmpresaId))?.roles ?? [];
+
+    if (Number.isFinite(normalizedRolId) && normalizedRolId > 0) {
+      setRolId(normalizedRolId);
       return;
     }
 
-    setEmpresaId(null);
+    if (
+      Number(nextEmpresaId) === Number(currentEmpresaId) &&
+      rolesForCompany.some((item) => Number(item?.rolId) === Number(currentRolId))
+    ) {
+      setRolId(currentRolId);
+      return;
+    }
+
+    if (rolesForCompany.length === 1) {
+      setRolId(rolesForCompany[0]?.rolId ?? null);
+      return;
+    }
+
     setRolId(null);
-  }, [open, initialEmpresaId, initialRolId, roles]);
+  }, [open, initialEmpresaId, initialRolId, companies, activeContext?.empresaId, activeContext?.rolId]);
+
+  const filteredCompanies = useMemo(() => {
+    const normalizedSearch = normalizeSearchText(searchTerm);
+    if (!normalizedSearch) return companies;
+
+    return companies.filter((company) => {
+      const companyMatch = normalizeSearchText(company?.empresaNombre).includes(normalizedSearch);
+      const roleMatch = (company?.roles ?? []).some((role) =>
+        [
+          role?.rolNombre,
+          role?.rolDescripcion,
+          role?.rolCodigo,
+        ].some((value) => normalizeSearchText(value).includes(normalizedSearch)),
+      );
+
+      return companyMatch || roleMatch;
+    });
+  }, [companies, searchTerm]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (filteredCompanies.length === 0) return;
+
+    const selectedStillVisible = filteredCompanies.some(
+      (company) => Number(company?.empresaId) === Number(empresaId),
+    );
+
+    if (!selectedStillVisible) {
+      const fallbackCompany = filteredCompanies[0] ?? null;
+      const currentEmpresaId = Number(activeContext?.empresaId);
+      const currentRolId = Number(activeContext?.rolId);
+
+      setEmpresaId(fallbackCompany?.empresaId ?? null);
+
+      if (
+        Number(fallbackCompany?.empresaId) === Number(currentEmpresaId) &&
+        (fallbackCompany?.roles ?? []).some((role) => Number(role?.rolId) === Number(currentRolId))
+      ) {
+        setRolId(currentRolId);
+      } else if ((fallbackCompany?.roles ?? []).length === 1) {
+        setRolId(fallbackCompany.roles[0]?.rolId ?? null);
+      } else {
+        setRolId(null);
+      }
+    }
+  }, [open, filteredCompanies, empresaId, activeContext?.empresaId, activeContext?.rolId]);
+
+  const selectedCompany = useMemo(
+    () => filteredCompanies.find((company) => Number(company?.empresaId) === Number(empresaId)) ?? null,
+    [filteredCompanies, empresaId],
+  );
+
+  const selectedRole = useMemo(
+    () => selectedCompany?.roles?.find((role) => Number(role?.rolId) === Number(rolId)) ?? null,
+    [selectedCompany, rolId],
+  );
+
+  const currentContextLabel = formatContextLabel(activeContext);
+  const nextContextLabel = formatContextLabel({
+    empresaNombre: selectedCompany?.empresaNombre,
+    rolNombre: selectedRole?.rolNombre,
+  });
+  const sameContext =
+    Number(empresaId) === Number(activeContext?.empresaId) &&
+    Number(rolId) === Number(activeContext?.rolId);
 
   const doSwitch = useCallback(
     async ({ empresaId: empId, rolId: rId }) => {
-      const emp = empresas.find((item) => item.id === Number(empId));
+      const company = companies.find((item) => Number(item?.empresaId) === Number(empId));
       const rol = roles.find(
         (item) => item.empresaId === Number(empId) && item.rolId === Number(rId),
       );
@@ -111,7 +269,7 @@ export default function RoleSwitcherModal({
         rolId: Number(rId),
         rememberAsDefault,
         contextMeta: {
-          empresaNombre: emp?.nombre ?? "",
+          empresaNombre: company?.empresaNombre ?? "",
           rolNombre: rol?.rolNombre ?? "",
         },
       });
@@ -119,7 +277,7 @@ export default function RoleSwitcherModal({
       if (onSwitched) onSwitched();
       onClose();
     },
-    [empresas, roles, onSwitched, onClose, rememberAsDefault]
+    [companies, roles, onSwitched, onClose, rememberAsDefault],
   );
 
   const handleConfirm = async () => {
@@ -134,9 +292,15 @@ export default function RoleSwitcherModal({
         err?.response?.data?.error ||
         err?.response?.data?.mensaje ||
         err?.message ||
-        "Error cambiando empresa/rol";
-      console.error("switch-context error:", err?.response || err);
-      alert(msg);
+        t(
+          "common.contextSwitcher.switchError",
+          "No fue posible cambiar el contexto en este momento.",
+        );
+      setMessage({
+        open: true,
+        severity: "error",
+        text: msg,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -144,7 +308,8 @@ export default function RoleSwitcherModal({
 
   const handleEmpresaClick = (eId) => {
     setEmpresaId(eId);
-    const rolesDeEmpresa = roles.filter(r => r.empresaId === eId);
+    const rolesDeEmpresa =
+      companies.find((company) => Number(company?.empresaId) === Number(eId))?.roles ?? [];
     if (rolesDeEmpresa.length === 1) {
       setRolId(rolesDeEmpresa[0].rolId);
     } else {
@@ -152,239 +317,512 @@ export default function RoleSwitcherModal({
     }
   };
 
-  const handleRolClick = (rId) => setRolId(rId);
+  const handleRolClick = (nextRolId) => setRolId(nextRolId);
 
-  const isSingleCompany = empresas.length === 1;
+  const renderCompanyCard = (company) => {
+    const isSelected = Number(company?.empresaId) === Number(empresaId);
 
-  // Estilos reutilizables
-  const roleCardSx = {
-    width: 240,
-    flex: "0 1 240px",
-    borderRadius: 3,
-    boxShadow: theme.palette.mode === "dark" ? 1 : 2,
-    transition: "box-shadow .15s ease, transform .15s ease, border-color .15s ease",
-    "&:hover": {
-      boxShadow: theme.palette.mode === "dark" ? 4 : 5,
-      transform: "translateY(-2px)",
-    },
-    bgcolor:
-      theme.palette.mode === "dark"
-        ? alpha(theme.palette.background.paper, 0.86)
-        : alpha(theme.palette.common.white, 0.92),
-  };
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="md"
-      fullWidth
-      PaperProps={{ sx: modalSurfaceSx }}
-    >
-      <DialogTitle sx={{ pt: 2.4, pb: 1 }}>
-        <Typography variant="h6" fontWeight={800}>
-          Cambiar empresa y rol
-        </Typography>
-        <Typography
-          variant="body2"
-          sx={{
-            mt: 0.45,
-            color:
-              theme.palette.mode === "dark"
-                ? alpha(theme.palette.common.white, 0.7)
-                : "text.secondary",
-          }}
-        >
-          Selecciona el contexto con el que quieres seguir trabajando.
-        </Typography>
-      </DialogTitle>
-      <DialogContent sx={{ pt: 1, pb: 1 }}>
-        <Stack spacing={3} sx={{ mt: 1 }}>
-          {empresas.length === 0 ? (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              sx={{
-                p: 4,
-                ...cardSurfaceSx,
-              }}
-            >
-              <Typography variant="h6">No hay empresas disponibles</Typography>
-              <Typography variant="body2" color="text.secondary">
-                No tienes empresas asignadas aún.
-              </Typography>
-            </Stack>
-          ) : isSingleCompany ? (
-            // ====== SOLO 1 EMPRESA: empresa + roles en horizontal ======
-            empresas.map((e) => {
-              const rolesDeEmpresa = roles.filter(r => r.empresaId === e.id);
-              return (
-                <Paper
-                  key={e.id}
-                  variant="outlined"
+    return (
+      <Card
+        key={company.empresaId}
+        sx={{
+          ...cardSurfaceSx,
+          minWidth: isMobile ? 220 : "auto",
+          borderRadius: 2.2,
+          boxShadow: isSelected
+            ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 18px 28px ${alpha(
+                "#000000",
+                theme.palette.mode === "dark" ? 0.3 : 0.12,
+              )}`
+            : cardSurfaceSx.boxShadow,
+        }}
+      >
+        <CardActionArea onClick={() => handleEmpresaClick(company.empresaId)}>
+          <CardContent sx={{ p: 1.6 }}>
+            <Stack direction="row" spacing={1} justifyContent="space-between" alignItems="flex-start">
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="body2" fontWeight={800} noWrap>
+                  {company.empresaNombre}
+                </Typography>
+                <Typography
+                  variant="caption"
                   sx={{
-                    p: 2,
-                    ...cardSurfaceSx,
+                    display: "block",
+                    mt: 0.5,
+                    color: "text.secondary",
                   }}
                 >
-                  {/* Cabecera de empresa */}
-                  <Box sx={{ mb: 2 }}>
-                    <Card
-                      sx={{
-                        width: 260,
-                        borderRadius: 2,
-                        boxShadow:
-                          Number(empresaId) === e.id
-                            ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
-                            : theme.palette.mode === "dark"
-                              ? "0 10px 22px rgba(0,0,0,0.18)"
-                              : "0 10px 20px rgba(17,66,50,0.08)",
-                        bgcolor:
-                          theme.palette.mode === "dark"
-                            ? alpha(theme.palette.background.paper, 0.92)
-                            : alpha(theme.palette.common.white, 0.96),
-                      }}
-                    >
-                      <CardActionArea onClick={() => handleEmpresaClick(e.id)}>
-                        <CardContent sx={{ py: 1.5 }}>
-                          <Typography align="center" color={theme.palette.text.primary}>
-                            {e.nombre}
-                          </Typography>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
-                  </Box>
+                  {getRoleCountLabel(company.roleCount, t)}
+                </Typography>
+              </Box>
+              {company.isCurrent ? (
+                <Chip
+                  size="small"
+                  label={t("common.contextSwitcher.currentBadge")}
+                  sx={{
+                    fontWeight: 700,
+                    color: theme.palette.primary.dark,
+                    backgroundColor: alpha(theme.palette.primary.main, 0.16),
+                  }}
+                />
+              ) : null}
+            </Stack>
+          </CardContent>
+        </CardActionArea>
+      </Card>
+    );
+  };
 
-                  {/* Roles en fila */}
-                  <Stack direction="row" useFlexGap flexWrap="wrap" spacing={2}>
-                    {rolesDeEmpresa.map((r) => (
-                      <Card
-                        key={`${r.empresaId}-${r.rolId}`}
-                        sx={{
-                          ...roleCardSx,
-                          boxShadow:
-                            Number(rolId) === r.rolId
-                              ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
-                              : roleCardSx.boxShadow,
-                        }}
-                      >
-                        <CardActionArea onClick={() => handleRolClick(r.rolId)}>
-                          <CardMedia
-                            component="img"
-                            image={roleImages[r.rolId] || img1}
-                            alt={r.rolNombre}
-                            sx={{ width: "100%", height: 160, objectFit: "cover" }}
-                          />
-                          <CardContent sx={{ py: 1.5 }}>
-                            <Typography align="center" variant="body2">
-                              {r.rolNombre}
-                            </Typography>
-                          </CardContent>
-                        </CardActionArea>
-                      </Card>
-                    ))}
-                  </Stack>
-                </Paper>
-              );
-            })
-          ) : (
-            // ====== VARIAS EMPRESAS: cada empresa en su bloque con espacio ======
-            <Grid container direction="column" spacing={3}>
-              {empresas.map((e) => {
-                const rolesDeEmpresa = roles.filter(r => r.empresaId === e.id);
-                return (
-                  <Grid item xs={12} key={e.id}>
-                    <Paper
-                      variant="outlined"
-                      sx={{
-                        p: 2,
-                        ...cardSurfaceSx,
-                      }}
-                    >
-                      {/* Cabecera de empresa */}
-                      <Box sx={{ mb: 2 }}>
-                        <Card
-                          sx={{
-                            width: 260,
-                            borderRadius: 2,
-                            boxShadow:
-                              Number(empresaId) === e.id
-                                ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
-                                : theme.palette.mode === "dark"
-                                  ? "0 10px 22px rgba(0,0,0,0.18)"
-                                  : "0 10px 20px rgba(17,66,50,0.08)",
-                            bgcolor:
-                              theme.palette.mode === "dark"
-                                ? alpha(theme.palette.background.paper, 0.92)
-                                : alpha(theme.palette.common.white, 0.96),
-                          }}
-                        >
-                          <CardActionArea onClick={() => handleEmpresaClick(e.id)}>
-                            <CardContent sx={{ py: 1.5 }}>
-                              <Typography align="center" color={theme.palette.text.primary}>
-                                {e.nombre}
-                              </Typography>
-                            </CardContent>
-                          </CardActionArea>
-                        </Card>
-                      </Box>
+  const renderRoleCard = (role) => {
+    const isSelected = Number(role?.rolId) === Number(rolId);
+    const isCurrentRole =
+      Number(role?.empresaId) === Number(activeContext?.empresaId) &&
+      Number(role?.rolId) === Number(activeContext?.rolId);
 
-                      {/* Roles de esa empresa (debajo) */}
-                      <Stack direction="row" useFlexGap flexWrap="wrap" spacing={2}>
-                        {rolesDeEmpresa.map((r) => (
-                          <Card
-                            key={`${r.empresaId}-${r.rolId}`}
-                            sx={{
-                              ...roleCardSx,
-                              boxShadow:
-                                Number(rolId) === r.rolId
-                                  ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 16px 30px ${alpha("#000000", theme.palette.mode === "dark" ? 0.24 : 0.12)}`
-                                  : roleCardSx.boxShadow,
-                            }}
-                          >
-                            <CardActionArea onClick={() => handleRolClick(r.rolId)}>
-                              <CardMedia
-                                component="img"
-                                image={roleImages[r.rolId] || img1}
-                                alt={r.rolNombre}
-                                sx={{ width: "100%", height: 160, objectFit: "cover" }}
-                              />
-                              <CardContent sx={{ py: 1.5 }}>
-                                <Typography align="center" variant="body2">
-                                  {r.rolNombre}
-                                </Typography>
-                              </CardContent>
-                            </CardActionArea>
-                          </Card>
-                        ))}
-                      </Stack>
-                    </Paper>
-                  </Grid>
-                );
-              })}
-            </Grid>
-          )}
+    return (
+      <Card
+        key={`${role.empresaId}-${role.rolId}`}
+        sx={{
+          ...cardSurfaceSx,
+          borderRadius: 2.2,
+          boxShadow: isSelected
+            ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 18px 28px ${alpha(
+                "#000000",
+                theme.palette.mode === "dark" ? 0.3 : 0.12,
+              )}`
+            : cardSurfaceSx.boxShadow,
+        }}
+      >
+        <CardActionArea onClick={() => handleRolClick(role.rolId)}>
+          <CardContent sx={{ p: 1.6 }}>
+            <Stack direction="row" spacing={1} justifyContent="space-between" alignItems="flex-start">
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="body2" fontWeight={800} noWrap>
+                  {role.rolNombre}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    display: "block",
+                    mt: 0.4,
+                    color: "text.secondary",
+                  }}
+                >
+                  {role.rolDescripcion ||
+                    t("common.contextSwitcher.roleDescriptionFallback")}
+                </Typography>
+                {role.rolCodigo ? (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: "block",
+                      mt: 0.5,
+                      color:
+                        theme.palette.mode === "dark"
+                          ? alpha(theme.palette.common.white, 0.72)
+                          : alpha(theme.palette.text.primary, 0.72),
+                      fontWeight: 700,
+                    }}
+                  >
+                    {t("common.contextSwitcher.roleCodeLabel", { code: role.rolCodigo })}
+                  </Typography>
+                ) : null}
+              </Box>
+              {isCurrentRole ? (
+                <Chip
+                  size="small"
+                  label={t("common.contextSwitcher.inUseBadge")}
+                  sx={{
+                    fontWeight: 700,
+                    color: theme.palette.primary.dark,
+                    backgroundColor: alpha(theme.palette.primary.main, 0.16),
+                  }}
+                />
+              ) : null}
+            </Stack>
+          </CardContent>
+        </CardActionArea>
+      </Card>
+    );
+  };
+
+  const renderSummary = ({ compact = false } = {}) => (
+    <Paper
+      sx={{
+        ...cardSurfaceSx,
+        p: 1.4,
+      }}
+    >
+      <Stack
+        direction={compact ? "column" : "row"}
+        spacing={compact ? 1 : 1.2}
+        alignItems={compact ? "stretch" : "center"}
+        flexWrap={compact ? "nowrap" : isMobile ? "wrap" : "nowrap"}
+      >
+        <Paper
+          sx={{
+            flex: 1,
+            p: 1.2,
+            borderRadius: 2.5,
+            backgroundColor:
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.common.white, 0.05)
+                : alpha(theme.palette.primary.main, 0.06),
+          }}
+        >
+          <Typography sx={sectionTitleSx}>{t("common.contextSwitcher.nowLabel")}</Typography>
+          <Typography variant="body2" fontWeight={700} sx={{ mt: 0.45 }}>
+            {currentContextLabel || t("common.contextSwitcher.withoutRole")}
+          </Typography>
+        </Paper>
+        <Typography
+          variant="body2"
+          fontWeight={800}
+          textAlign="center"
+          sx={{
+            color: "text.secondary",
+            alignSelf: compact ? "center" : "auto",
+          }}
+        >
+          →
+        </Typography>
+        <Paper
+          sx={{
+            flex: 1,
+            p: 1.2,
+            borderRadius: 2.5,
+            backgroundColor:
+              theme.palette.mode === "dark"
+                ? alpha("#7fd7b2", 0.08)
+                : alpha("#2f7d5c", 0.09),
+          }}
+        >
+          <Typography sx={sectionTitleSx}>{t("common.contextSwitcher.newLabel")}</Typography>
+          <Typography variant="body2" fontWeight={700} sx={{ mt: 0.45 }}>
+            {nextContextLabel || t("common.contextSwitcher.selectContextHint")}
+          </Typography>
+        </Paper>
+      </Stack>
+    </Paper>
+  );
+
+  const confirmButtonLabel = submitting
+    ? t("common.contextSwitcher.switching")
+    : sameContext
+      ? t("common.contextSwitcher.sameContext")
+      : selectedRole?.rolNombre
+        ? t("common.contextSwitcher.changeToRole", {
+            role: selectedRole.rolNombre,
+          })
+        : t("common.contextSwitcher.selectRoleAction");
+
+  const disableConfirm = submitting || !selectedCompany || !selectedRole || sameContext;
+
+  const renderBody = () => (
+    <Stack spacing={2.2}>
+      {companies.length === 0 ? (
+        <Stack
+          alignItems="center"
+          justifyContent="center"
+          sx={{
+            p: 4,
+            ...cardSurfaceSx,
+          }}
+        >
+          <Typography variant="h6" fontWeight={800}>
+            {t("common.contextSwitcher.withoutAvailableCompaniesTitle")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.7, textAlign: "center" }}>
+            {t("common.contextSwitcher.withoutAvailableCompaniesBody")}
+          </Typography>
         </Stack>
-      </DialogContent>
+      ) : (
+        <>
+          {isMobile ? (
+            <Stack spacing={1.5}>
+              <Paper sx={{ ...cardSurfaceSx, p: 1.5 }}>
+                <Typography variant="h6" fontWeight={800}>
+                  {t("common.contextSwitcher.modalTitle")}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.45 }}>
+                  {t("common.contextSwitcher.mobileCurrentContext", {
+                    context: currentContextLabel,
+                  })}
+                </Typography>
+              </Paper>
 
-      <DialogActions sx={{ p: 2.4, pt: 1.2, justifyContent: "center", gap: 1.2 }}>
+              <Box>
+                <Typography sx={sectionTitleSx}>
+                  {t("common.contextSwitcher.companyListTitle")}
+                </Typography>
+                <Stack
+                  direction="row"
+                  spacing={1.2}
+                  sx={{
+                    mt: 1.1,
+                    overflowX: "auto",
+                    pb: 0.4,
+                  }}
+                >
+                  {companies.map((company) => renderCompanyCard(company))}
+                </Stack>
+              </Box>
+
+              <Box>
+                <Typography sx={sectionTitleSx}>
+                  {t("common.contextSwitcher.roleListTitle")}
+                </Typography>
+                <Stack spacing={1.1} sx={{ mt: 1.1 }}>
+                  {selectedCompany?.roles?.length ? (
+                    selectedCompany.roles.map((role) => renderRoleCard(role))
+                  ) : (
+                    <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        {t("common.contextSwitcher.selectCompanyHint")}
+                      </Typography>
+                    </Paper>
+                  )}
+                </Stack>
+              </Box>
+
+              {renderSummary({ compact: true })}
+            </Stack>
+          ) : (
+            <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "320px minmax(0, 1fr)",
+                  minHeight: 430,
+                  borderRadius: 2.6,
+                  overflow: "hidden",
+                }}
+              >
+                <Box
+                  sx={{
+                    p: 1.6,
+                    borderRight: `1px solid ${alpha(theme.palette.divider, 0.18)}`,
+                  }}
+                >
+                  <Typography variant="h6" fontWeight={800}>
+                    {t("common.contextSwitcher.modalTitle")}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      mt: 0.45,
+                      color:
+                        theme.palette.mode === "dark"
+                          ? alpha(theme.palette.common.white, 0.7)
+                          : "text.secondary",
+                    }}
+                  >
+                    {t("common.contextSwitcher.currentContextLine", {
+                      context: currentContextLabel,
+                    })}
+                  </Typography>
+
+                  <TextField
+                    fullWidth
+                    size="small"
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                    placeholder={t("common.contextSwitcher.searchPlaceholder")}
+                    sx={{ mt: 1.5 }}
+                    InputProps={{
+                      startAdornment: (
+                        <SearchIcon
+                          fontSize="small"
+                          sx={{ mr: 1, color: "text.secondary" }}
+                        />
+                      ),
+                    }}
+                  />
+
+                  <Typography sx={{ ...sectionTitleSx, mt: 1.5 }}>
+                    {t("common.contextSwitcher.companyListTitle")}
+                  </Typography>
+                  <Stack spacing={1.1} sx={{ mt: 1.1 }}>
+                    {filteredCompanies.length > 0 ? (
+                      filteredCompanies.map((company) => renderCompanyCard(company))
+                    ) : (
+                      <Paper sx={{ ...cardSurfaceSx, p: 1.4 }}>
+                        <Typography variant="body2" color="text.secondary">
+                          {t("common.contextSwitcher.searchEmpty")}
+                        </Typography>
+                      </Paper>
+                    )}
+                  </Stack>
+                </Box>
+
+                <Box
+                  sx={{
+                    p: 1.6,
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: 430,
+                  }}
+                >
+                  <Typography sx={sectionTitleSx}>
+                    {t("common.contextSwitcher.roleListTitle")}
+                  </Typography>
+                  <Stack spacing={1.1} sx={{ mt: 1.1 }}>
+                    {selectedCompany?.roles?.length ? (
+                      selectedCompany.roles.map((role) => renderRoleCard(role))
+                    ) : (
+                      <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                        <Typography variant="body2" color="text.secondary">
+                          {filteredCompanies.length > 0
+                            ? t("common.contextSwitcher.selectCompanyHint")
+                            : t("common.contextSwitcher.searchEmpty")}
+                        </Typography>
+                      </Paper>
+                    )}
+                  </Stack>
+
+                  <Box sx={{ mt: "auto", pt: 1.4 }}>
+                    {renderSummary()}
+                    <Box sx={{ mt: 1.2 }}>
+                      {renderFooter({ alignRight: true, insidePanel: true })}
+                    </Box>
+                  </Box>
+                </Box>
+              </Box>
+            </Paper>
+          )}
+        </>
+      )}
+    </Stack>
+  );
+
+  const renderFooter = ({ alignRight = false, insidePanel = false } = {}) => (
+    <Stack
+      spacing={1.2}
+      sx={{
+        width: "100%",
+        mt: insidePanel ? "auto" : 0,
+      }}
+    >
+      <Divider flexItem />
+      <Stack
+        direction={isMobile ? "column-reverse" : "row"}
+        spacing={1.2}
+        justifyContent={alignRight && !isMobile ? "flex-end" : "flex-start"}
+        alignItems="stretch"
+      >
         <Button
           onClick={onClose}
           disabled={submitting}
           sx={{ minWidth: 120, borderRadius: 999 }}
         >
-          Cancelar
+          {t("common.actions.cancel")}
         </Button>
         <Button
           variant="contained"
-          disabled={empresaId == null || rolId == null || submitting}
+          disabled={disableConfirm}
           onClick={handleConfirm}
-          sx={{ minWidth: 160, borderRadius: 999 }}
+          sx={{ minWidth: 220, borderRadius: 999 }}
         >
-          {submitting ? "Cambiando..." : "Cambiar"}
+          {confirmButtonLabel}
         </Button>
-      </DialogActions>
-    </Dialog>
+      </Stack>
+    </Stack>
+  );
+
+  const titleContent = (
+    <Box sx={{ pb: isMobile ? 0.4 : 0 }}>
+      {isMobile ? (
+        <Box
+          sx={{
+            width: 44,
+            height: 5,
+            borderRadius: 999,
+            mx: "auto",
+            mb: 1.2,
+            backgroundColor: alpha(theme.palette.text.primary, 0.18),
+          }}
+        />
+      ) : null}
+      {isMobile ? (
+        <>
+          <Typography variant="h6" fontWeight={800} textAlign="center">
+            {t("common.contextSwitcher.modalTitle")}
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{
+              mt: 0.55,
+              textAlign: "center",
+              color:
+                theme.palette.mode === "dark"
+                  ? alpha(theme.palette.common.white, 0.7)
+                  : "text.secondary",
+            }}
+          >
+            {t("common.contextSwitcher.modalSubtitle")}
+          </Typography>
+        </>
+      ) : null}
+    </Box>
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        <Drawer
+          anchor="bottom"
+          open={open}
+          onClose={onClose}
+          PaperProps={{
+            sx: {
+              ...modalSurfaceSx,
+              maxHeight: "92vh",
+            },
+          }}
+        >
+          <Box sx={{ p: 2 }}>
+            {titleContent}
+            <Box sx={{ mt: 1.2, maxHeight: "68vh", overflowY: "auto", pr: 0.2 }}>
+              {renderBody()}
+            </Box>
+            <Box sx={{ mt: 1.6 }}>{renderFooter()}</Box>
+          </Box>
+        </Drawer>
+
+        <MessageSnackBar message={message} setMessage={setMessage} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            ...modalSurfaceSx,
+            maxWidth: 1120,
+          },
+        }}
+      >
+        <DialogTitle sx={{ pt: 2.2, pb: 0.8, px: 2.2 }}>{titleContent}</DialogTitle>
+        <DialogContent
+          sx={{
+            pt: 0.6,
+            px: 2.2,
+            pb: 2.2,
+          }}
+        >
+          {renderBody()}
+        </DialogContent>
+        <DialogActions sx={{ display: "none" }} />
+      </Dialog>
+
+      <MessageSnackBar message={message} setMessage={setMessage} />
+    </>
   );
 }
 

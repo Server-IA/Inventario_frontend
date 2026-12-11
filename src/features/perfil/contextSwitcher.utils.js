@@ -74,6 +74,21 @@ const normalizeRoleOption = (item = {}) => ({
       item?.rol?.name ??
       item?.nombre,
   ),
+  rolCodigo: asText(
+    item?.rolCodigo ??
+      item?.roleCode ??
+      item?.codigoRol ??
+      item?.rol?.codigo ??
+      item?.code,
+  ),
+  rolDescripcion: asText(
+    item?.rolDescripcion ??
+      item?.roleDescription ??
+      item?.descripcionRol ??
+      item?.descripcion ??
+      item?.rol?.descripcion ??
+      item?.description,
+  ),
   rememberAsDefault:
     item?.rememberAsDefault ?? item?.recordarComoPredeterminado ?? true,
 });
