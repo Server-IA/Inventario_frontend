@@ -390,7 +390,7 @@ const persistSessionContext = ({ token, empresaId, rolId, empresaNombre, rolNomb
 export const switchSessionContext = async ({
   empresaId,
   rolId,
-  rememberAsDefault = true,
+  rememberAsDefault = false,
   contextMeta = {},
 } = {}) => {
   if (!localStorage.getItem("token")) {

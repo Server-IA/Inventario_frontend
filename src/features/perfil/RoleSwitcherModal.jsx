@@ -5,6 +5,7 @@ import {
   Card,
   CardActionArea,
   CardContent,
+  Checkbox,
   Chip,
   Dialog,
   DialogActions,
@@ -12,6 +13,7 @@ import {
   DialogTitle,
   Divider,
   Drawer,
+  FormControlLabel,
   Paper,
   Stack,
   TextField,
@@ -52,7 +54,7 @@ export default function RoleSwitcherModal({
   onSwitched,
   initialEmpresaId = null,
   initialRolId = null,
-  rememberAsDefault = true,
+  rememberAsDefault = false,
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -147,6 +149,9 @@ export default function RoleSwitcherModal({
   const [searchTerm, setSearchTerm] = useState("");
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [searchResponse, setSearchResponse] = useState(null);
+  const [rememberAsDefaultChecked, setRememberAsDefaultChecked] = useState(
+    Boolean(rememberAsDefault),
+  );
   const [message, setMessage] = useState({
     open: false,
     severity: "info",
@@ -157,6 +162,7 @@ export default function RoleSwitcherModal({
     if (!open) return;
     setSearchTerm("");
     setSearchResponse(null);
+    setRememberAsDefaultChecked(Boolean(rememberAsDefault));
 
     const normalizedEmpresaId = Number(initialEmpresaId);
     const normalizedRolId = Number(initialRolId);
@@ -194,7 +200,15 @@ export default function RoleSwitcherModal({
     }
 
     setRolId(null);
-  }, [open, initialEmpresaId, initialRolId, companies, activeContext?.empresaId, activeContext?.rolId]);
+  }, [
+    open,
+    initialEmpresaId,
+    initialRolId,
+    companies,
+    activeContext?.empresaId,
+    activeContext?.rolId,
+    rememberAsDefault,
+  ]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -317,6 +331,7 @@ export default function RoleSwitcherModal({
   const sameContext =
     Number(empresaId) === Number(activeContext?.empresaId) &&
     Number(rolId) === Number(activeContext?.rolId);
+  const canSaveAsDefaultOnly = sameContext && rememberAsDefaultChecked;
 
   const doSwitch = useCallback(
     async ({ empresaId: empId, rolId: rId }) => {
@@ -330,7 +345,7 @@ export default function RoleSwitcherModal({
       await switchSessionContext({
         empresaId: Number(empId),
         rolId: Number(rId),
-        rememberAsDefault,
+        rememberAsDefault: rememberAsDefaultChecked,
         contextMeta: {
           empresaNombre: company?.empresaNombre ?? "",
           rolNombre: rol?.rolNombre ?? "",
@@ -340,7 +355,7 @@ export default function RoleSwitcherModal({
       if (onSwitched) onSwitched();
       onClose();
     },
-    [companiesToRender, companies, roles, onSwitched, onClose, rememberAsDefault],
+    [companiesToRender, companies, roles, onSwitched, onClose, rememberAsDefaultChecked],
   );
 
   const handleConfirm = async () => {
@@ -601,15 +616,58 @@ export default function RoleSwitcherModal({
 
   const confirmButtonLabel = submitting
     ? t("common.contextSwitcher.switching")
-    : sameContext
+    : canSaveAsDefaultOnly
+      ? t("common.contextSwitcher.saveDefaultAction")
+      : sameContext
       ? t("common.contextSwitcher.sameContext")
+      : rememberAsDefaultChecked
+        ? t("common.contextSwitcher.changeAndSaveDefault", {
+            role: selectedRole?.rolNombre,
+          })
       : selectedRole?.rolNombre
         ? t("common.contextSwitcher.changeToRole", {
             role: selectedRole.rolNombre,
           })
         : t("common.contextSwitcher.selectRoleAction");
 
-  const disableConfirm = submitting || !selectedCompany || !selectedRole || sameContext;
+  const disableConfirm =
+    submitting || !selectedCompany || !selectedRole || (sameContext && !rememberAsDefaultChecked);
+
+  const renderRememberAsDefaultOption = () => (
+    <Paper
+      sx={{
+        ...cardSurfaceSx,
+        p: 1.25,
+      }}
+    >
+      <FormControlLabel
+        sx={{
+          m: 0,
+          alignItems: "flex-start",
+          "& .MuiFormControlLabel-label": {
+            width: "100%",
+          },
+        }}
+        control={
+          <Checkbox
+            checked={rememberAsDefaultChecked}
+            onChange={(event) => setRememberAsDefaultChecked(event.target.checked)}
+            sx={{ pt: 0.1 }}
+          />
+        }
+        label={
+          <Box sx={{ pt: 0.2 }}>
+            <Typography variant="body2" fontWeight={700}>
+              {t("common.contextSwitcher.rememberAsDefaultLabel")}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.2 }}>
+              {t("common.contextSwitcher.rememberAsDefaultHelp")}
+            </Typography>
+          </Box>
+        }
+      />
+    </Paper>
+  );
 
   const renderBody = () => (
     <Stack spacing={2.2}>
@@ -747,6 +805,7 @@ export default function RoleSwitcherModal({
               </Box>
 
               {renderSummary({ compact: true })}
+              {renderRememberAsDefaultOption()}
             </Stack>
           ) : (
             <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
@@ -932,6 +991,7 @@ export default function RoleSwitcherModal({
 
                   <Box sx={{ mt: "auto", pt: 1.4 }}>
                     {renderSummary()}
+                    <Box sx={{ mt: 1.2 }}>{renderRememberAsDefaultOption()}</Box>
                     <Box sx={{ mt: 1.2 }}>
                       {renderFooter({ alignRight: true, insidePanel: true })}
                     </Box>
