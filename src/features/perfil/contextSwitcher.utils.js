@@ -349,7 +349,12 @@ export const normalizeContextSearchResults = (payload = {}) => ({
   ),
   empresas: getCollection(payload?.empresas, payload?.companies)
     .map((item) => normalizeSearchCompanyResult(item))
-    .filter((item) => item.empresaId),
+    .filter((item) => item.empresaId)
+    .sort((left, right) => {
+      const leftScore = left?.isCurrent ? -1 : 0;
+      const rightScore = right?.isCurrent ? -1 : 0;
+      return leftScore - rightScore;
+    }),
 });
 
 export const fetchContextSearchResults = async (query = "") => {
