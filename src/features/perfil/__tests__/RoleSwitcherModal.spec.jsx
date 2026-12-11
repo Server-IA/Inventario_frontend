@@ -6,11 +6,13 @@ import i18n from "@/i18n.js";
 import RoleSwitcherModal from "@/features/perfil/RoleSwitcherModal.jsx";
 import { ThemeToggleProvider } from "@/theme/ThemeToggleProvider.jsx";
 import {
+  fetchContextSearchResults,
   getStoredContextAssignments,
   switchSessionContext,
 } from "@/features/perfil/contextSwitcher.utils.js";
 
 vi.mock("@/features/perfil/contextSwitcher.utils.js", () => ({
+  fetchContextSearchResults: vi.fn(),
   getStoredContextAssignments: vi.fn(),
   switchSessionContext: vi.fn(),
 }));
@@ -63,6 +65,78 @@ const assignments = [
   },
 ];
 
+const buildSearchResponse = (companies = []) => ({
+  consulta: "",
+  totalEmpresas: companies.length,
+  sinResultados: companies.length === 0,
+  mensaje:
+    companies.length === 0
+      ? "No se encontraron empresas o roles que coincidan con la búsqueda."
+      : null,
+  administradorSistema: false,
+  indicativoAdministradorSistema: "",
+  empresas: companies,
+});
+
+const searchCompanies = [
+  {
+    empresaId: 1,
+    empresaNombre: "Coagrohuila Central",
+    isCurrent: true,
+    roleCount: 2,
+    roles: [
+      {
+        empresaId: 1,
+        rolId: 2,
+        rolNombre: "Administrador de Empresa",
+        rolDescripcion: "Gestiona la operación principal",
+        rolCodigo: "ADM",
+        enUso: true,
+      },
+      {
+        empresaId: 1,
+        rolId: 7,
+        rolNombre: "Operario de Campo",
+        rolDescripcion: "Ejecuta labores agrícolas",
+        rolCodigo: "OPE",
+        enUso: false,
+      },
+    ],
+  },
+  {
+    empresaId: 3,
+    empresaNombre: "Coagrohuila Norte",
+    isCurrent: false,
+    roleCount: 1,
+    roles: [
+      {
+        empresaId: 3,
+        rolId: 9,
+        rolNombre: "Auditor",
+        rolDescripcion: "Revisa el cumplimiento del proceso",
+        rolCodigo: "AUD",
+        enUso: false,
+      },
+    ],
+  },
+  {
+    empresaId: 4,
+    empresaNombre: "Café del Sur",
+    isCurrent: false,
+    roleCount: 1,
+    roles: [
+      {
+        empresaId: 4,
+        rolId: 11,
+        rolNombre: "Gestor Comercial",
+        rolDescripcion: "Gestiona ventas y cartera",
+        rolCodigo: "GCO",
+        enUso: false,
+      },
+    ],
+  },
+];
+
 describe("HU-046.3 - modal de cambio de contexto", () => {
   beforeAll(async () => {
     if (!window.matchMedia) {
@@ -85,9 +159,11 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
   beforeEach(async () => {
     localStorage.clear();
     seedSession();
+    fetchContextSearchResults.mockReset();
     getStoredContextAssignments.mockReset();
     switchSessionContext.mockReset();
     getStoredContextAssignments.mockReturnValue(assignments);
+    fetchContextSearchResults.mockResolvedValue(buildSearchResponse(searchCompanies));
     await i18n.changeLanguage("es");
   });
 
@@ -109,8 +185,8 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
   it("actualiza el resumen y el botón cuando el usuario selecciona otro contexto", async () => {
     renderModal();
 
-    fireEvent.click(screen.getByRole("button", { name: /Coagrohuila Norte/i }));
-    fireEvent.click(screen.getAllByRole("button", { name: /Auditor/i })[0]);
+    fireEvent.click(await screen.findByRole("button", { name: /Coagrohuila Norte/i }));
+    fireEvent.click((await screen.findAllByRole("button", { name: /Auditor/i }))[0]);
 
     expect(screen.getByText(/^Nuevo$/i)).toBeInTheDocument();
     expect(screen.getByText(/Coagrohuila Norte · Auditor/i)).toBeInTheDocument();
@@ -126,9 +202,9 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
 
     renderModal({ onClose, onSwitched });
 
-    fireEvent.click(screen.getByRole("button", { name: /Coagrohuila Norte/i }));
-    fireEvent.click(screen.getAllByRole("button", { name: /Auditor/i })[0]);
-    fireEvent.click(screen.getByRole("button", { name: /Cambiar a Auditor/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Coagrohuila Norte/i }));
+    fireEvent.click((await screen.findAllByRole("button", { name: /Auditor/i }))[0]);
+    fireEvent.click(await screen.findByRole("button", { name: /Cambiar a Auditor/i }));
 
     await waitFor(() => {
       expect(switchSessionContext).toHaveBeenCalledWith({
@@ -144,5 +220,113 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
 
     expect(onSwitched).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("HU-046.4 - buscar empresa o rol", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    seedSession();
+    fetchContextSearchResults.mockReset();
+    getStoredContextAssignments.mockReset();
+    switchSessionContext.mockReset();
+    getStoredContextAssignments.mockReturnValue([
+      ...assignments,
+      {
+        empresaId: 4,
+        rolId: 11,
+        empresaNombre: "Café del Sur",
+        rolNombre: "Gestor Comercial",
+        rolDescripcion: "Gestiona ventas y cartera",
+        rolCodigo: "GCO",
+      },
+    ]);
+    fetchContextSearchResults.mockImplementation(async (query = "") => {
+      const normalized = String(query || "").toLowerCase();
+
+      if (!normalized) {
+        return buildSearchResponse(searchCompanies);
+      }
+
+      if (normalized === "cafe") {
+        return buildSearchResponse([searchCompanies[2]]);
+      }
+
+      if (normalized === "auditor") {
+        return buildSearchResponse([searchCompanies[1]]);
+      }
+
+      return buildSearchResponse([]);
+    });
+    await i18n.changeLanguage("es");
+  });
+
+  it("filtra empresas por nombre sin distinguir mayúsculas ni tildes", async () => {
+    renderModal();
+
+    const searchInput = await screen.findByPlaceholderText(/Buscar empresa o rol/i);
+    fireEvent.change(searchInput, { target: { value: "CAFE" } });
+
+    await waitFor(() => {
+      expect(fetchContextSearchResults).toHaveBeenLastCalledWith("cafe");
+    });
+
+    expect(await screen.findByRole("button", { name: /Café del Sur/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Coagrohuila Central/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Coagrohuila Norte/i })).not.toBeInTheDocument();
+  });
+
+  it("muestra las empresas que tienen un rol cuyo nombre coincide con la búsqueda", async () => {
+    renderModal();
+
+    const searchInput = await screen.findByPlaceholderText(/Buscar empresa o rol/i);
+    fireEvent.change(searchInput, { target: { value: "auditor" } });
+
+    await waitFor(() => {
+      expect(fetchContextSearchResults).toHaveBeenLastCalledWith("auditor");
+    });
+
+    expect(await screen.findByRole("button", { name: /Coagrohuila Norte/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Coagrohuila Central/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Café del Sur/i })).not.toBeInTheDocument();
+  });
+
+  it("muestra un mensaje informativo cuando no hay resultados", async () => {
+    renderModal();
+
+    const searchInput = await screen.findByPlaceholderText(/Buscar empresa o rol/i);
+    fireEvent.change(searchInput, { target: { value: "sin coincidencias" } });
+
+    await waitFor(() => {
+      expect(fetchContextSearchResults).toHaveBeenLastCalledWith("sin coincidencias");
+    });
+
+    expect(
+      (await screen.findAllByText(/No se encontraron empresas o roles que coincidan con la búsqueda/i))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("restaura todas las empresas cuando se limpia la búsqueda", async () => {
+    renderModal();
+
+    const searchInput = await screen.findByPlaceholderText(/Buscar empresa o rol/i);
+    fireEvent.change(searchInput, { target: { value: "auditor" } });
+    await waitFor(() => {
+      expect(fetchContextSearchResults).toHaveBeenLastCalledWith("auditor");
+    });
+
+    expect(await screen.findByRole("button", { name: /Coagrohuila Norte/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Coagrohuila Central/i })).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: "" } });
+
+    await waitFor(() => {
+      expect(fetchContextSearchResults).toHaveBeenLastCalledWith("");
+    });
+
+    expect(await screen.findByRole("button", { name: /Coagrohuila Central/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Coagrohuila Norte/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Café del Sur/i })).toBeInTheDocument();
   });
 });
