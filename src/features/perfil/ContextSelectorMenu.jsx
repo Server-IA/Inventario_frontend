@@ -158,7 +158,7 @@ export default function ContextSelectorMenu({ compact = false }) {
 
     try {
       setSwitchingKey(key);
-      await switchSessionContext({ empresaId, rolId });
+      await switchSessionContext({ empresaId, rolId, rememberAsDefault: false });
       setMessage({
         open: true,
         severity: "success",

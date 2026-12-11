@@ -16,6 +16,9 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina remanentes del      |
  |            |         |                      | módulo activo en sesión.    |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-11 | 0.5.0   | Cesar Medina         | Persistencia de contexto    |
+ |            |         |                      | predeterminado en login.    |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module Login
@@ -36,7 +39,7 @@ import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
-import { clearSessionStorage } from "@/lib/auth.js";
+import { clearSessionStorage, persistLoginContextStatus } from "@/lib/auth.js";
 
 // === decodeJwt robusto (base64url + normalización numérica)
 const decodeJwt = (jwt = "") => {
@@ -105,7 +108,16 @@ export default function Login(props) {
 
   const persistAuth = (
     jwt,
-    { empresaId, rolId, empresaNombre, rolesByCompany, decodeJwt }
+    {
+      empresaId,
+      rolId,
+      empresaNombre,
+      rolNombre,
+      rolesByCompany,
+      decodeJwt,
+      contextoPredeterminadoAplicado,
+      contextoPredeterminadoLimpiado,
+    },
   ) => {
     const { exp, tver } = decodeJwt(jwt || "");
     const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
@@ -116,14 +128,25 @@ export default function Login(props) {
     if (empresaId != null) localStorage.setItem("empresaId", String(empresaId));
     if (rolId != null) localStorage.setItem("rolId", String(rolId));
     localStorage.setItem("rolesByCompany", JSON.stringify(rolesByCompany || []));
+    persistLoginContextStatus({
+      contextoPredeterminadoAplicado,
+      contextoPredeterminadoLimpiado,
+    });
 
-    const inferredName =
+    const inferredCompanyName =
       empresaNombre ||
       (rolesByCompany?.find(
         (r) => String(r.empresaId) === String(empresaId) && String(r.rolId) === String(rolId)
       )?.empresaNombre) ||
       "";
-    if (inferredName) localStorage.setItem("empresaNombre", inferredName);
+    const inferredRoleName =
+      rolNombre ||
+      (rolesByCompany?.find(
+        (r) => String(r.empresaId) === String(empresaId) && String(r.rolId) === String(rolId)
+      )?.rolNombre) ||
+      "";
+    if (inferredCompanyName) localStorage.setItem("empresaNombre", inferredCompanyName);
+    if (inferredRoleName) localStorage.setItem("rolNombre", inferredRoleName);
   };
 
   const handleSubmit = async (event) => {
@@ -150,12 +173,14 @@ export default function Login(props) {
 
       const {
         token,
-        empresaId, rolId, empresaNombre,
+        empresaId, rolId, empresaNombre, rolNombre,
         rolesByCompany = [],
         usuarioEstado,
         estadoUsuario,
         estado: estadoPlano,
         nombrePersona,
+        contextoPredeterminadoAplicado,
+        contextoPredeterminadoLimpiado,
       } = data || {};
 
       const { estado: estadoJwt } = decodeJwt(token || "");
@@ -177,14 +202,15 @@ export default function Login(props) {
 
       // Helper: asegurar empresa/rol cuando no vienen planos
       const ensureEmpresaRol = () => {
-        let empresaIdE = empresaId, rolIdE = rolId, empresaNombreE = empresaNombre;
+        let empresaIdE = empresaId, rolIdE = rolId, empresaNombreE = empresaNombre, rolNombreE = rolNombre;
         if ((empresaIdE == null || rolIdE == null) && rolesByCompany.length > 0) {
           const first = rolesByCompany[0];
           empresaIdE = empresaIdE ?? first?.empresaId;
           rolIdE = rolIdE ?? first?.rolId;
           empresaNombreE = empresaNombreE ?? first?.empresaNombre;
+          rolNombreE = rolNombreE ?? first?.rolNombre;
         }
-        return { empresaIdE, rolIdE, empresaNombreE };
+        return { empresaIdE, rolIdE, empresaNombreE, rolNombreE };
       };
 
 switch (estado) {
@@ -206,8 +232,17 @@ switch (estado) {
             setError(t("auth.messages.missingToken"));
             break;
         }
-        const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
+        const { empresaIdE, rolIdE, empresaNombreE, rolNombreE } = ensureEmpresaRol();
+        persistAuth(token, {
+          empresaId: empresaIdE,
+          rolId: rolIdE,
+          empresaNombre: empresaNombreE,
+          rolNombre: rolNombreE,
+          rolesByCompany,
+          decodeJwt,
+          contextoPredeterminadoAplicado,
+          contextoPredeterminadoLimpiado,
+        });
         props.setIsAuthenticated?.(true);
         navigate("/onboarding/persona", { replace: true });
         break;
@@ -218,8 +253,17 @@ switch (estado) {
             setError(t("auth.messages.missingToken"));
             break;
         }
-        const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
+        const { empresaIdE, rolIdE, empresaNombreE, rolNombreE } = ensureEmpresaRol();
+        persistAuth(token, {
+          empresaId: empresaIdE,
+          rolId: rolIdE,
+          empresaNombre: empresaNombreE,
+          rolNombre: rolNombreE,
+          rolesByCompany,
+          decodeJwt,
+          contextoPredeterminadoAplicado,
+          contextoPredeterminadoLimpiado,
+        });
         props.setIsAuthenticated?.(true);
         navigate("/onboarding/empresa", { replace: true });
         break;
@@ -233,13 +277,16 @@ switch (estado) {
             break;
         }
         // 1. Persistimos la sesión para que pueda llamar al API de cambio de contraseña
-        const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
+        const { empresaIdE, rolIdE, empresaNombreE, rolNombreE } = ensureEmpresaRol();
         persistAuth(token, { 
             empresaId: empresaIdE, 
             rolId: rolIdE, 
             empresaNombre: empresaNombreE, 
+            rolNombre: rolNombreE,
             rolesByCompany, 
-            decodeJwt 
+            decodeJwt,
+            contextoPredeterminadoAplicado,
+            contextoPredeterminadoLimpiado,
         });
       navigate("/auth/change-password-initial", { replace: true });
               break;
@@ -249,8 +296,17 @@ switch (estado) {
     case 4:
     default: { // Completo
         if (!token) { clearAuth(); setError(t("auth.messages.missingToken")); break; }
-        const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
+        const { empresaIdE, rolIdE, empresaNombreE, rolNombreE } = ensureEmpresaRol();
+        persistAuth(token, {
+          empresaId: empresaIdE,
+          rolId: rolIdE,
+          empresaNombre: empresaNombreE,
+          rolNombre: rolNombreE,
+          rolesByCompany,
+          decodeJwt,
+          contextoPredeterminadoAplicado,
+          contextoPredeterminadoLimpiado,
+        });
       props.setIsAuthenticated?.(true);
         navigate("/", { replace: true });
         break;

@@ -263,7 +263,7 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
       expect(switchSessionContext).toHaveBeenCalledWith({
         empresaId: 3,
         rolId: 9,
-        rememberAsDefault: true,
+        rememberAsDefault: false,
         contextMeta: {
           empresaNombre: "Coagrohuila Norte",
           rolNombre: "Auditor",
@@ -273,6 +273,67 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
 
     expect(onSwitched).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("permite guardar el contexto actual como predeterminado cuando el usuario marca la opción", async () => {
+    switchSessionContext.mockResolvedValue({ token: "nuevo-token" });
+
+    renderModal();
+
+    const rememberCheckbox = await screen.findByRole("checkbox", {
+      name: /Usar este contexto por defecto al iniciar sesión/i,
+    });
+    fireEvent.click(rememberCheckbox);
+
+    const confirmButton = screen.getByRole("button", {
+      name: /Guardar contexto predeterminado/i,
+    });
+
+    expect(confirmButton).toBeEnabled();
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(switchSessionContext).toHaveBeenCalledWith({
+        empresaId: 1,
+        rolId: 2,
+        rememberAsDefault: true,
+        contextMeta: {
+          empresaNombre: "Coagrohuila Central",
+          rolNombre: "Administrador de Empresa",
+        },
+      });
+    });
+  });
+
+  it("marca el cambio de contexto como predeterminado solo cuando el usuario lo solicita", async () => {
+    switchSessionContext.mockResolvedValue({ token: "nuevo-token" });
+
+    renderModal();
+
+    fireEvent.click(await screen.findByRole("button", { name: /Coagrohuila Norte/i }));
+    fireEvent.click((await screen.findAllByRole("button", { name: /Auditor/i }))[0]);
+    fireEvent.click(
+      await screen.findByRole("checkbox", {
+        name: /Usar este contexto por defecto al iniciar sesión/i,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Cambiar a Auditor y guardar como predeterminado/i,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(switchSessionContext).toHaveBeenCalledWith({
+        empresaId: 3,
+        rolId: 9,
+        rememberAsDefault: true,
+        contextMeta: {
+          empresaNombre: "Coagrohuila Norte",
+          rolNombre: "Auditor",
+        },
+      });
+    });
   });
 });
 
@@ -463,7 +524,7 @@ describe("HU-046.5 - cambiar de contexto como Administrador del Sistema", () => 
       expect(switchSessionContext).toHaveBeenCalledWith({
         empresaId: 27,
         rolId: 1,
-        rememberAsDefault: true,
+        rememberAsDefault: false,
         contextMeta: {
           empresaNombre: "Agroinsumos del Caribe",
           rolNombre: "Administrador del Sistema",

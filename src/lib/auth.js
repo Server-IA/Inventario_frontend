@@ -15,7 +15,12 @@
  | 2026-12-11 | 0.5.0   | Cesar Medina         | Centraliza la lectura del   |
  |            |         |                      | contexto activo de sesión.  |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-11 | 0.5.0   | Cesar Medina         | Persiste banderas del       |
+ |            |         |                      | contexto predeterminado.    |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
+const LOGIN_CONTEXT_STATUS_KEY = "loginContextStatus";
+
 export const hasValidToken = () => {
   const token = localStorage.getItem("token");
   const expiration = Number(localStorage.getItem("token_expiration"));
@@ -88,7 +93,45 @@ export const getActiveContextInfo = () => {
   };
 };
 
+export const persistLoginContextStatus = ({
+  contextoPredeterminadoAplicado = false,
+  contextoPredeterminadoLimpiado = false,
+} = {}) => {
+  const payload = {
+    contextoPredeterminadoAplicado: Boolean(contextoPredeterminadoAplicado),
+    contextoPredeterminadoLimpiado: Boolean(contextoPredeterminadoLimpiado),
+  };
+
+  if (!payload.contextoPredeterminadoAplicado && !payload.contextoPredeterminadoLimpiado) {
+    sessionStorage.removeItem(LOGIN_CONTEXT_STATUS_KEY);
+    return payload;
+  }
+
+  sessionStorage.setItem(LOGIN_CONTEXT_STATUS_KEY, JSON.stringify(payload));
+  return payload;
+};
+
+export const getLoginContextStatus = () => {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(LOGIN_CONTEXT_STATUS_KEY) || "{}");
+    return {
+      contextoPredeterminadoAplicado: Boolean(parsed?.contextoPredeterminadoAplicado),
+      contextoPredeterminadoLimpiado: Boolean(parsed?.contextoPredeterminadoLimpiado),
+    };
+  } catch {
+    return {
+      contextoPredeterminadoAplicado: false,
+      contextoPredeterminadoLimpiado: false,
+    };
+  }
+};
+
+export const clearLoginContextStatus = () => {
+  sessionStorage.removeItem(LOGIN_CONTEXT_STATUS_KEY);
+};
+
 export const clearSessionStorage = () => {
+  clearLoginContextStatus();
   [
     "token",
     "accessToken",
