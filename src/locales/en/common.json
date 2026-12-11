@@ -97,6 +97,7 @@
     "changeRoleSection": "Change role",
     "otherCompaniesSection": "Other companies",
     "viewAll": "See all companies and roles",
+    "selectRoleHint": "Select the role for this company",
     "withoutRole": "No role available",
     "withoutAvailableRoles": "No other roles are available in this company.",
     "withoutAvailableCompanies": "No other companies are available.",

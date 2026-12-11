@@ -9,10 +9,22 @@
  | 2026-12-11 | 0.5.0   | Cesar Medina         | Centraliza opciones y       |
  |            |         |                      | cambio de contexto rápido.  |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-11 | 0.5.0   | Cesar Medina         | Integra quick-options y     |
+ |            |         |                      | switch-context con backend. |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-import axios from "axios";
+import http from "@/lib/http.js";
+import { getActiveContextInfo, isSystemAdministratorRole } from "@/lib/auth.js";
 
-import { getActiveContextInfo } from "@/lib/auth.js";
+const AUTH_BACKEND_BASE = (import.meta.env.VITE_BACKEND_URI || "").replace(/\/api\/?$/, "");
+
+const buildAuthUrl = (path = "") => {
+  const normalizedPath = String(path || "").startsWith("/")
+    ? String(path || "")
+    : `/${String(path || "")}`;
+
+  return `${AUTH_BACKEND_BASE}${normalizedPath}`;
+};
 
 const parseRolesByCompany = () => {
   try {
@@ -34,36 +46,139 @@ const decodeJwt = (jwt = "") => {
   }
 };
 
-export const getGroupedContextOptions = () => {
-  const activeContext = getActiveContextInfo();
-  const rolesByCompany = parseRolesByCompany()
-    .map((item) => ({
-      ...item,
-      empresaId: Number(item?.empresaId),
-      rolId: Number(item?.rolId),
-      empresaNombre: item?.empresaNombre ?? "",
-      rolNombre: item?.rolNombre ?? item?.nombre ?? "",
-    }))
-    .filter((item) => Number.isFinite(item.empresaId) && Number.isFinite(item.rolId));
+const normalizeId = (value) => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+};
+
+const asText = (value = "") => String(value ?? "").trim();
+
+const getCollection = (...candidates) => {
+  const found = candidates.find((candidate) => Array.isArray(candidate));
+  return Array.isArray(found) ? found : [];
+};
+
+const normalizeRoleOption = (item = {}) => ({
+  empresaId: normalizeId(item?.empresaId ?? item?.companyId ?? item?.empresa?.id),
+  rolId: normalizeId(item?.rolId ?? item?.roleId ?? item?.rol?.id),
+  empresaNombre: asText(
+    item?.empresaNombre ??
+      item?.companyName ??
+      item?.empresa?.nombre ??
+      item?.empresa?.name,
+  ),
+  rolNombre: asText(
+    item?.rolNombre ??
+      item?.roleName ??
+      item?.rol?.nombre ??
+      item?.rol?.name ??
+      item?.nombre,
+  ),
+  rememberAsDefault:
+    item?.rememberAsDefault ?? item?.recordarComoPredeterminado ?? true,
+});
+
+const normalizeCompanyOption = (item = {}) => ({
+  empresaId: normalizeId(item?.empresaId ?? item?.companyId ?? item?.empresa?.id),
+  empresaNombre: asText(
+    item?.empresaNombre ??
+      item?.companyName ??
+      item?.empresa?.nombre ??
+      item?.empresa?.name,
+  ),
+  preferredRolId: normalizeId(
+    item?.preferredRolId ??
+      item?.rolPreferidoId ??
+      item?.suggestedRolId ??
+      item?.rolSugeridoId ??
+      item?.rolId,
+  ),
+  preferredRolNombre: asText(
+    item?.preferredRolNombre ??
+      item?.rolPreferidoNombre ??
+      item?.suggestedRolNombre ??
+      item?.rolSugeridoNombre ??
+      item?.rolNombre,
+  ),
+  shouldOpenRoleSelector: Boolean(
+    item?.shouldOpenRoleSelector ??
+      item?.debeAbrirSelectorRol ??
+      item?.requiresRoleSelection ??
+      item?.requiereSeleccionRol ??
+      false,
+  ),
+  rememberAsDefault:
+    item?.rememberAsDefault ?? item?.recordarComoPredeterminado ?? true,
+});
+
+const normalizeActiveContext = (payload = {}) => {
+  const currentContext =
+    payload?.currentContext ??
+    payload?.contextoActual ??
+    payload?.activeContext ??
+    payload?.data?.currentContext ??
+    payload?.data?.contextoActual ??
+    {};
+
+  const fallback = getActiveContextInfo();
+  const empresaId = normalizeId(
+    currentContext?.empresaId ?? currentContext?.companyId ?? fallback?.empresaId,
+  );
+  const rolId = normalizeId(
+    currentContext?.rolId ?? currentContext?.roleId ?? fallback?.rolId,
+  );
+  const empresaNombre = asText(
+    currentContext?.empresaNombre ??
+      currentContext?.companyName ??
+      fallback?.empresaNombre,
+  );
+  const rolNombre = asText(
+    currentContext?.rolNombre ??
+      currentContext?.roleName ??
+      fallback?.rolNombre,
+  );
+
+  return {
+    ...fallback,
+    empresaId: empresaId ? String(empresaId) : fallback?.empresaId ?? "",
+    rolId: rolId ? String(rolId) : fallback?.rolId ?? "",
+    empresaNombre,
+    rolNombre,
+    hasActiveContext: Boolean(empresaNombre || rolNombre),
+    isSystemAdministrator: isSystemAdministratorRole(rolNombre),
+  };
+};
+
+const buildContextGroupsFromAssignments = (assignments = [], activeContext = getActiveContextInfo()) => {
+  const normalizedAssignments = (Array.isArray(assignments) ? assignments : [])
+    .map((item) => normalizeRoleOption(item))
+    .filter((item) => item.empresaId && item.rolId);
 
   const activeEmpresaId = Number(activeContext?.empresaId || 0);
   const activeRolId = Number(activeContext?.rolId || 0);
 
-  const currentCompanyRoles = rolesByCompany
+  const currentCompanyRoles = normalizedAssignments
     .filter((item) => item.empresaId === activeEmpresaId)
     .sort((left, right) => {
       const leftScore = left.rolId === activeRolId ? -1 : 0;
       const rightScore = right.rolId === activeRolId ? -1 : 0;
-      return leftScore - rightScore || String(left.rolNombre).localeCompare(String(right.rolNombre));
+      return (
+        leftScore - rightScore ||
+        String(left.rolNombre).localeCompare(String(right.rolNombre))
+      );
     });
 
   const companiesMap = new Map();
 
-  rolesByCompany.forEach((item) => {
+  normalizedAssignments.forEach((item) => {
     const existing = companiesMap.get(item.empresaId) ?? {
       empresaId: item.empresaId,
       empresaNombre: item.empresaNombre,
       roles: [],
+      preferredRolId: null,
+      preferredRolNombre: "",
+      shouldOpenRoleSelector: false,
+      rememberAsDefault: true,
     };
 
     existing.roles.push(item);
@@ -74,16 +189,13 @@ export const getGroupedContextOptions = () => {
     .filter((item) => item.empresaId !== activeEmpresaId)
     .map((item) => {
       const preferredRole =
-        item.roles.find((role) => role.rolId === activeRolId) ??
-        item.roles[0] ??
-        {};
+        item.roles.find((role) => role.rolId === activeRolId) ?? item.roles[0] ?? {};
 
       return {
-        empresaId: item.empresaId,
-        empresaNombre: item.empresaNombre,
-        preferredRolId: preferredRole?.rolId ? Number(preferredRole.rolId) : null,
-        preferredRolNombre: preferredRole?.rolNombre ?? "",
-        roles: item.roles,
+        ...item,
+        preferredRolId: normalizeId(preferredRole?.rolId),
+        preferredRolNombre: asText(preferredRole?.rolNombre),
+        shouldOpenRoleSelector: item.roles.length > 1 && !preferredRole?.rolId,
       };
     })
     .sort((left, right) =>
@@ -95,56 +207,124 @@ export const getGroupedContextOptions = () => {
     currentCompanyRoles,
     otherCompanies,
     hasSingleContext: activeContext?.hasSingleContext ?? false,
+    source: "local-storage",
   };
 };
 
-export const switchSessionContext = async ({ empresaId, rolId }) => {
-  const token = localStorage.getItem("token");
+export const getStoredContextAssignments = () =>
+  parseRolesByCompany()
+    .map((item) => normalizeRoleOption(item))
+    .filter((item) => item.empresaId && item.rolId);
+
+export const getGroupedContextOptions = () =>
+  buildContextGroupsFromAssignments(getStoredContextAssignments(), getActiveContextInfo());
+
+export const normalizeQuickContextOptions = (payload = {}) => {
+  const activeContext = normalizeActiveContext(payload);
+  const fallbackGroups = buildContextGroupsFromAssignments(
+    getStoredContextAssignments(),
+    activeContext,
+  );
+
+  const currentCompanyRoles = getCollection(
+    payload?.availableRolesInCurrentCompany,
+    payload?.rolesDisponiblesEmpresaActual,
+    payload?.currentCompanyRoles,
+    payload?.rolesEmpresaActual,
+    payload?.data?.availableRolesInCurrentCompany,
+    payload?.data?.rolesDisponiblesEmpresaActual,
+  )
+    .map((item) => normalizeRoleOption({ ...item, empresaId: activeContext?.empresaId }))
+    .filter((item) => item.rolId);
+
+  const otherCompanies = getCollection(
+    payload?.recentCompanies,
+    payload?.empresasRecientes,
+    payload?.otherCompanies,
+    payload?.otrasEmpresas,
+    payload?.data?.recentCompanies,
+    payload?.data?.empresasRecientes,
+  )
+    .map((item) => normalizeCompanyOption(item))
+    .filter((item) => item.empresaId)
+    .slice(0, 5);
+
+  return {
+    activeContext,
+    currentCompanyRoles:
+      currentCompanyRoles.length > 0 ? currentCompanyRoles : fallbackGroups.currentCompanyRoles,
+    otherCompanies:
+      otherCompanies.length > 0 ? otherCompanies : fallbackGroups.otherCompanies.slice(0, 5),
+    hasSingleContext:
+      payload?.hasSingleContext ??
+      payload?.contextoUnico ??
+      activeContext?.hasSingleContext ??
+      fallbackGroups.hasSingleContext,
+    source: "quick-options",
+  };
+};
+
+export const fetchQuickContextOptions = async () => {
+  const { data } = await http.get(buildAuthUrl("/auth/context/quick-options"));
+  return normalizeQuickContextOptions(data);
+};
+
+const persistSessionContext = ({ token, empresaId, rolId, empresaNombre, rolNombre }) => {
   if (!token) {
+    throw new Error("Respuesta inválida del servidor (sin token).");
+  }
+
+  const { exp, tver } = decodeJwt(token);
+  const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
+
+  localStorage.setItem("token", token);
+  localStorage.setItem("token_expiration", String(expiration));
+  if (typeof tver !== "undefined") {
+    localStorage.setItem("tver", String(tver));
+  }
+  if (empresaId) localStorage.setItem("empresaId", String(empresaId));
+  if (rolId) localStorage.setItem("rolId", String(rolId));
+  if (empresaNombre) localStorage.setItem("empresaNombre", empresaNombre);
+  if (rolNombre) localStorage.setItem("rolNombre", rolNombre);
+};
+
+export const switchSessionContext = async ({
+  empresaId,
+  rolId,
+  rememberAsDefault = true,
+  contextMeta = {},
+} = {}) => {
+  if (!localStorage.getItem("token")) {
     throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
   }
 
   const payload = {
     empresaId: Number(empresaId),
     rolId: Number(rolId),
+    rememberAsDefault,
   };
 
-  const { data } = await axios.post(
-    `${import.meta.env.VITE_BACKEND_URI}/auth/switch-context`,
-    payload,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  );
-
-  const newToken = data?.token;
-  if (!newToken) {
-    throw new Error("Respuesta inválida del servidor (sin token).");
-  }
-
-  const rolesByCompany = parseRolesByCompany();
-  const selectedAssignment = rolesByCompany.find(
+  const { data } = await http.post(buildAuthUrl("/auth/switch-context"), payload);
+  const fallbackAssignment = getStoredContextAssignments().find(
     (item) =>
       Number(item?.empresaId) === payload.empresaId &&
       Number(item?.rolId) === payload.rolId,
   );
-  const { exp, tver } = decodeJwt(newToken);
-  const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
+  const returnedContext = normalizeActiveContext(data);
 
-  localStorage.setItem("token", newToken);
-  localStorage.setItem("token_expiration", String(expiration));
-  if (typeof tver !== "undefined") {
-    localStorage.setItem("tver", String(tver));
-  }
-  localStorage.setItem("empresaId", String(payload.empresaId));
-  localStorage.setItem("rolId", String(payload.rolId));
-
-  if (selectedAssignment?.empresaNombre) {
-    localStorage.setItem("empresaNombre", selectedAssignment.empresaNombre);
-  }
-  if (selectedAssignment?.rolNombre) {
-    localStorage.setItem("rolNombre", selectedAssignment.rolNombre);
-  }
+  persistSessionContext({
+    token: data?.token,
+    empresaId: payload.empresaId,
+    rolId: payload.rolId,
+    empresaNombre:
+      asText(returnedContext?.empresaNombre) ||
+      asText(contextMeta?.empresaNombre) ||
+      asText(fallbackAssignment?.empresaNombre),
+    rolNombre:
+      asText(returnedContext?.rolNombre) ||
+      asText(contextMeta?.rolNombre) ||
+      asText(fallbackAssignment?.rolNombre),
+  });
 
   window.dispatchEvent(new Event("auth:updated"));
 
