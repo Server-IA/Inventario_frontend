@@ -241,7 +241,17 @@ export default function RoleSwitcherModal({
     };
   }, [open, searchTerm, t]);
 
-  const companiesToRender = searchResponse ? searchResponse.empresas : companies;
+  const companiesToRender = useMemo(() => {
+    const sourceCompanies = searchResponse ? searchResponse.empresas : companies;
+    return [...sourceCompanies].sort((left, right) => {
+      const leftScore = left?.isCurrent ? -1 : 0;
+      const rightScore = right?.isCurrent ? -1 : 0;
+      return (
+        leftScore - rightScore ||
+        String(left?.empresaNombre ?? "").localeCompare(String(right?.empresaNombre ?? ""))
+      );
+    });
+  }, [searchResponse, companies]);
   const noSearchResults = Boolean(searchResponse?.sinResultados) || companiesToRender.length === 0;
   const searchEmptyMessage =
     searchResponse?.mensaje ||
@@ -249,6 +259,17 @@ export default function RoleSwitcherModal({
       "common.contextSwitcher.searchEmpty",
       "No se encontraron empresas o roles que coincidan con la búsqueda.",
     );
+  const systemAdminEnabled =
+    searchResponse?.administradorSistema ?? activeContext?.isSystemAdministrator ?? false;
+  const systemAdminIndicator =
+    searchResponse?.indicativoAdministradorSistema ||
+    t(
+      "common.contextSwitcher.systemAdminIndicatorDefault",
+      "Administrador del Sistema: puedes cambiar a cualquier empresa activa.",
+    );
+  const totalCompanies =
+    searchResponse?.totalEmpresas ||
+    (companiesToRender.length > 0 ? companiesToRender.length : companies.length);
 
   useEffect(() => {
     if (!open) return;
@@ -369,28 +390,35 @@ export default function RoleSwitcherModal({
         key={company.empresaId}
         sx={{
           ...cardSurfaceSx,
-          minWidth: isMobile ? 220 : "auto",
-          borderRadius: 2.2,
+          minWidth: isMobile ? 200 : "auto",
+          borderRadius: 2,
+          backgroundColor: isSelected
+            ? theme.palette.mode === "dark"
+              ? alpha(theme.palette.primary.main, 0.12)
+              : alpha(theme.palette.primary.main, 0.07)
+            : cardSurfaceSx.backgroundColor,
           boxShadow: isSelected
-            ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 18px 28px ${alpha(
-                "#000000",
-                theme.palette.mode === "dark" ? 0.3 : 0.12,
-              )}`
+            ? theme.palette.mode === "dark"
+              ? "0 10px 18px rgba(0,0,0,0.24)"
+              : "0 10px 18px rgba(17,66,50,0.12)"
             : cardSurfaceSx.boxShadow,
+          transition: "box-shadow 160ms ease, background-color 160ms ease",
         }}
       >
         <CardActionArea onClick={() => handleEmpresaClick(company.empresaId)}>
-          <CardContent sx={{ p: 1.6 }}>
+          <CardContent sx={{ p: 1 }}>
             <Stack direction="row" spacing={1} justifyContent="space-between" alignItems="flex-start">
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={800} noWrap>
+                <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: "0.84rem" }}>
                   {company.empresaNombre}
                 </Typography>
                 <Typography
                   variant="caption"
                   sx={{
                     display: "block",
-                    mt: 0.5,
+                    mt: 0.2,
+                    fontSize: "0.68rem",
+                    lineHeight: 1.25,
                     color: "text.secondary",
                   }}
                 >
@@ -402,6 +430,11 @@ export default function RoleSwitcherModal({
                   size="small"
                   label={t("common.contextSwitcher.currentBadge")}
                   sx={{
+                    height: 20,
+                    "& .MuiChip-label": {
+                      px: 0.8,
+                      fontSize: "0.68rem",
+                    },
                     fontWeight: 700,
                     color: theme.palette.primary.dark,
                     backgroundColor: alpha(theme.palette.primary.main, 0.16),
@@ -427,28 +460,38 @@ export default function RoleSwitcherModal({
         key={`${role.empresaId}-${role.rolId}`}
         sx={{
           ...cardSurfaceSx,
-          borderRadius: 2.2,
+          borderRadius: 2,
+          backgroundColor: isSelected
+            ? theme.palette.mode === "dark"
+              ? alpha(theme.palette.primary.main, 0.12)
+              : alpha(theme.palette.primary.main, 0.07)
+            : cardSurfaceSx.backgroundColor,
           boxShadow: isSelected
-            ? `0 0 0 2px ${alpha(theme.palette.primary.main, 0.92)}, 0 18px 28px ${alpha(
-                "#000000",
-                theme.palette.mode === "dark" ? 0.3 : 0.12,
-              )}`
+            ? theme.palette.mode === "dark"
+              ? "0 10px 18px rgba(0,0,0,0.24)"
+              : "0 10px 18px rgba(17,66,50,0.12)"
             : cardSurfaceSx.boxShadow,
+          transition: "box-shadow 160ms ease, background-color 160ms ease",
         }}
       >
         <CardActionArea onClick={() => handleRolClick(role.rolId)}>
-          <CardContent sx={{ p: 1.6 }}>
+          <CardContent sx={{ p: 1 }}>
             <Stack direction="row" spacing={1} justifyContent="space-between" alignItems="flex-start">
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={800} noWrap>
+                <Typography variant="body2" fontWeight={700} noWrap sx={{ fontSize: "0.84rem" }}>
                   {role.rolNombre}
                 </Typography>
                 <Typography
                   variant="caption"
                   sx={{
-                    display: "block",
-                    mt: 0.4,
+                    mt: 0.2,
+                    fontSize: "0.68rem",
+                    lineHeight: 1.25,
                     color: "text.secondary",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
                   }}
                 >
                   {role.rolDescripcion ||
@@ -459,7 +502,9 @@ export default function RoleSwitcherModal({
                     variant="caption"
                     sx={{
                       display: "block",
-                      mt: 0.5,
+                      mt: 0.25,
+                      fontSize: "0.66rem",
+                      lineHeight: 1.2,
                       color:
                         theme.palette.mode === "dark"
                           ? alpha(theme.palette.common.white, 0.72)
@@ -476,6 +521,11 @@ export default function RoleSwitcherModal({
                   size="small"
                   label={t("common.contextSwitcher.inUseBadge")}
                   sx={{
+                    height: 20,
+                    "& .MuiChip-label": {
+                      px: 0.8,
+                      fontSize: "0.68rem",
+                    },
                     fontWeight: 700,
                     color: theme.palette.primary.dark,
                     backgroundColor: alpha(theme.palette.primary.main, 0.16),
@@ -592,12 +642,52 @@ export default function RoleSwitcherModal({
                     context: currentContextLabel,
                   })}
                 </Typography>
+                {systemAdminEnabled ? (
+                  <Paper
+                    sx={{
+                      mt: 1.1,
+                      p: 1.2,
+                      borderRadius: 2.5,
+                      backgroundColor:
+                        theme.palette.mode === "dark"
+                          ? alpha(theme.palette.primary.main, 0.16)
+                          : alpha(theme.palette.primary.main, 0.10),
+                    }}
+                  >
+                    <Typography sx={sectionTitleSx}>
+                      {t("common.contextSwitcher.systemAdminBadge")}
+                    </Typography>
+                    <Typography variant="body2" fontWeight={700} sx={{ mt: 0.45 }}>
+                      {systemAdminIndicator}
+                    </Typography>
+                  </Paper>
+                ) : null}
               </Paper>
 
               <Box>
-                <Typography sx={sectionTitleSx}>
-                  {t("common.contextSwitcher.companyListTitle")}
-                </Typography>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  justifyContent="space-between"
+                >
+                  <Typography sx={sectionTitleSx}>
+                    {t("common.contextSwitcher.companyListTitle")}
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={t("common.contextSwitcher.companyCount", {
+                      count: totalCompanies,
+                    })}
+                    sx={{
+                      fontWeight: 700,
+                      backgroundColor:
+                        theme.palette.mode === "dark"
+                          ? alpha(theme.palette.common.white, 0.08)
+                          : alpha(theme.palette.primary.main, 0.10),
+                    }}
+                  />
+                </Stack>
                 {loadingSearch ? (
                   <Paper sx={{ ...cardSurfaceSx, p: 1.4, mt: 1.1 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -611,7 +701,9 @@ export default function RoleSwitcherModal({
                     sx={{
                       mt: 1.1,
                       overflowX: "auto",
-                      pb: 0.4,
+                      px: 1.2,
+                      pt: 1.2,
+                      pb: 1.2,
                     }}
                   >
                     {companiesToRender.map((company) => renderCompanyCard(company))}
@@ -629,7 +721,7 @@ export default function RoleSwitcherModal({
                 <Typography sx={sectionTitleSx}>
                   {t("common.contextSwitcher.roleListTitle")}
                 </Typography>
-                <Stack spacing={1.1} sx={{ mt: 1.1 }}>
+                <Stack spacing={1.1} sx={{ mt: 1.1, px: 1.1, pt: 1.1, pb: 1.1 }}>
                   {loadingSearch ? (
                     <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
                       <Typography variant="body2" color="text.secondary">
@@ -694,6 +786,26 @@ export default function RoleSwitcherModal({
                       context: currentContextLabel,
                     })}
                   </Typography>
+                  {systemAdminEnabled ? (
+                    <Paper
+                      sx={{
+                        ...cardSurfaceSx,
+                        mt: 1.2,
+                        p: 1.25,
+                        backgroundColor:
+                          theme.palette.mode === "dark"
+                            ? alpha(theme.palette.primary.main, 0.16)
+                            : alpha(theme.palette.primary.main, 0.10),
+                      }}
+                    >
+                      <Typography sx={sectionTitleSx}>
+                        {t("common.contextSwitcher.systemAdminBadge")}
+                      </Typography>
+                      <Typography variant="body2" fontWeight={700} sx={{ mt: 0.45 }}>
+                        {systemAdminIndicator}
+                      </Typography>
+                    </Paper>
+                  ) : null}
 
                   <TextField
                     fullWidth
@@ -712,19 +824,43 @@ export default function RoleSwitcherModal({
                     }}
                   />
 
-                  <Typography sx={{ ...sectionTitleSx, mt: 1.5 }}>
-                    {t("common.contextSwitcher.companyListTitle")}
-                  </Typography>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    sx={{ mt: 1.5 }}
+                  >
+                    <Typography sx={sectionTitleSx}>
+                      {t("common.contextSwitcher.companyListTitle")}
+                    </Typography>
+                    <Chip
+                      size="small"
+                      label={t("common.contextSwitcher.companyCount", {
+                        count: totalCompanies,
+                      })}
+                      sx={{
+                        fontWeight: 700,
+                        backgroundColor:
+                          theme.palette.mode === "dark"
+                            ? alpha(theme.palette.common.white, 0.08)
+                            : alpha(theme.palette.primary.main, 0.10),
+                      }}
+                    />
+                  </Stack>
                   <Box
                     sx={{
                       mt: 1.1,
                       flex: 1,
                       minHeight: 0,
                       overflowY: "auto",
-                      pr: 0.6,
+                      pt: 0.85,
+                      pb: 0.85,
+                      pl: 0.85,
+                      pr: 1.05,
                     }}
                   >
-                    <Stack spacing={1.1}>
+                    <Stack spacing={0.85}>
                       {loadingSearch ? (
                         <Paper sx={{ ...cardSurfaceSx, p: 1.4 }}>
                           <Typography variant="body2" color="text.secondary">
@@ -761,10 +897,13 @@ export default function RoleSwitcherModal({
                       flex: 1,
                       minHeight: 0,
                       overflowY: "auto",
-                      pr: 0.6,
+                      pt: 0.85,
+                      pb: 0.85,
+                      pl: 0.85,
+                      pr: 1.05,
                     }}
                   >
-                    <Stack spacing={1.1}>
+                    <Stack spacing={0.85}>
                       {loadingSearch ? (
                         <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
                           <Typography variant="body2" color="text.secondary">

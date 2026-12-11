@@ -137,6 +137,57 @@ const searchCompanies = [
   },
 ];
 
+const systemAdminSearchCompanies = [
+  {
+    empresaId: 1,
+    empresaNombre: "Empresa Plataforma",
+    isCurrent: true,
+    roleCount: 1,
+    roles: [
+      {
+        empresaId: 1,
+        rolId: 1,
+        rolNombre: "Administrador del Sistema",
+        rolDescripcion: "Administra la plataforma completa",
+        rolCodigo: "ROLE_ADMINISTRADOR_SISTEMA",
+        enUso: true,
+      },
+    ],
+  },
+  {
+    empresaId: 27,
+    empresaNombre: "Agroinsumos del Caribe",
+    isCurrent: false,
+    roleCount: 1,
+    roles: [
+      {
+        empresaId: 27,
+        rolId: 1,
+        rolNombre: "Administrador del Sistema",
+        rolDescripcion: "Administra la plataforma completa",
+        rolCodigo: "ROLE_ADMINISTRADOR_SISTEMA",
+        enUso: false,
+      },
+    ],
+  },
+  {
+    empresaId: 41,
+    empresaNombre: "Cultivos del Pacífico",
+    isCurrent: false,
+    roleCount: 1,
+    roles: [
+      {
+        empresaId: 41,
+        rolId: 1,
+        rolNombre: "Administrador del Sistema",
+        rolDescripcion: "Administra la plataforma completa",
+        rolCodigo: "ROLE_ADMINISTRADOR_SISTEMA",
+        enUso: false,
+      },
+    ],
+  },
+];
+
 describe("HU-046.3 - modal de cambio de contexto", () => {
   beforeAll(async () => {
     if (!window.matchMedia) {
@@ -170,7 +221,9 @@ describe("HU-046.3 - modal de cambio de contexto", () => {
   it("muestra la empresa actual primero, marca Actual y deja deshabilitado el botón si no hay cambio", async () => {
     renderModal();
 
-    expect(await screen.findByText(/Cambiar contexto/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /Coagrohuila Central/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Actual/i)).toBeInTheDocument();
     expect(screen.getByText(/En uso/i)).toBeInTheDocument();
     expect(screen.getByText(/2 roles disponibles/i)).toBeInTheDocument();
@@ -328,5 +381,118 @@ describe("HU-046.4 - buscar empresa o rol", () => {
     expect(await screen.findByRole("button", { name: /Coagrohuila Central/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Coagrohuila Norte/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Café del Sur/i })).toBeInTheDocument();
+  });
+});
+
+describe("HU-046.5 - cambiar de contexto como Administrador del Sistema", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    localStorage.setItem("token", "fake-token");
+    localStorage.setItem("token_expiration", String(Date.now() + 60_000));
+    localStorage.setItem("empresaId", "1");
+    localStorage.setItem("rolId", "1");
+    localStorage.setItem("empresaNombre", "Empresa Plataforma");
+    localStorage.setItem("rolNombre", "Administrador del Sistema");
+
+    fetchContextSearchResults.mockReset();
+    getStoredContextAssignments.mockReset();
+    switchSessionContext.mockReset();
+    getStoredContextAssignments.mockReturnValue([
+      {
+        empresaId: 1,
+        rolId: 1,
+        empresaNombre: "Empresa Plataforma",
+        rolNombre: "Administrador del Sistema",
+        rolDescripcion: "Administra la plataforma completa",
+        rolCodigo: "ROLE_ADMINISTRADOR_SISTEMA",
+      },
+    ]);
+    fetchContextSearchResults.mockResolvedValue({
+      consulta: "",
+      totalEmpresas: 3,
+      sinResultados: false,
+      mensaje: null,
+      administradorSistema: true,
+      indicativoAdministradorSistema:
+        "Administrador del Sistema: puedes cambiar a cualquier empresa activa.",
+      empresas: systemAdminSearchCompanies,
+    });
+    await i18n.changeLanguage("es");
+  });
+
+  it("muestra el indicativo de administrador y el total de empresas activas del sistema", async () => {
+    renderModal();
+
+    expect(
+      await screen.findByText(
+        /Administrador del Sistema: puedes cambiar a cualquier empresa activa/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/puedes cambiar a cualquier empresa activa/i),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/3 empresas/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("button", { name: /Agroinsumos del Caribe/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Cultivos del Pacífico/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("permite cambiar a una empresa sin asignación directa usando el rol Administrador del Sistema", async () => {
+    const onClose = vi.fn();
+    const onSwitched = vi.fn();
+    switchSessionContext.mockResolvedValue({ token: "nuevo-token" });
+
+    renderModal({ onClose, onSwitched });
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Agroinsumos del Caribe/i }),
+    );
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: /Administrador del Sistema/i }))[1],
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /Cambiar a Administrador del Sistema/i,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(switchSessionContext).toHaveBeenCalledWith({
+        empresaId: 27,
+        rolId: 1,
+        rememberAsDefault: true,
+        contextMeta: {
+          empresaNombre: "Agroinsumos del Caribe",
+          rolNombre: "Administrador del Sistema",
+        },
+      });
+    });
+
+    expect(onSwitched).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("no muestra el indicativo cuando backend informa que el usuario no es Administrador del Sistema", async () => {
+    fetchContextSearchResults.mockResolvedValue({
+      consulta: "",
+      totalEmpresas: 1,
+      sinResultados: false,
+      mensaje: null,
+      administradorSistema: false,
+      indicativoAdministradorSistema: "",
+      empresas: [systemAdminSearchCompanies[0]],
+    });
+
+    renderModal();
+
+    expect(
+      await screen.findByRole("button", { name: /Empresa Plataforma/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/puedes cambiar a cualquier empresa activa/i),
+    ).not.toBeInTheDocument();
   });
 });
