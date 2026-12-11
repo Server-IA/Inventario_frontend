@@ -1,11 +1,15 @@
-import React, { useMemo, useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback, useEffect } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   Button, Stack, Typography, Card, CardActionArea, CardMedia, CardContent,
   Grid, useTheme, Box, Paper
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import axios from "axios";
+import PropTypes from "prop-types";
+import {
+  getStoredContextAssignments,
+  switchSessionContext,
+} from "./contextSwitcher.utils.js";
 
 // Imágenes por rol (ejemplo)
 import rol_admistrador from "/images/cards/rol_admistrador.webp";
@@ -17,27 +21,14 @@ import img2 from "/images/cards/2.jpg";
 import img3 from "/images/cards/3.jpg";
 const roleImages = { 1: rol_admistrador, 2:usai_rol_sistema, 3: rol_nn, 4: rol_gerente, 5: img1, 6: img2, 7: img3 };
 
-// --- helper: decodifica payload del JWT sin librerías ---
-const decodeJwt = (jwt) => {
-  try {
-    const [, payload] = jwt.split(".");
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    return JSON.parse(json);
-  } catch {
-    return {};
-  }
-};
-
-function getRolesFromStorage() {
-  try {
-    const raw = JSON.parse(localStorage.getItem("rolesByCompany") || "[]");
-    return Array.isArray(raw) ? raw : [];
-  } catch {
-    return [];
-  }
-}
-
-export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
+export default function RoleSwitcherModal({
+  open,
+  onClose,
+  onSwitched,
+  initialEmpresaId = null,
+  initialRolId = null,
+  rememberAsDefault = true,
+}) {
   const theme = useTheme();
   const modalSurfaceSx = {
     borderRadius: 4,
@@ -62,7 +53,7 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
   };
 
   const roles = useMemo(() => {
-    const raw = getRolesFromStorage();
+    const raw = getStoredContextAssignments();
     return raw.map(r => ({
       ...r,
       empresaId: Number(r.empresaId),
@@ -84,59 +75,51 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
   const [rolId, setRolId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+
+    const normalizedEmpresaId = Number(initialEmpresaId);
+    const normalizedRolId = Number(initialRolId);
+
+    if (Number.isFinite(normalizedEmpresaId) && normalizedEmpresaId > 0) {
+      setEmpresaId(normalizedEmpresaId);
+
+      const rolesDeEmpresa = roles.filter((item) => item.empresaId === normalizedEmpresaId);
+      if (Number.isFinite(normalizedRolId) && normalizedRolId > 0) {
+        setRolId(normalizedRolId);
+      } else if (rolesDeEmpresa.length === 1) {
+        setRolId(rolesDeEmpresa[0]?.rolId ?? null);
+      } else {
+        setRolId(null);
+      }
+      return;
+    }
+
+    setEmpresaId(null);
+    setRolId(null);
+  }, [open, initialEmpresaId, initialRolId, roles]);
+
   const doSwitch = useCallback(
     async ({ empresaId: empId, rolId: rId }) => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        alert("Tu sesión expiró. Inicia sesión nuevamente.");
-        return;
-      }
-
-      const payload = { empresaId: Number(empId), rolId: Number(rId) };
-
-      const { data } = await axios.post(
-        import.meta.env.VITE_BACKEND_URI + "/auth/switch-context",
-        payload,
-        { headers: { Authorization: `Bearer ${token}` } }
+      const emp = empresas.find((item) => item.id === Number(empId));
+      const rol = roles.find(
+        (item) => item.empresaId === Number(empId) && item.rolId === Number(rId),
       );
 
-      const newToken = data?.token;
-      if (!newToken) {
-        throw new Error("Respuesta inválida del servidor (sin token).");
-      }
-
-      // --- NUEVO: usar exp y tver del JWT y limpiar antes de guardar
-      const { exp, tver } = decodeJwt(newToken); // exp en segundos
-      const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
-
-      try {
-        localStorage.removeItem("token");
-        localStorage.removeItem("token_expiration");
-        localStorage.removeItem("tver");
-        // mantenemos rolesByCompany; viene del login
-        // limpiamos nombres/contexto previos
-        localStorage.removeItem("empresaId");
-        localStorage.removeItem("rolId");
-        localStorage.removeItem("empresaNombre");
-        localStorage.removeItem("rolNombre");
-      } catch { /* no-op */ }
-
-      localStorage.setItem("token", newToken);
-      localStorage.setItem("token_expiration", String(expiration));
-      if (typeof tver !== "undefined") localStorage.setItem("tver", String(tver));
-      localStorage.setItem("empresaId", String(payload.empresaId));
-      localStorage.setItem("rolId", String(payload.rolId));
-
-      const emp = empresas.find(e => e.id === payload.empresaId);
-      if (emp) localStorage.setItem("empresaNombre", emp.nombre);
-
-      const rol = roles.find(r => r.empresaId === payload.empresaId && r.rolId === payload.rolId);
-      if (rol?.rolNombre) localStorage.setItem("rolNombre", rol.rolNombre);
+      await switchSessionContext({
+        empresaId: Number(empId),
+        rolId: Number(rId),
+        rememberAsDefault,
+        contextMeta: {
+          empresaNombre: emp?.nombre ?? "",
+          rolNombre: rol?.rolNombre ?? "",
+        },
+      });
 
       if (onSwitched) onSwitched();
       onClose();
     },
-    [empresas, roles, onSwitched, onClose]
+    [empresas, roles, onSwitched, onClose, rememberAsDefault]
   );
 
   const handleConfirm = async () => {
@@ -147,7 +130,9 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
     } catch (err) {
       const msg =
         err?.response?.data?.message ||
+        err?.response?.data?.detail ||
         err?.response?.data?.error ||
+        err?.response?.data?.mensaje ||
         err?.message ||
         "Error cambiando empresa/rol";
       console.error("switch-context error:", err?.response || err);
@@ -402,3 +387,12 @@ export default function RoleSwitcherModal({ open, onClose, onSwitched }) {
     </Dialog>
   );
 }
+
+RoleSwitcherModal.propTypes = {
+  open: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onSwitched: PropTypes.func,
+  initialEmpresaId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  initialRolId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  rememberAsDefault: PropTypes.bool,
+};

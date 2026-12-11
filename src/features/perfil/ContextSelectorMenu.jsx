@@ -29,6 +29,7 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import MessageSnackBar from "@/components/MessageSnackBar.jsx";
 import RoleSwitcherModal from "./RoleSwitcherModal.jsx";
 import {
+  fetchQuickContextOptions,
   getGroupedContextOptions,
   switchSessionContext,
 } from "./contextSwitcher.utils.js";
@@ -39,8 +40,11 @@ export default function ContextSelectorMenu({ compact = false }) {
   const theme = useTheme();
   const [anchorEl, setAnchorEl] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalInitialEmpresaId, setModalInitialEmpresaId] = useState(null);
+  const [modalInitialRolId, setModalInitialRolId] = useState(null);
   const [switchingKey, setSwitchingKey] = useState("");
   const [contextOptions, setContextOptions] = useState(() => getGroupedContextOptions());
+  const [loadingOptions, setLoadingOptions] = useState(false);
   const [message, setMessage] = useState({
     open: false,
     severity: "",
@@ -48,7 +52,19 @@ export default function ContextSelectorMenu({ compact = false }) {
   });
 
   useEffect(() => {
-    const refresh = () => setContextOptions(getGroupedContextOptions());
+    const refresh = async () => {
+      setContextOptions(getGroupedContextOptions());
+
+      try {
+        setLoadingOptions(true);
+        const freshOptions = await fetchQuickContextOptions();
+        setContextOptions(freshOptions);
+      } catch {
+        setContextOptions(getGroupedContextOptions());
+      } finally {
+        setLoadingOptions(false);
+      }
+    };
 
     refresh();
     window.addEventListener("storage", refresh);
@@ -130,6 +146,13 @@ export default function ContextSelectorMenu({ compact = false }) {
 
   const handleClose = () => setAnchorEl(null);
 
+  const openRoleSelectorModal = ({ empresaId = null, rolId = null } = {}) => {
+    setModalInitialEmpresaId(empresaId);
+    setModalInitialRolId(rolId);
+    setModalOpen(true);
+    handleClose();
+  };
+
   const handleSwitch = async ({ empresaId, rolId, label }) => {
     const key = `${empresaId}:${rolId}`;
 
@@ -165,6 +188,24 @@ export default function ContextSelectorMenu({ compact = false }) {
     } finally {
       setSwitchingKey("");
     }
+  };
+
+  const handleCompanyQuickAction = async (company) => {
+    if (!company?.empresaId) return;
+
+    if (company?.shouldOpenRoleSelector || !company?.preferredRolId) {
+      openRoleSelectorModal({
+        empresaId: company?.empresaId,
+        rolId: company?.preferredRolId,
+      });
+      return;
+    }
+
+    await handleSwitch({
+      empresaId: company.empresaId,
+      rolId: company.preferredRolId,
+      label: `${company.empresaNombre} · ${company.preferredRolNombre}`,
+    });
   };
 
   return (
@@ -329,7 +370,13 @@ export default function ContextSelectorMenu({ compact = false }) {
             >
               {t("common.contextSwitcher.changeRoleSection")}
             </ListSubheader>
-            {currentRoles.length > 0 ? (
+            {loadingOptions ? (
+              <MenuItem disabled sx={{ ...sectionCardSx, opacity: 1, py: 1.2 }}>
+                <Typography variant="body2" color="text.secondary">
+                  {t("common.labels.loading")}
+                </Typography>
+              </MenuItem>
+            ) : currentRoles.length > 0 ? (
               currentRoles.map((role) => {
                 const key = `${role.empresaId}:${role.rolId}`;
                 return (
@@ -387,20 +434,23 @@ export default function ContextSelectorMenu({ compact = false }) {
             >
               {t("common.contextSwitcher.otherCompaniesSection")}
             </ListSubheader>
-            {otherCompanies.length > 0 ? (
+            {loadingOptions ? (
+              <MenuItem disabled sx={{ ...sectionCardSx, opacity: 1, py: 1.2 }}>
+                <Typography variant="body2" color="text.secondary">
+                  {t("common.labels.loading")}
+                </Typography>
+              </MenuItem>
+            ) : otherCompanies.length > 0 ? (
               otherCompanies.map((company) => {
                 const key = `${company.empresaId}:${company.preferredRolId}`;
                 return (
                   <MenuItem
                     key={company.empresaId}
-                    disabled={!company.preferredRolId || switchingKey === key}
-                    onClick={() =>
-                      handleSwitch({
-                        empresaId: company.empresaId,
-                        rolId: company.preferredRolId,
-                        label: `${company.empresaNombre} · ${company.preferredRolNombre}`,
-                      })
+                    disabled={
+                      (!company.preferredRolId && !company.shouldOpenRoleSelector) ||
+                      switchingKey === key
                     }
+                    onClick={() => handleCompanyQuickAction(company)}
                     sx={{
                       ...sectionCardSx,
                       py: 1.2,
@@ -415,7 +465,9 @@ export default function ContextSelectorMenu({ compact = false }) {
                         {company.empresaNombre}
                       </Typography>
                       <Typography variant="caption" color="text.secondary" noWrap>
-                        {company.preferredRolNombre || t("common.contextSwitcher.withoutRole")}
+                        {company.shouldOpenRoleSelector
+                          ? t("common.contextSwitcher.selectRoleHint")
+                          : company.preferredRolNombre || t("common.contextSwitcher.withoutRole")}
                       </Typography>
                     </Box>
                   </MenuItem>
@@ -430,10 +482,7 @@ export default function ContextSelectorMenu({ compact = false }) {
             )}
 
             <MenuItem
-              onClick={() => {
-                setModalOpen(true);
-                handleClose();
-              }}
+              onClick={() => openRoleSelectorModal()}
               sx={{
                 ...sectionCardSx,
                 mt: 0.8,
@@ -467,6 +516,8 @@ export default function ContextSelectorMenu({ compact = false }) {
       <RoleSwitcherModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
+        initialEmpresaId={modalInitialEmpresaId}
+        initialRolId={modalInitialRolId}
         onSwitched={() => window.location.reload()}
       />
 
