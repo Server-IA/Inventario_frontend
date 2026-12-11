@@ -25,6 +25,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import MessageSnackBar from "@/components/MessageSnackBar.jsx";
 import { getActiveContextInfo } from "@/lib/auth.js";
 import {
+  fetchContextSearchResults,
   getStoredContextAssignments,
   switchSessionContext,
 } from "./contextSwitcher.utils.js";
@@ -144,6 +145,8 @@ export default function RoleSwitcherModal({
   const [rolId, setRolId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [loadingSearch, setLoadingSearch] = useState(false);
+  const [searchResponse, setSearchResponse] = useState(null);
   const [message, setMessage] = useState({
     open: false,
     severity: "info",
@@ -153,6 +156,7 @@ export default function RoleSwitcherModal({
   useEffect(() => {
     if (!open) return;
     setSearchTerm("");
+    setSearchResponse(null);
 
     const normalizedEmpresaId = Number(initialEmpresaId);
     const normalizedRolId = Number(initialRolId);
@@ -192,34 +196,70 @@ export default function RoleSwitcherModal({
     setRolId(null);
   }, [open, initialEmpresaId, initialRolId, companies, activeContext?.empresaId, activeContext?.rolId]);
 
-  const filteredCompanies = useMemo(() => {
+  useEffect(() => {
+    if (!open) return undefined;
+
+    let cancelled = false;
     const normalizedSearch = normalizeSearchText(searchTerm);
-    if (!normalizedSearch) return companies;
 
-    return companies.filter((company) => {
-      const companyMatch = normalizeSearchText(company?.empresaNombre).includes(normalizedSearch);
-      const roleMatch = (company?.roles ?? []).some((role) =>
-        [
-          role?.rolNombre,
-          role?.rolDescripcion,
-          role?.rolCodigo,
-        ].some((value) => normalizeSearchText(value).includes(normalizedSearch)),
-      );
+    const loadSearchResults = async () => {
+      try {
+        setLoadingSearch(true);
+        const results = await fetchContextSearchResults(normalizedSearch);
+        if (cancelled) return;
+        setSearchResponse(results);
+      } catch (error) {
+        if (cancelled) return;
+        setSearchResponse(null);
 
-      return companyMatch || roleMatch;
-    });
-  }, [companies, searchTerm]);
+        const detail =
+          error?.response?.data?.mensaje ??
+          error?.response?.data?.message ??
+          error?.response?.data?.detail ??
+          error?.message ??
+          t(
+            "common.contextSwitcher.searchError",
+            "No fue posible consultar el contexto en este momento.",
+          );
+
+        setMessage({
+          open: true,
+          severity: "error",
+          text: detail,
+        });
+      } finally {
+        if (!cancelled) {
+          setLoadingSearch(false);
+        }
+      }
+    };
+
+    loadSearchResults();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, searchTerm, t]);
+
+  const companiesToRender = searchResponse ? searchResponse.empresas : companies;
+  const noSearchResults = Boolean(searchResponse?.sinResultados) || companiesToRender.length === 0;
+  const searchEmptyMessage =
+    searchResponse?.mensaje ||
+    t(
+      "common.contextSwitcher.searchEmpty",
+      "No se encontraron empresas o roles que coincidan con la búsqueda.",
+    );
 
   useEffect(() => {
     if (!open) return;
-    if (filteredCompanies.length === 0) return;
+    if (companiesToRender.length === 0) return;
 
-    const selectedStillVisible = filteredCompanies.some(
+    const selectedStillVisible = companiesToRender.some(
       (company) => Number(company?.empresaId) === Number(empresaId),
     );
 
     if (!selectedStillVisible) {
-      const fallbackCompany = filteredCompanies[0] ?? null;
+      const fallbackCompany = companiesToRender[0] ?? null;
       const currentEmpresaId = Number(activeContext?.empresaId);
       const currentRolId = Number(activeContext?.rolId);
 
@@ -236,11 +276,11 @@ export default function RoleSwitcherModal({
         setRolId(null);
       }
     }
-  }, [open, filteredCompanies, empresaId, activeContext?.empresaId, activeContext?.rolId]);
+  }, [open, companiesToRender, empresaId, activeContext?.empresaId, activeContext?.rolId]);
 
   const selectedCompany = useMemo(
-    () => filteredCompanies.find((company) => Number(company?.empresaId) === Number(empresaId)) ?? null,
-    [filteredCompanies, empresaId],
+    () => companiesToRender.find((company) => Number(company?.empresaId) === Number(empresaId)) ?? null,
+    [companiesToRender, empresaId],
   );
 
   const selectedRole = useMemo(
@@ -259,10 +299,12 @@ export default function RoleSwitcherModal({
 
   const doSwitch = useCallback(
     async ({ empresaId: empId, rolId: rId }) => {
-      const company = companies.find((item) => Number(item?.empresaId) === Number(empId));
-      const rol = roles.find(
-        (item) => item.empresaId === Number(empId) && item.rolId === Number(rId),
-      );
+      const company =
+        companiesToRender.find((item) => Number(item?.empresaId) === Number(empId)) ??
+        companies.find((item) => Number(item?.empresaId) === Number(empId));
+      const rol =
+        company?.roles?.find((item) => Number(item?.rolId) === Number(rId)) ??
+        roles.find((item) => item.empresaId === Number(empId) && item.rolId === Number(rId));
 
       await switchSessionContext({
         empresaId: Number(empId),
@@ -277,7 +319,7 @@ export default function RoleSwitcherModal({
       if (onSwitched) onSwitched();
       onClose();
     },
-    [companies, roles, onSwitched, onClose, rememberAsDefault],
+    [companiesToRender, companies, roles, onSwitched, onClose, rememberAsDefault],
   );
 
   const handleConfirm = async () => {
@@ -309,7 +351,7 @@ export default function RoleSwitcherModal({
   const handleEmpresaClick = (eId) => {
     setEmpresaId(eId);
     const rolesDeEmpresa =
-      companies.find((company) => Number(company?.empresaId) === Number(eId))?.roles ?? [];
+      companiesToRender.find((company) => Number(company?.empresaId) === Number(eId))?.roles ?? [];
     if (rolesDeEmpresa.length === 1) {
       setRolId(rolesDeEmpresa[0].rolId);
     } else {
@@ -375,9 +417,10 @@ export default function RoleSwitcherModal({
 
   const renderRoleCard = (role) => {
     const isSelected = Number(role?.rolId) === Number(rolId);
-    const isCurrentRole =
+    const isCurrentRole = Boolean(role?.enUso) || (
       Number(role?.empresaId) === Number(activeContext?.empresaId) &&
-      Number(role?.rolId) === Number(activeContext?.rolId);
+      Number(role?.rolId) === Number(activeContext?.rolId)
+    );
 
     return (
       <Card
@@ -520,7 +563,7 @@ export default function RoleSwitcherModal({
 
   const renderBody = () => (
     <Stack spacing={2.2}>
-      {companies.length === 0 ? (
+      {companies.length === 0 && !searchResponse ? (
         <Stack
           alignItems="center"
           justifyContent="center"
@@ -555,17 +598,31 @@ export default function RoleSwitcherModal({
                 <Typography sx={sectionTitleSx}>
                   {t("common.contextSwitcher.companyListTitle")}
                 </Typography>
-                <Stack
-                  direction="row"
-                  spacing={1.2}
-                  sx={{
-                    mt: 1.1,
-                    overflowX: "auto",
-                    pb: 0.4,
-                  }}
-                >
-                  {companies.map((company) => renderCompanyCard(company))}
-                </Stack>
+                {loadingSearch ? (
+                  <Paper sx={{ ...cardSurfaceSx, p: 1.4, mt: 1.1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      {t("common.contextSwitcher.searching", "Buscando...")}
+                    </Typography>
+                  </Paper>
+                ) : companiesToRender.length > 0 ? (
+                  <Stack
+                    direction="row"
+                    spacing={1.2}
+                    sx={{
+                      mt: 1.1,
+                      overflowX: "auto",
+                      pb: 0.4,
+                    }}
+                  >
+                    {companiesToRender.map((company) => renderCompanyCard(company))}
+                  </Stack>
+                ) : (
+                  <Paper sx={{ ...cardSurfaceSx, p: 1.4, mt: 1.1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      {searchEmptyMessage}
+                    </Typography>
+                  </Paper>
+                )}
               </Box>
 
               <Box>
@@ -573,8 +630,20 @@ export default function RoleSwitcherModal({
                   {t("common.contextSwitcher.roleListTitle")}
                 </Typography>
                 <Stack spacing={1.1} sx={{ mt: 1.1 }}>
-                  {selectedCompany?.roles?.length ? (
+                  {loadingSearch ? (
+                    <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        {t("common.contextSwitcher.searching", "Buscando...")}
+                      </Typography>
+                    </Paper>
+                  ) : selectedCompany?.roles?.length ? (
                     selectedCompany.roles.map((role) => renderRoleCard(role))
+                  ) : noSearchResults ? (
+                    <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        {searchEmptyMessage}
+                      </Typography>
+                    </Paper>
                   ) : (
                     <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
                       <Typography variant="body2" color="text.secondary">
@@ -593,6 +662,7 @@ export default function RoleSwitcherModal({
                 sx={{
                   display: "grid",
                   gridTemplateColumns: "320px minmax(0, 1fr)",
+                  height: "min(68vh, 540px)",
                   minHeight: 430,
                   borderRadius: 2.6,
                   overflow: "hidden",
@@ -601,6 +671,9 @@ export default function RoleSwitcherModal({
                 <Box
                   sx={{
                     p: 1.6,
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: 0,
                     borderRight: `1px solid ${alpha(theme.palette.divider, 0.18)}`,
                   }}
                 >
@@ -642,17 +715,33 @@ export default function RoleSwitcherModal({
                   <Typography sx={{ ...sectionTitleSx, mt: 1.5 }}>
                     {t("common.contextSwitcher.companyListTitle")}
                   </Typography>
-                  <Stack spacing={1.1} sx={{ mt: 1.1 }}>
-                    {filteredCompanies.length > 0 ? (
-                      filteredCompanies.map((company) => renderCompanyCard(company))
-                    ) : (
-                      <Paper sx={{ ...cardSurfaceSx, p: 1.4 }}>
-                        <Typography variant="body2" color="text.secondary">
-                          {t("common.contextSwitcher.searchEmpty")}
-                        </Typography>
-                      </Paper>
-                    )}
-                  </Stack>
+                  <Box
+                    sx={{
+                      mt: 1.1,
+                      flex: 1,
+                      minHeight: 0,
+                      overflowY: "auto",
+                      pr: 0.6,
+                    }}
+                  >
+                    <Stack spacing={1.1}>
+                      {loadingSearch ? (
+                        <Paper sx={{ ...cardSurfaceSx, p: 1.4 }}>
+                          <Typography variant="body2" color="text.secondary">
+                            {t("common.contextSwitcher.searching", "Buscando...")}
+                          </Typography>
+                        </Paper>
+                      ) : companiesToRender.length > 0 ? (
+                        companiesToRender.map((company) => renderCompanyCard(company))
+                      ) : (
+                        <Paper sx={{ ...cardSurfaceSx, p: 1.4 }}>
+                          <Typography variant="body2" color="text.secondary">
+                            {searchEmptyMessage}
+                          </Typography>
+                        </Paper>
+                      )}
+                    </Stack>
+                  </Box>
                 </Box>
 
                 <Box
@@ -660,25 +749,47 @@ export default function RoleSwitcherModal({
                     p: 1.6,
                     display: "flex",
                     flexDirection: "column",
-                    minHeight: 430,
+                    minHeight: 0,
                   }}
                 >
                   <Typography sx={sectionTitleSx}>
                     {t("common.contextSwitcher.roleListTitle")}
                   </Typography>
-                  <Stack spacing={1.1} sx={{ mt: 1.1 }}>
-                    {selectedCompany?.roles?.length ? (
-                      selectedCompany.roles.map((role) => renderRoleCard(role))
-                    ) : (
-                      <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
-                        <Typography variant="body2" color="text.secondary">
-                          {filteredCompanies.length > 0
-                            ? t("common.contextSwitcher.selectCompanyHint")
-                            : t("common.contextSwitcher.searchEmpty")}
-                        </Typography>
-                      </Paper>
-                    )}
-                  </Stack>
+                  <Box
+                    sx={{
+                      mt: 1.1,
+                      flex: 1,
+                      minHeight: 0,
+                      overflowY: "auto",
+                      pr: 0.6,
+                    }}
+                  >
+                    <Stack spacing={1.1}>
+                      {loadingSearch ? (
+                        <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                          <Typography variant="body2" color="text.secondary">
+                            {t("common.contextSwitcher.searching", "Buscando...")}
+                          </Typography>
+                        </Paper>
+                      ) : selectedCompany?.roles?.length ? (
+                        selectedCompany.roles.map((role) => renderRoleCard(role))
+                      ) : noSearchResults ? (
+                        <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                          <Typography variant="body2" color="text.secondary">
+                            {searchEmptyMessage}
+                          </Typography>
+                        </Paper>
+                      ) : (
+                        <Paper sx={{ ...cardSurfaceSx, p: 1.6 }}>
+                          <Typography variant="body2" color="text.secondary">
+                            {companiesToRender.length > 0
+                              ? t("common.contextSwitcher.selectCompanyHint")
+                              : searchEmptyMessage}
+                          </Typography>
+                        </Paper>
+                      )}
+                    </Stack>
+                  </Box>
 
                   <Box sx={{ mt: "auto", pt: 1.4 }}>
                     {renderSummary()}

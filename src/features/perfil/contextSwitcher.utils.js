@@ -126,6 +126,57 @@ const normalizeCompanyOption = (item = {}) => ({
     item?.rememberAsDefault ?? item?.recordarComoPredeterminado ?? true,
 });
 
+const normalizeSearchRoleOption = (item = {}, company = {}) => ({
+  empresaId: normalizeId(item?.empresaId ?? company?.empresaId ?? company?.companyId),
+  rolId: normalizeId(item?.rolId ?? item?.roleId ?? item?.rol?.id),
+  rolNombre: asText(
+    item?.rolNombre ??
+      item?.roleName ??
+      item?.rol?.nombre ??
+      item?.rol?.name ??
+      item?.nombre,
+  ),
+  rolDescripcion: asText(
+    item?.rolDescripcion ??
+      item?.roleDescription ??
+      item?.descripcionRol ??
+      item?.descripcion ??
+      item?.rol?.descripcion ??
+      item?.description,
+  ),
+  rolCodigo: asText(
+    item?.rolCodigo ??
+      item?.roleCode ??
+      item?.codigoRol ??
+      item?.rol?.codigo ??
+      item?.code,
+  ),
+  enUso: Boolean(item?.enUso ?? item?.inUse ?? false),
+  coincideBusqueda: Boolean(
+    item?.coincideBusqueda ?? item?.matchesSearch ?? item?.searchMatch ?? false,
+  ),
+});
+
+const normalizeSearchCompanyResult = (item = {}) => ({
+  empresaId: normalizeId(item?.empresaId ?? item?.companyId ?? item?.empresa?.id),
+  empresaNombre: asText(
+    item?.empresaNombre ??
+      item?.companyName ??
+      item?.empresa?.nombre ??
+      item?.empresa?.name,
+  ),
+  isCurrent: Boolean(item?.actual ?? item?.isCurrent ?? false),
+  coincidePorEmpresa: Boolean(
+    item?.coincidePorEmpresa ?? item?.matchesCompany ?? item?.companyMatch ?? false,
+  ),
+  roleCount:
+    Number(item?.cantidadRolesDisponibles ?? item?.availableRoleCount ?? item?.rolesDisponibles?.length) ||
+    0,
+  roles: getCollection(item?.rolesDisponibles, item?.availableRoles, item?.roles)
+    .map((role) => normalizeSearchRoleOption(role, item))
+    .filter((role) => role.rolId),
+});
+
 const normalizeActiveContext = (payload = {}) => {
   const currentContext =
     payload?.currentContext ??
@@ -282,6 +333,34 @@ export const normalizeQuickContextOptions = (payload = {}) => {
 export const fetchQuickContextOptions = async () => {
   const { data } = await http.get(buildAuthUrl("/auth/context/quick-options"));
   return normalizeQuickContextOptions(data);
+};
+
+export const normalizeContextSearchResults = (payload = {}) => ({
+  consulta: asText(payload?.consulta ?? payload?.query),
+  totalEmpresas:
+    Number(payload?.totalEmpresas ?? payload?.totalCompanies ?? payload?.empresas?.length) || 0,
+  sinResultados: Boolean(payload?.sinResultados ?? payload?.noResults ?? false),
+  mensaje: asText(payload?.mensaje ?? payload?.message),
+  administradorSistema: Boolean(
+    payload?.administradorSistema ?? payload?.systemAdministrator ?? false,
+  ),
+  indicativoAdministradorSistema: asText(
+    payload?.indicativoAdministradorSistema ?? payload?.systemAdministratorIndicator,
+  ),
+  empresas: getCollection(payload?.empresas, payload?.companies)
+    .map((item) => normalizeSearchCompanyResult(item))
+    .filter((item) => item.empresaId),
+});
+
+export const fetchContextSearchResults = async (query = "") => {
+  const normalizedQuery = asText(query);
+  const { data } = await http.get(buildAuthUrl("/auth/context/search"), {
+    params: {
+      q: normalizedQuery,
+    },
+  });
+
+  return normalizeContextSearchResults(data);
 };
 
 const persistSessionContext = ({ token, empresaId, rolId, empresaNombre, rolNombre }) => {
