@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se agrega alias @ para soportar la nueva estructura base. |
+ | 2026-12-12 | 0.4.0   | Laura Nossa          | Se excluye .agents/** de las pruebas de Vitest. |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 import path from "node:path";
@@ -25,6 +26,6 @@ export default defineConfig(() => ({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test-setup.js"],
-    exclude: ["tests/e2e/**", "node_modules/**"],
+    exclude: ["tests/e2e/**", "node_modules/**", ".agents/**"],
   },
 }));

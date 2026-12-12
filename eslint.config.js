@@ -22,4 +22,9 @@ export default [
   },
   pluginJs.configs.recommended,
   pluginReact.configs.flat.recommended,
+  {
+    // Scripts de las skills: corren en Node, no en el navegador.
+    files: [".agents/**/*.{js,mjs,cjs}"],
+    languageOptions: { globals: { ...globals.node } },
+  },
 ];
