@@ -1,6 +1,6 @@
 ---
 name: detectar-codigo-muerto
-description: Encuentra archivos del frontend que ningún import alcanza desde la app (código muerto) y prepara su retiro seguro. Usar al pedir limpiar código, buscar archivos sin uso o huérfanos, avanzar la Fase 02 de la reestructuración, o antes de mover carpetas.
+description: Lista candidatos a código muerto del frontend (archivos que ningún import alcanza desde la app) para revisarlos uno por uno antes de proponer su retiro. Usar al pedir limpiar código, buscar archivos sin uso o huérfanos, avanzar la Fase 02 de la reestructuración, o antes de mover carpetas.
 ---
 
 # Detectar código muerto
@@ -9,19 +9,21 @@ Lee primero la guía técnica del frontend (`guia_reglas_frontend_para_desarroll
 
 ## 1. Correr el análisis
 
-Desde la raíz del repo:
+Desde la raíz del repo, con la ruta donde esté instalada la skill (en este repo, `.agents/skills/detectar-codigo-muerto`):
 
 ```bash
 node .agents/skills/detectar-codigo-muerto/scripts/detectar-codigo-muerto.mjs
 ```
 
-Opciones: `--json` para salida en JSON y `--entry src/main.jsx,src/otro.jsx` si hay más de un punto de entrada.
+El script no depende de su propia ubicación: trabaja sobre el directorio actual o sobre `--root <ruta-del-repo>`. Opciones: `--json` para salida en JSON y `--entry src/main.jsx,src/otro.jsx` si hay más de un punto de entrada. Termina con código 0 al completar el análisis y 2 si no pudo analizar. Sus pruebas se corren con `npm run test:skills`.
 
-El script recorre los imports estáticos y dinámicos desde `src/main.jsx` (incluido el alias `@/` si existe) y devuelve tres listas:
+El script recorre desde `src/main.jsx` los imports estáticos y dinámicos, `export ... from`, `require`, el alias `@/` y los patrones de `import.meta.glob` (incluidas las exclusiones con `!`). Ignora los sufijos de Vite (`?raw`, `?url`, `?inline`...) y los imports escritos dentro de comentarios. Devuelve tres listas:
 
-- Sin uso: ningún archivo de la app ni de pruebas los importa.
-- Solo los importan pruebas: el archivo vive solo porque una prueba lo usa. Si se borra, se borra también su prueba.
+- Candidatos sin imports: ningún archivo de la app ni de pruebas los importa.
+- Candidatos usados solo por pruebas: el archivo vive solo porque una prueba lo usa.
 - Pruebas con imports rotos: pruebas que apuntan a archivos que ya no existen.
+
+Todo lo que entrega son candidatos para revisión, nunca archivos seguros para borrar. Presentarlos siempre así a la persona.
 
 ## 2. Revisar cada candidato antes de borrar
 
@@ -37,10 +39,12 @@ El script trabaja con imports y no ve todo. Por cada archivo de la lista:
 - Exportaciones sin uso dentro de un archivo que sí se usa.
 - Claves de traducción sin uso en `src/locales`.
 - Imágenes de `public/` sin referencia.
+- Imports construidos con variables (`` import(`./${nombre}.jsx`) ``) o rutas que no empiezan por `.` o `@/`.
 
 ## 4. Proponer el retiro
 
-- Entregar primero la lista agrupada (carpeta o dominio) con el motivo de cada archivo y lo que quedó en duda. No borrar sin confirmación de la persona.
+- Entregar primero la lista agrupada (carpeta o dominio) como candidatos, con el motivo de cada uno y lo que quedó en duda.
+- La eliminación siempre requiere confirmación humana, archivo por archivo o grupo por grupo. Sin esa confirmación no se borra nada.
 - Al borrar: rama `fix/<referenciaTaiga>-<hu>-<descripcion>` (o la que indique el equipo) creada desde `origin/develop` actualizado, `git rm` de los archivos (con su prueba si estaba en "solo los importan pruebas"), y quitar claves huérfanas que dejen en `Navigator2.jsx` o `App.jsx`.
 - Verificar: `npm run build`, `npm test` y volver a correr el script. La lista debe quedar vacía o solo con lo que se decidió conservar.
 - Un PR por grupo pequeño de archivos, sin mezclar con cambios de funcionalidad. Commit sugerido: `refactor(<dominio>): retirar <grupo> sin uso`.
