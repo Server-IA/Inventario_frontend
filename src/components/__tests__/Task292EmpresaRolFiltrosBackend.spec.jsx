@@ -2,9 +2,9 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import axios from "../axiosConfig";
+import axios from "@/lib/http.js";
 
-vi.mock("../axiosConfig", () => ({
+vi.mock("@/lib/http.js", () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("../common/AppDataGrid.jsx", () => ({
+vi.mock("@/components/common/AppDataGrid.jsx", () => ({
   default: ({ rows = [] }) => (
     <div data-testid="mock-app-data-grid">
       {rows.map((row) => (
@@ -39,7 +39,7 @@ vi.mock("../common/AppDataGrid.jsx", () => ({
   ),
 }));
 
-vi.mock("../EmpresaRol/FormEmpresaRol.jsx", () => ({
+vi.mock("@/features/empresa-rol/EmpresaRolForm.jsx", () => ({
   default: ({ reloadData }) => (
     <button type="button" data-testid="form-reload-data" onClick={() => reloadData()}>
       Recargar desde formulario
@@ -47,12 +47,12 @@ vi.mock("../EmpresaRol/FormEmpresaRol.jsx", () => ({
   ),
 }));
 
-vi.mock("../EmpresaRol/ModalVerPermisos.jsx", () => ({
+vi.mock("@/features/empresa-rol/EmpresaRolPermissionsDialog.jsx", () => ({
   default: () => <div data-testid="mock-modal-ver-permisos" />,
 }));
 
 // Mock de CrudFilterModal para evitar renderizado y bucles de MUI Dialog en test
-vi.mock("../common/CrudFilterModal.jsx", () => ({
+vi.mock("@/components/common/CrudFilterModal.jsx", () => ({
   default: ({ open, fields = [], values = {}, onChange, onApply, onClear }) => {
     if (!open) return null;
     return (
@@ -76,7 +76,7 @@ vi.mock("../common/CrudFilterModal.jsx", () => ({
   },
 }));
 
-import EmpresaRol from "../EmpresaRol/EmpresaRol";
+import EmpresaRol from "@/features/empresa-rol/EmpresaRol.jsx";
 
 describe("Task #292 / HU-036.6 - Filtrar listado de roles por nombre y estado en backend", () => {
   const theme = createTheme({ palette: { mode: "light" } });

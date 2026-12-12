@@ -92,12 +92,13 @@ test.describe('RF-024 - Gestión de Productos (casos positivos)', () => {
   // leftovers de corridas anteriores).
   let testProductName = null;
 
-  test.beforeEach(async ({ page, request }) => {
+test.beforeEach(async ({ page, request }) => {
     await loginAsCompanyAdmin(page, request, 'producto');
     await switchCompanyRoleFromProfile(page, {
       roleName: 'ROLE_ADMINISTRADOR_EMPRESA',
     });
-    await openModuleScreen(page, 'producto', /Producto/i);
+    await openModuleScreen(page, request, 'producto', /Producto/i);
+    await setGridRowsPerPage(page, '50');
   });
 
   test('HU-024.1: visualiza listado de productos con columnas esperadas', async ({ page }) => {

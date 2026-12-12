@@ -3,6 +3,8 @@ import {
   loginAsAdmin,
   authenticateByApi,
   requireEnv,
+  fetchDashboardMenu,
+  expectDashboardRouteNotFound,
   openModuloScreen,
   selectFirstGridRow,
   fillModuloForm,
@@ -34,8 +36,8 @@ test.describe('RF-035.0 - Gestión de módulos (validaciones y errores)', () => 
     await loginAsAdmin(page, request);
   });
 
-  test('Validación UI: error cuando faltan campos obligatorios', async ({ page }) => {
-    await openModuloScreen(page);
+  test('Validación UI: error cuando faltan campos obligatorios', async ({ page, request }) => {
+    await openModuloScreen(page, request);
 
     await clickCreateModuloButton(page);
     await clickDialogButton(page, 'Guardar');
@@ -43,8 +45,8 @@ test.describe('RF-035.0 - Gestión de módulos (validaciones y errores)', () => 
     await expect(page.getByText('El nombre es obligatorio.')).toBeVisible();
   });
 
-  test('Validación UI: longitud máxima de nombre (>100)', async ({ page }) => {
-    await openModuloScreen(page);
+  test('Validación UI: longitud máxima de nombre (>100)', async ({ page, request }) => {
+    await openModuloScreen(page, request);
 
     await clickCreateModuloButton(page);
     await fillModuloForm(page, {
@@ -58,11 +60,11 @@ test.describe('RF-035.0 - Gestión de módulos (validaciones y errores)', () => 
     await expect(page.getByText('El nombre no puede superar 100 caracteres.')).toBeVisible();
   });
 
-  test('Error backend 409: módulo duplicado muestra mensaje esperado', async ({ page }) => {
+  test('Error backend 409: módulo duplicado muestra mensaje esperado', async ({ page, request }) => {
     const unique = Date.now();
     const nombre = `E2E Duplicado ${unique}`;
 
-    await openModuloScreen(page);
+    await openModuloScreen(page, request);
 
     await clickCreateModuloButton(page);
     await fillModuloForm(page, {
@@ -141,15 +143,20 @@ test.describe('RF-035.0 - Gestión de módulos (validaciones y errores)', () => 
     requireEnv('E2E_NOADMIN_EMAIL', NOADMIN_EMAIL);
     requireEnv('E2E_NOADMIN_PASSWORD', NOADMIN_PASSWORD);
 
-    await authenticateByApi(page, request, NOADMIN_EMAIL, NOADMIN_PASSWORD);
-    await page.goto('/inventario/');
+    const noAdminLogin = await authenticateByApi(page, request, NOADMIN_EMAIL, NOADMIN_PASSWORD);
+    const menuItems = await fetchDashboardMenu(request, noAdminLogin.token);
+    const hasModuloAccess = menuItems.some((section) =>
+      (section.children || []).some((item) => String(item.id ?? '').trim() === 'modulo')
+    );
 
-    const unauthorizedUiMessage = page.getByText(/Error cargando módulos|acceso denegado|forbidden/i);
-    await expect(unauthorizedUiMessage.first()).toBeVisible({ timeout: 20000 });
+    test.skip(hasModuloAccess, 'El usuario configurado en E2E_NOADMIN_* sí tiene acceso al módulo "modulo" en este ambiente.');
+
+    await page.goto('/inventario/Seguridad/modulo');
+    await expectDashboardRouteNotFound(page);
   });
 
-  test('Error autenticación 401: token inválido al editar', async ({ page }) => {
-    await openModuloScreen(page);
+  test('Error autenticación 401: token inválido al editar', async ({ page, request }) => {
+    await openModuloScreen(page, request);
 
     await selectFirstGridRow(page);
     await page.getByRole('button', { name: 'Editar' }).click();

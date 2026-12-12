@@ -6,144 +6,95 @@
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-11-06 | 0.4.0   | Cesar Medina         | Retira módulos legacy de    |
+ |            |         |                      | roles de usuario y deja     |
+ |            |         |                      | solo el módulo Usuario.     |
+ +------------+---------+----------------------+-----------------------------+
  | 2026-06-03 | 0.4.0   | Jeisson Sanchez      | Reestructuración de países. |
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Ajuste i18n del módulo.     |
  +------------+---------+----------------------+-----------------------------+
  | 2026-06-06 | 0.4.0   | Jeisson Sanchez      | Corrección texto menú.      |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-03 | 0.4.0   | Cesar Medina         | Migra almacen y marca a     |
+ |            |         |                      | src/features.               |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra localizacion          |
+ |            |         |                      | geografica a src/features.  |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido cotizacion     |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra inventario            |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra pedido                |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra orden compra          |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte pedido        |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte orden compra  |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte factura       |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte vencimiento   |
+ |            |         |                      | de producto a src/features. |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra reporte kardex        |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Kardex                |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario               |
+ |            |         |                      | a src/features.             |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-05 | 0.4.0   | Cesar Medina         | Reemplaza imports estáticos |
+ |            |         |                      | de imágenes públicas por    |
+ |            |         |                      | rutas directas para tests.  |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-06 | 0.4.0   | Cesar Medina         | Ajusta las rutas de tarjetas|
+ |            |         |                      | para respetar la base pública|
+ |            |         |                      | de la aplicación.           |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Sincroniza la selección     |
+ |            |         |                      | inicial del dashboard con   |
+ |            |         |                      | la URL activa.              |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-07 | 0.4.0   | Cesar Medina         | Retira la persistencia      |
+ |            |         |                      | transicional de módulo y    |
+ |            |         |                      | menú en localStorage.       |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import * as React from "react";
 import {
-  Divider,
   List,
   Box,
   ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Grid,
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { alpha, useTheme } from "@mui/material/styles";
 import { keyframes } from "@mui/system";
-import AccountBoxIcon from "@mui/icons-material/AccountBox";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
-import SecurityIcon from "@mui/icons-material/Security";
+import moduleRegistry from "@/routes/moduleRegistry.js";
+import { getDashboardMenuIconComponent } from "@/routes/dashboardMenuIconRegistry.js";
+import {
+  buildDashboardModulePath,
+  resolveRouteSelection,
+  toMenuKey,
+} from "@/routes/dashboardRouting.js";
 import MenuIcon from "@mui/icons-material/Menu";
-import HistoryToggleOffIcon from "@mui/icons-material/HistoryToggleOff";
-import CategoryIcon from "@mui/icons-material/Category";
-import TimelineIcon from "@mui/icons-material/Timeline";
-import VerifiedIcon from "@mui/icons-material/Verified";
-import ToggleOnIcon from "@mui/icons-material/ToggleOn";
-import FunctionsIcon from "@mui/icons-material/Functions";
-import SyncAltIcon from "@mui/icons-material/SyncAlt";
-import TuneIcon from "@mui/icons-material/Tune";
-import DonutSmallIcon from "@mui/icons-material/DonutSmall";
-import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
-import AppsIcon from "@mui/icons-material/Apps";
-import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
-import FactCheckIcon from "@mui/icons-material/FactCheck";
-import BadgeIcon from "@mui/icons-material/Badge";
-import ViewModuleIcon from "@mui/icons-material/ViewModule";
-import StraightenIcon from "@mui/icons-material/Straighten";
-import PersonPinCircleIcon from "@mui/icons-material/PersonPinCircle";
-import DevicesOtherIcon from "@mui/icons-material/DevicesOther";
-import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
-import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
-import BusinessCenterIcon from "@mui/icons-material/BusinessCenter";
-import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
-import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
-import ReceiptIcon from "@mui/icons-material/Receipt";
-import GroupWorkIcon from "@mui/icons-material/GroupWork";
-import SetMealIcon from "@mui/icons-material/SetMeal";
-import BrandingWatermarkIcon from "@mui/icons-material/BrandingWatermark";
-import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
-import PublicIcon from "@mui/icons-material/Public";
-import LanguageIcon from "@mui/icons-material/Language";
-import PersonIcon from "@mui/icons-material/Person";
-import SlideshowIcon from "@mui/icons-material/Slideshow";
-import CategoryTwoToneIcon from "@mui/icons-material/CategoryTwoTone";
-import Inventory2Icon from "@mui/icons-material/Inventory2";
-import DashboardCustomizeIcon from "@mui/icons-material/DashboardCustomize";
-import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
-import MonetizationOnIcon from "@mui/icons-material/MonetizationOn";
-import ViewComfyIcon from "@mui/icons-material/ViewComfy";
-import InventoryIcon from "@mui/icons-material/Inventory";
-import PrecisionManufacturingIcon from "@mui/icons-material/PrecisionManufacturing";
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
-import PrecisionManufacturingOutlinedIcon from "@mui/icons-material/PrecisionManufacturingOutlined";
-import DomainAddIcon from "@mui/icons-material/DomainAdd";
-import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
-import DevicesFoldIcon from "@mui/icons-material/DevicesFold";
-import ChangeCircleIcon from "@mui/icons-material/ChangeCircle";
-import EventRepeatIcon from "@mui/icons-material/EventRepeat";
-import AutoAwesomeMosaicIcon from "@mui/icons-material/AutoAwesomeMosaic";
-import ConstructionIcon from "@mui/icons-material/Construction";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import WarehouseIcon from "@mui/icons-material/Warehouse";
-import AppSettingsAltIcon from "@mui/icons-material/AppSettingsAlt";
-import ThunderstormIcon from "@mui/icons-material/Thunderstorm";
-import ChecklistIcon from "@mui/icons-material/Checklist";
-import VillaIcon from "@mui/icons-material/Villa";
-import BusinessIcon from "@mui/icons-material/Business";
-import TaskAltIcon from "@mui/icons-material/TaskAlt";
-import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
-import ConnectWithoutContactIcon from "@mui/icons-material/ConnectWithoutContact";
-import LocationCityIcon from "@mui/icons-material/LocationCity";
-import RequestPageIcon from "@mui/icons-material/RequestPage";
-import KeyIcon from "@mui/icons-material/Key";
-import AutoModeIcon from "@mui/icons-material/AutoMode";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import AssessmentIcon from "@mui/icons-material/Assessment";
-import ViewAgendaIcon from "@mui/icons-material/ViewAgenda";
-import ViewStreamIcon from "@mui/icons-material/ViewStream";
-import SwipeIcon from "@mui/icons-material/Swipe";
-import SchemaIcon from "@mui/icons-material/Schema";
-import ThermostatIcon from "@mui/icons-material/Thermostat";
-import HistoryIcon from "@mui/icons-material/History";
-import SensorsIcon from "@mui/icons-material/Sensors";
-import MapIcon from "@mui/icons-material/Map";
-import SplitscreenIcon from "@mui/icons-material/Splitscreen";
-import SpeedIcon from "@mui/icons-material/Speed";
-import WorkHistoryIcon from "@mui/icons-material/WorkHistory";
-import ViewWeekIcon from "@mui/icons-material/ViewWeek";
-import LockClockIcon from "@mui/icons-material/LockClock";
-import ListAltIcon from "@mui/icons-material/ListAlt";
-import WaterDropIcon from "@mui/icons-material/WaterDrop";
-import PriceChangeIcon from "@mui/icons-material/PriceChange";
-import SpaceDashboardIcon from "@mui/icons-material/SpaceDashboard";
-import EventSeatIcon from "@mui/icons-material/EventSeat";
-import CheckBoxIcon from "@mui/icons-material/CheckBox";
-import ListIcon from "@mui/icons-material/List";
-import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
-import SmartToyIcon from "@mui/icons-material/SmartToy";
-import WidgetsIcon from "@mui/icons-material/Widgets";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
-import PlaylistAddCheckIcon from "@mui/icons-material/PlaylistAddCheck";
-import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
-import ReorderIcon from "@mui/icons-material/Reorder";
-import ShoppingBasketIcon from "@mui/icons-material/ShoppingBasket";
-import MyLocationIcon from "@mui/icons-material/MyLocation";
-import ColorizeIcon from "@mui/icons-material/Colorize";
-import EventNoteIcon from "@mui/icons-material/EventNote";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
-import AutoGraphIcon from "@mui/icons-material/AutoGraph";
-import StackedLineChartIcon from "@mui/icons-material/StackedLineChart";
-import ChangeHistoryIcon from "@mui/icons-material/ChangeHistory";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import ViewCarouselIcon from "@mui/icons-material/ViewCarousel";
-import FactoryIcon from "@mui/icons-material/Factory";
-import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
-import modulo from "../modulo/modulos.jsx";
-
-import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 
 const APPBAR_HEIGHT = 72;
 
@@ -177,367 +128,21 @@ const bottomToSidebar = keyframes`
   }
 `;
 
-// no tocar el orden de importaciÃ³n de los componentes
-
-import axios from "../axiosConfig.js";
 import { useTranslation } from "react-i18next";
-import CategoriaEstado from "../categoriaestado/categoria_estado.jsx";
-import Persona from "../personas/Persona.jsx";
-import LocalizacionGeografica from "../localizacion_geografica/LocalizacionGeografica";
-import Presentacionproducto from "../Presentacionproducto/Presentacionproducto.jsx";
-import Produccion from "../produccion/Produccion";
-import Empresa from "../empresas/Empresa.jsx";
-import Producto from "../producto/Producto.jsx";
-import ProductoCategoria from "../producto_categoria/ProductoCategoria.jsx";
-import Almacen from "../almacen/Almacen.jsx";
-import Espacio from "../espacio/Espacio.jsx";
-import Bloque from "../bloque/Bloque.jsx";
-import Sede from "../sede/Sede.jsx";
-import Marca from "../marca/Marca.jsx";
-import Unidad from "../unidad/Unidad.jsx";
-import TipoMovimiento from "../tipo_movimiento/TipoMovimiento.jsx";
-import TipoProduccion from "../tipo_produccion/TipoProduccion.jsx";
-import Presentacion from "../Presentacion/Presentacion.jsx";
-import TipoBloque from "../tipo_bloque/Tipobloque.jsx";
-import TipoSedes from "../tipo_sede/TipoSede.jsx";
-import TipoEspacio from "../tipo_espacio/TipoEspacio.jsx";
-import Pedido from "../r_pedido/Pedido.jsx";
-import kardex from "../Kardex/kardex.jsx";
-import Rol from "../Rol/Rol.jsx";
-import TipoIdentificacion from "../TipoIdentificacion/TipoIdentificacion.jsx";
-import Proveedor from "../Proveedor/Proveedor.jsx";
-import MediaCard from "../MediaCard.jsx";
-import OrdenCompra from "../OrdenCompra/OrdenCompra.jsx";
-import Ocupacion from "../ocupacion/Ocupacion.jsx";
-import EvaluacionItem from "../Evaluacion_item/Evaluacion_item.jsx";
-import Grupo from "../Grupo/Grupo.jsx";
-import Movimineto from "../Movimiento/Movimiento.jsx";
-import Proceso from "../Proceso/Proceso.jsx";
-import Ingrediente from "../ingrediente/ingrediente.jsx";
-import Seccion from "../seccion/Seccion.jsx";
-import Subseccion from "../subseccion/subseccion.jsx";
-import TipoInventario from "../tipo_inventario/Tipo_inventario.jsx";
-import Inventario from "../Inventario/Inventario.jsx";
-import IngredientePresentacionProducto from "../IngredientePP/IngredientePP.jsx";
-import TipoEvaluacion from "../tipo-evaluacion/Tipo_evaluacion.jsx";
-import Re_pedido from "../RE_pedido/re_pv.jsx";
-import RE_kardex from "../RKardex/Rkardex.jsx";
-import RE_productoVencimiento from "../RE_pv/re_pvn.jsx";
-import RE_ordenCompra from "../RE_oc/re_oc.jsx";
-import RE_fc from "../RE_fc/re_fc.jsx";
-import TipoUnida from "../tipo_unidad/tipounidad.jsx";
-import TipoCostoIndirecto from "../Costos/TipoCostoIndirecto/TipoCostoIndirecto.jsx";
-import Estado from "../estado/estado.jsx";
-import PedidoCotizacion from "../p_cotizacion/PedidoCotizacion.jsx";
-import UsuarioRol from "../usario_rol/usariorol.jsx";
-import UsuarioRoles from "../UsuarioRoles/UsuarioRoles.jsx";
-import Usuario from "../Usuario/Usuario.jsx";
-import EmpresaRol from "../EmpresaRol/EmpresaRol.jsx";
-import Rol_usuario from "../Rol_usuario/Rol_usuario.jsx";
-// ImÃ¡genes
-import img1 from "/images/cards/1.jpg";
-import img2 from "/images/cards/2.jpg";
-import img3 from "/images/cards/3.jpg";
-import img4 from "/images/cards/4.jpg";
-import img5 from "/images/cards/5.jpg";
-import img6 from "/images/cards/6.jpg";
-import img7 from "/images/cards/7.jpg";
-import img8 from "/images/cards/8.jpg";
-import img9 from "/images/cards/9.jpg";
-import img10 from "/images/cards/10.jpg";
 
-// seguridad
-import persona from "/images/cards/persona.webp";
-import rol from "/images/cards/rol.webp";
-import tipo_identificacion from "/images/cards/tipo_identificacion.webp";
-import empresa from "/images/cards/empresa.webp";
-import tipo_evaluacion from "/images/cards/tipo_evaluacion.webp";
-// parametrizaciÃ³n
-import pais from "/images/cards/pais.webp";
-import departamento from "/images/cards/departamento.webp";
-import municipio from "/images/cards/municipio.webp";
-import tipo_sede from "/images/cards/tipo_sede.webp";
-import sede from "/images/cards/sede.webp";
-import tipo_bloque from "/images/cards/tipo_bloque.webp";
-import bloque from "/images/cards/bloque.webp";
-import grupo from "/images/cards/grupo.webp";
-import tipo_espacio from "/images/cards/tipo_espacio.webp";
-import espacio from "/images/cards/espacio.webp";
-import almacen from "/images/cards/almacen.webp";
-import seccion from "/images/cards/seccion.webp";
-import subseccion from "/images/cards/subseccion.webp";
-import tip_inventario from "/images/cards/tip_inventario.webp";
-import inventario from "/images/cards/inventario.webp";
-// inventario
-import ingredienteproductopresentacion from "/images/cards/ingredienteproductopresentacion.webp";
-import presentacion_producto from "/images/cards/presentacion_producto.webp";
-import presentacion from "/images/cards/presentacion.webp";
-import producto_categoria from "/images/cards/producto_categoria.webp";
-import marca from "/images/cards/marca.webp";
-import ingrediente from "/images/cards/ingrediente.webp";
-import tipo_produccion from "/images/cards/tipo_produccion.webp";
-import produccion from "/images/cards/produccion.webp";
-import proceso from "/images/cards/proceso.webp";
-import tipo_movimiento from "/images/cards/tipo_movimiento.webp";
-import movimiento from "/images/cards/movimiento.webp";
-import unidad from "/images/cards/unidad.webp";
-import productos from "/images/cards/productos.webp";
-import proveedor from "/images/cards/proveedor.webp";
-import pedido from "/images/cards/pedido.webp";
-import orde_compra from "/images/cards/orde_compra.webp";
-import kardexx from "/images/cards/kardexx.webp";
-import ocupacion from "/images/cards/ocupacion.webp";
-// reportes
-import r_pedidoo from "/images/cards/r_pedidoo.webp";
-import r_kardexx from "/images/cards/r_kardexx.webp";
-import r_factura from "/images/cards/r_factura.webp";
-import prodcutos_vencidos from "/images/cards/prodcutos_vencidos.webp";
-import r_orden_compra from "/images/cards/r_orden_compra.webp";
-import pedido_coti from "/images/cards/pedido_coti.webp";
-import usariorol from "/images/cards/usariorol.webp";
-import usai_rol_sistema from "/images/cards/usai_rol_sistema.webp";
-import rol_empresa from "/images/cards/rol_empresa.webp";
+export { buildPublicAssetUrl, cardImage } from "@/components/dashboard/dashboardAssets.js";
 
-import tipo_unidad from "/images/cards/tipo_unidad.webp";
-import categoria_estado from "/images/cards/categoria_estado.webp";
-import estado from "/images/cards/estado.webp";
-import { es } from "date-fns/locale";
-
-const icons = {
-  AccountBoxIcon: <AccountBoxIcon />,
-  HistoryToggleOff: <HistoryToggleOffIcon />,
-  Category: <CategoryIcon />,
-  Timeline: <TimelineIcon />,
-  Verified: <VerifiedIcon />,
-  ToggleOn: <ToggleOnIcon />,
-  Functions: <FunctionsIcon />,
-  SyncAlt: <SyncAltIcon />,
-  Tune: <TuneIcon />,
-  DonutSmall: <DonutSmallIcon />,
-  AdminPanelSettings: <AdminPanelSettingsIcon />,
-  Apps: <AppsIcon />,
-  CurrencyExchange: <CurrencyExchangeIcon />,
-  FactCheck: <FactCheckIcon />,
-  Badge: <BadgeIcon />,
-  ViewModule: <ViewModuleIcon />,
-  Straighten: <StraightenIcon />,
-  PersonPinCircle: <PersonPinCircleIcon />,
-  DevicesOther: <DevicesOtherIcon />,
-  TimelineOutlined: <TimelineOutlinedIcon />,
-  CategoryOutlined: <CategoryOutlinedIcon />,
-  BusinessCenter: <BusinessCenterIcon />,
-  ReceiptLong: <ReceiptLongIcon />,
-  RequestQuote: <RequestQuoteIcon />,
-  Receipt: <ReceiptIcon />,
-  GroupWork: <GroupWorkIcon />,
-  SetMeal: <SetMealIcon />,
-  BrandingWatermark: <BrandingWatermarkIcon />,
-  NotificationsActive: <NotificationsActiveIcon />,
-  Public: <PublicIcon />,
-  Language: <LanguageIcon />,
-  Person: <PersonIcon />,
-  Slideshow: <SlideshowIcon />,
-  CategoryTwoTone: <CategoryTwoToneIcon />,
-  Inventory2: <Inventory2Icon />,
-  DashboardCustomize: <DashboardCustomizeIcon />,
-  ViewQuilt: <ViewQuiltIcon />,
-  MonetizationOn: <MonetizationOnIcon />,
-  ViewComfy: <ViewComfyIcon />,
-  Inventory: <InventoryIcon />,
-  PrecisionManufacturing: <PrecisionManufacturingIcon />,
-  NotificationsNone: <NotificationsNoneIcon />,
-  PrecisionManufacturingOutlined: <PrecisionManufacturingOutlinedIcon />,
-  DomainAdd: <DomainAddIcon />,
-  StraightenOutlined: <StraightenOutlinedIcon />,
-  DevicesFold: <DevicesFoldIcon />,
-  ChangeCircle: <ChangeCircleIcon />,
-  EventRepeat: <EventRepeatIcon />,
-  AutoAwesomeMosaic: <AutoAwesomeMosaicIcon />,
-  Construction: <ConstructionIcon />,
-  CalendarMonth: <CalendarMonthIcon />,
-  Warehouse: <WarehouseIcon />,
-  AppSettingsAlt: <AppSettingsAltIcon />,
-  Thunderstorm: <ThunderstormIcon />,
-  Checklist: <ChecklistIcon />,
-  Villa: <VillaIcon />,
-  Business: <BusinessIcon />,
-  TaskAlt: <TaskAltIcon />,
-  BusinessCenterOutlined: <BusinessCenterOutlinedIcon />,
-  ConnectWithoutContact: <ConnectWithoutContactIcon />,
-  LocationCity: <LocationCityIcon />,
-  RequestPage: <RequestPageIcon />,
-  Key: <KeyIcon />,
-  AutoMode: <AutoModeIcon />,
-  TrendingUp: <TrendingUpIcon />,
-  LocalShipping: <LocalShippingIcon />,
-  Assessment: <AssessmentIcon />,
-  ViewAgenda: <ViewAgendaIcon />,
-  ViewStream: <ViewStreamIcon />,
-  Swipe: <SwipeIcon />,
-  Schema: <SchemaIcon />,
-  Thermostat: <ThermostatIcon />,
-  History: <HistoryIcon />,
-  Sensors: <SensorsIcon />,
-  Map: <MapIcon />,
-  Splitscreen: <SplitscreenIcon />,
-  Speed: <SpeedIcon />,
-  WorkHistory: <WorkHistoryIcon />,
-  ViewWeek: <ViewWeekIcon />,
-  LockClock: <LockClockIcon />,
-  ListAlt: <ListAltIcon />,
-  WaterDrop: <WaterDropIcon />,
-  PriceChange: <PriceChangeIcon />,
-  SpaceDashboard: <SpaceDashboardIcon />,
-  EventSeat: <EventSeatIcon />,
-  CheckBox: <CheckBoxIcon />,
-  List: <ListIcon />,
-  FormatListNumbered: <FormatListNumberedIcon />,
-  SmartToy: <SmartToyIcon />,
-  Widgets: <WidgetsIcon />,
-  Notifications: <NotificationsIcon />,
-  ShoppingCartCheckout: <ShoppingCartCheckoutIcon />,
-  PlaylistAddCheck: <PlaylistAddCheckIcon />,
-  ShoppingBag: <ShoppingBagIcon />,
-  Reorder: <ReorderIcon />,
-  ShoppingBasket: <ShoppingBasketIcon />,
-  MyLocation: <MyLocationIcon />,
-  Colorize: <ColorizeIcon />,
-  EventNote: <EventNoteIcon />,
-  PersonOutline: <PersonOutlineIcon />,
-  PeopleAlt: <PeopleAltIcon />,
-  AutoGraph: <AutoGraphIcon />,
-  StackedLineChart: <StackedLineChartIcon />,
-  ChangeHistory: <ChangeHistoryIcon />,
-  LocationOn: <LocationOnIcon />,
-  ViewCarousel: <ViewCarouselIcon />,
-  Factory: <FactoryIcon />,
-  InventoryOutlined: <InventoryOutlinedIcon />,
-  ListAltOutlined: <ListAltOutlinedIcon />,
-  Security: <SecurityIcon />,
-  Description: <DescriptionOutlinedIcon />,
-};
-
-export const components = {
-  modulo: modulo,
-  Rol_usuario: Rol_usuario,
-  EmpresaRol: EmpresaRol,
-  Usuario: Usuario,
-  UsuarioRoles: UsuarioRoles,
-  UsuarioRol: UsuarioRol,
-  PedidoCotizacion: PedidoCotizacion,
-  Estado: Estado,
-  tipoidentificacion: TipoIdentificacion,
-  roll: Rol,
-  proveedor: Proveedor,
-  localizacion_geografica: LocalizacionGeografica,
-  almacen: Almacen,
-  espacio: Espacio,
-  tipo_espacio: TipoEspacio,
-  bloque: Bloque,
-  tipo_bloque: TipoBloque,
-  tipo_sede: TipoSedes,
-  sede: Sede,
-  presentacion_producto: Presentacionproducto,
-  presentacion: Presentacion,
-  producto_categoria: ProductoCategoria,
-  producto: Producto,
-  produccion: Produccion,
-  marca: Marca,
-  unidad: Unidad,
-  tipo_evaluacion: TipoEvaluacion,
-  tipo_movimiento: TipoMovimiento,
-  tipo_produccion: TipoProduccion,
-  persona: Persona,
-  pedido: Pedido,
-  empresa: Empresa,
-  kardex: kardex,
-  media_card: MediaCard,
-  evaluacion_item: EvaluacionItem,
-  OrdenCompra: OrdenCompra,
-  Ocupacion: Ocupacion,
-  grupo: Grupo,
-  movimiento: Movimineto,
-  Proceso: Proceso,
-  ingrediente: Ingrediente,
-  seccion: Seccion,
-  subseccion: Subseccion,
-  tipo_inventario: TipoInventario,
-  Inventario: Inventario,
-  IngredientePresentacionProducto: IngredientePresentacionProducto,
-  RE_pedido: Re_pedido,
-  RE_kardex: RE_kardex,
-  RE_pv: RE_productoVencimiento,
-  RE_oc: RE_ordenCompra,
-  RE_fc: RE_fc,
-  tipo_unidad: TipoUnida,
-  "tipo-costo-indirecto": TipoCostoIndirecto,
-  CategoriaEstado: CategoriaEstado,
-  rol: Rol,
-};
-
-const moduleImages = {
-  EmpresaRol: rol_empresa,
-  Usuario: persona,
-  UsuarioRoles: usai_rol_sistema,
-  UsuarioRol: usariorol,
-  PedidoCotizacion: pedido_coti,
-  persona,
-  rol,
-  tipoidentificacion: tipo_identificacion,
-  tipo_evaluacion,
-  empresa,
-  localizacion_geografica: pais,
-  grupo,
-  tipo_sede,
-  sede,
-  tipo_bloque,
-  bloque,
-  tipo_espacio,
-  espacio,
-  almacen,
-  seccion: seccion,
-  subseccion: subseccion,
-  tipo_inventario: tip_inventario,
-  Inventario: inventario,
-  IngredientePresentacionProducto: ingredienteproductopresentacion,
-  presentacion_producto,
-  presentacion,
-  producto_categoria,
-  marca,
-  ingrediente: ingrediente,
-  tipo_produccion,
-  produccion,
-  Proceso: proceso,
-  tipo_movimiento,
-  movimiento: movimiento,
-  unidad,
-  producto: productos,
-  proveedor,
-  r_pedido: pedido,
-  OrdenCompra: orde_compra,
-  kardex: kardexx,
-  Ocupacion: ocupacion,
-  RE_pedido: r_pedidoo,
-  RE_kardex: r_kardexx,
-  RE_pv: prodcutos_vencidos,
-  RE_oc: r_orden_compra,
-  RE_fc: r_factura,
-  media_card: img7,
-  evaluacion_item: img2,
-  pedido: pedido,
-  tipo_unidad: tipo_unidad,
-  CategoriaEstado: categoria_estado,
-  Estado: estado,
-};
+const components = moduleRegistry;
 
 export default function Navigator2({
-  setCurrentModuleItem,
+  menuItems = [],
   setMenuOpen,
   isAuthenticated,
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobileView = useMediaQuery(theme.breakpoints.down("sm"));
+  const location = useLocation();
   const navigate = useNavigate();
   const isDark = theme.palette.mode === "dark";
   const [navAnimation, setNavAnimation] = React.useState("none");
@@ -562,178 +167,71 @@ export default function Navigator2({
 
   const selectedBar = theme.palette.primary.main;
 
-  const tileBorder = alpha(
-    isDark ? "#FFFFFF" : theme.palette.primary.main,
-    isDark ? 0.12 : 0.28,
-  );
-
-  const tileOverlayFrom = alpha("#000", isDark ? 0.05 : 0);
-  const tileOverlayTo = alpha("#000", isDark ? 0.65 : 0.55);
-
-  const tileTitleColor = isDark
-    ? alpha("#fff", 0.95)
-    : theme.palette.common.white;
-
-  const tileTitleShadow = isDark
-    ? "0 1px 2px rgba(0,0,0,.85)"
-    : "0 1px 2px rgba(0,0,0,.45)";
-
-  const tileIconBg = isDark
-    ? alpha(theme.palette.primary.light, 0.22)
-    : alpha("#fff", 0.75);
-
-  const tileIconFg = isDark ? "#fff" : theme.palette.primary.dark;
-
   // ===== HELPERS =====
-  const toKey = (x) => String(x ?? "").trim();
-  const normalizeTipo = (t) => (t === "movil" ? "movil" : "web");
-  const renderComponent = (key) => {
-    const Component = components[key];
-    setCurrentModuleItem(Component ? <Component /> : null);
-  };
+  const toKey = toMenuKey;
 
-  const renderSubmenu = (children, parentMenuId) => {
-    const uniqueChildren = children.filter(
-      (item, index, self) => index === self.findIndex((t) => t.id === item.id),
-    );
-
-    return (
-      <Box
-        sx={{
-          bgcolor: (t) =>
-            t.palette.mode === "dark" ? "transparent" : "#e7f6f7",
-          borderRadius: 3,
-          p: { xs: 2, md: 3 },
-        }}
-      >
-        <Grid container spacing={2.5}>
-          {uniqueChildren.map(({ id, text, icon }) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={id}>
-              <Box
-                onClick={() => handleSubMenuClick(id, parentMenuId)}
-                sx={{
-                  position: "relative",
-                  height: 190,
-                  borderRadius: 3,
-                  overflow: "hidden",
-                  cursor: "pointer",
-                  transition: "transform .2s ease",
-                  "&:hover": { transform: "translateY(-2px)" },
-                  "&:before": {
-                    content: '""',
-                    position: "absolute",
-                    inset: 0,
-                    borderRadius: 3,
-                    border: `2px solid ${tileBorder}`,
-                    pointerEvents: "none",
-                  },
-                }}
-              >
-                <Box
-                  component="img"
-                  src={moduleImages[id] || img1}
-                  sx={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                  }}
-                />
-
-                <Box
-                  sx={{
-                    position: "absolute",
-                    inset: 0,
-                    background: `linear-gradient(180deg, ${tileOverlayFrom} 45%, ${tileOverlayTo} 100%)`,
-                  }}
-                />
-
-                <Box
-                  sx={{
-                    position: "absolute",
-                    left: 12,
-                    right: 12,
-                    bottom: 12,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: "50%",
-                      display: "grid",
-                      placeItems: "center",
-                      bgcolor: tileIconBg,
-                      color: tileIconFg,
-                    }}
-                  >
-                    {icons[icon] || <AppsIcon />}
-                  </Box>
-
-                  <Typography
-                    variant="subtitle1"
-                    sx={{
-                      fontWeight: 800,
-                      color: tileTitleColor,
-                      textShadow: tileTitleShadow,
-                      overflow: "hidden",
-                      whiteSpace: "nowrap",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {t(text)}
-                  </Typography>
-                </Box>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
-      </Box>
-    );
-  };
+  const openModuleRoute = React.useCallback(
+    (key, parentMenuId, options) => {
+      navigate(buildDashboardModulePath(key, parentMenuId), options);
+    },
+    [navigate],
+  );
 
   // ===== ESTADOS =====
-  const [menuItems, setMenuItems] = React.useState([]);
   const [selectedMenu, setSelectedMenu] = React.useState(null);
-  const [tipoAplicacion, setTipoAplicacion] = React.useState(() =>
-    normalizeTipo(localStorage.getItem("tipoAplicacion") || "web"),
-  );
   const [open, setOpen] = React.useState(() =>
     JSON.parse(localStorage.getItem("sidebarOpen") ?? "true"),
+  );
+
+  const applyResolvedSelection = React.useCallback(
+    (items, resolvedSelection) => {
+      if (!resolvedSelection) {
+        setSelectedMenu(null);
+        return false;
+      }
+
+      setSelectedMenu(resolvedSelection.selectedMenu);
+
+      if (resolvedSelection.showSubmenu) {
+        const menuToOpen = items.find(
+          (item) => toKey(item.id) === resolvedSelection.parentMenuId,
+        );
+
+        if (!menuToOpen?.children?.length) {
+          return false;
+        }
+
+        return true;
+      }
+
+      if (!resolvedSelection.activeModule || !components[resolvedSelection.activeModule]) {
+        return false;
+      }
+
+      return true;
+    },
+    [],
   );
 
   // ===== HANDLERS =====
   const handleMenuClick = (menuId) => {
     const key = toKey(menuId);
 
-    localStorage.setItem("activeMenu", key);
-    localStorage.removeItem("activeModule");
-
     setSelectedMenu(key);
-    navigate(`/${key}`);
-
     const menu = menuItems.find((item) => toKey(item.id) === key);
 
     if (menu?.children?.length) {
-      setCurrentModuleItem(renderSubmenu(menu.children, key));
+      navigate(`/${key}`);
     } else {
-      localStorage.setItem("activeModule", key);
-      renderComponent(key);
+      openModuleRoute(key, key);
     }
   };
 
   const handleSubMenuClick = (subMenuId, parentMenuId) => {
     const key = toKey(subMenuId);
 
-    localStorage.setItem("activeModule", key);
     setSelectedMenu(toKey(parentMenuId));
-
-    navigate(`/${key}`);
-    renderComponent(key);
+    openModuleRoute(key, parentMenuId);
   };
 
   const toggleDrawer = () => {
@@ -759,105 +257,27 @@ export default function Navigator2({
   }, [isMobileView]);
 
   React.useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || menuItems.length === 0) return;
 
-    const tipo = normalizeTipo(tipoAplicacion);
-    localStorage.setItem("tipoAplicacion", tipo);
+    const resolvedFromPath = resolveRouteSelection(menuItems, location.pathname);
+    if (!applyResolvedSelection(menuItems, resolvedFromPath)) {
+      setSelectedMenu(null);
+    }
+  }, [
+    applyResolvedSelection,
+    isAuthenticated,
+    location.pathname,
+    menuItems,
+  ]);
 
-    axios
-      .get("/v2/menu", { params: { tipoAplicacion: tipo } })
-      .then(({ data }) => {
-        const adapted = (Array.isArray(data) ? data : []).map((ss) => ({
-          id: ss.nombre,
-          text: ss.nombre,
-          icon: ss.icono,
-          children: (ss.modulos ?? []).map((m) => ({
-            id: m.id,
-            text: m.nombre,
-            icon: m.icono,
-            url: m.url,
-          })),
-        }));
+  React.useEffect(() => {
+    if (!isAuthenticated || menuItems.length === 0) {
+      return;
+    }
 
-        const segIndex = adapted.findIndex((m) => toKey(m.id) === "Seguridad");
-        if (segIndex !== -1) {
-          const children = adapted[segIndex].children || [];
-          const exists = children.some((c) => toKey(c.id) === "Usuario");
-          if (!exists) {
-            children.push({
-              id: "Usuario",
-              text: "Usuario",
-              icon: "PersonOutline",
-              url: "/api/v1/usuario",
-            });
-            adapted[segIndex] = { ...adapted[segIndex], children };
-          }
-        }
-
-        // --- MANUALLY INJECT LOCALIZACION GEOGRAFICA AND REMOVE OLD MODULES ---
-        adapted.forEach((cat) => {
-          if (cat.children) {
-            cat.children = cat.children.filter(
-              (c) =>
-                !["pais", "departamento", "municipio"].includes(
-                  toKey(c.id).toLowerCase(),
-                ),
-            );
-          }
-        });
-
-        const paramIndex = adapted.findIndex((m) =>
-          toKey(m.id).toLowerCase().includes("parametrizaci"),
-        );
-        if (paramIndex !== -1) {
-          const hasLocalizacion = adapted[paramIndex].children.some(
-            (c) => toKey(c.id) === "localizacion_geografica",
-          );
-          if (!hasLocalizacion) {
-            adapted[paramIndex].children.push({
-              id: "localizacion_geografica",
-              text: "localizacionGeografica.menuTitle",
-              icon: "Public",
-              url: "/api/v1/localizacion_geografica",
-            });
-          } else {
-            adapted[paramIndex].children = adapted[paramIndex].children.map(
-              (child) =>
-                toKey(child.id) === "localizacion_geografica"
-                  ? { ...child, text: "localizacionGeografica.menuTitle" }
-                  : child,
-            );
-          }
-        }
-        // ----------------------------------------------------------------------
-
-        setMenuItems(adapted);
-
-        const savedModule = localStorage.getItem("activeModule");
-        const savedMenu = localStorage.getItem("activeMenu");
-
-        if (savedModule && components[savedModule]) {
-          renderComponent(savedModule);
-          return;
-        }
-
-        const menuToOpen =
-          adapted.find((m) => toKey(m.id) === toKey(savedMenu)) || adapted[0];
-
-        if (!menuToOpen) return;
-
-        setSelectedMenu(toKey(menuToOpen.id));
-
-        if (menuToOpen.children?.length) {
-          setCurrentModuleItem(
-            renderSubmenu(menuToOpen.children, menuToOpen.id),
-          );
-        } else {
-          renderComponent(toKey(menuToOpen.id));
-        }
-      })
-      .catch(console.error);
-  }, [isAuthenticated, tipoAplicacion]);
+    const resolvedFromPath = resolveRouteSelection(menuItems, location.pathname);
+    applyResolvedSelection(menuItems, resolvedFromPath);
+  }, [applyResolvedSelection, isAuthenticated, location.pathname, menuItems]);
 
   if (!isAuthenticated) return null;
 
@@ -922,6 +342,7 @@ export default function Navigator2({
         {menuItems.map(({ id, text, icon }) => {
           const key = toKey(id);
           const selected = selectedMenu === key;
+          const MenuIconComponent = getDashboardMenuIconComponent(icon);
 
           return (
             <ListItem
@@ -980,7 +401,7 @@ export default function Navigator2({
                     justifyContent: "center",
                   }}
                 >
-                  {icons[icon] || <AppsIcon />}
+                    <MenuIconComponent />
                 </ListItemIcon>
 
                 {open && (

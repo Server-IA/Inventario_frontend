@@ -16,7 +16,7 @@ test.describe('RF-036 - Empresa Rol (admin empresa) validaciones', () => {
   test.beforeEach(async ({ page, request }) => {
     await loginAsCompanyAdmin(page, request, 'EmpresaRol');
     await switchCompanyRoleFromProfile(page, { roleName: 'ROLE_ADMINISTRADOR_EMPRESA' });
-    await openModuleScreen(page, 'EmpresaRol', /Roles de Empresa/i);
+    await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
   });
 
   test('ERAV-01: guardar sin rol seleccionado muestra validación', async ({ page }) => {

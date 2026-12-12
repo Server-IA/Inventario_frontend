@@ -1,8 +1,10 @@
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+
+const navigateMock = vi.fn();
 
 // Mock the axiosConfig module that ForgotPassword uses
 vi.mock("../components/axiosConfig", () => ({
@@ -11,22 +13,39 @@ vi.mock("../components/axiosConfig", () => ({
   },
 }));
 
-// Mock the Login component since ForgotPassword imports it for navigation
-vi.mock("../components/Login", () => ({
-  default: () => <div data-testid="mock-login">Login Component</div>,
-}));
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return {
+    ...actual,
+    useNavigate: () => navigateMock,
+  };
+});
 
-import ForgotPassword from "../ForgotPassword";
+import ForgotPassword from "../features/seguridad/ForgotPassword.jsx";
 
 describe("ForgotPassword", () => {
-  const setCurrentModule = vi.fn();
+  beforeAll(async () => {
+    const { i18nReady } = await import("../i18n.js");
+    await i18nReady;
+  });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    navigateMock.mockReset();
+    localStorage.setItem("preferredLanguage", "es");
+
+    const { default: i18n } = await import("../i18n.js");
+    await i18n.changeLanguage("es");
+  });
+
+  afterEach(async () => {
+    const { default: i18n } = await import("../i18n.js");
+    localStorage.setItem("preferredLanguage", "es");
+    await i18n.changeLanguage("es");
   });
 
   it("renders the form with title, email field, submit button, and back link", () => {
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     expect(
       screen.getByRole("heading", { name: /recupera tu contraseña/i })
@@ -45,7 +64,7 @@ describe("ForgotPassword", () => {
 
   it("shows validation error when submitting with invalid email", async () => {
     const user = userEvent.setup();
-    const { container } = render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    const { container } = render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "not-an-email");
@@ -62,7 +81,7 @@ describe("ForgotPassword", () => {
   });
 
   it("shows validation error when submitting with empty email", async () => {
-    const { container } = render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    const { container } = render(<ForgotPassword />);
 
     // MUI Box component="form" doesn't expose role="form" — use DOM query
     const form = container.querySelector("form");
@@ -81,7 +100,7 @@ describe("ForgotPassword", () => {
     mockedAxios.post.mockResolvedValueOnce({ data: {} });
 
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "test@example.com");
@@ -101,7 +120,7 @@ describe("ForgotPassword", () => {
     });
 
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "unknown@example.com");
@@ -114,17 +133,13 @@ describe("ForgotPassword", () => {
     });
   });
 
-  it("calls setCurrentModule with Login when clicking 'Volver a iniciar sesión'", async () => {
+  it("navigates to login when clicking 'Volver a iniciar sesión'", async () => {
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     await user.click(screen.getByRole("button", { name: /volver a iniciar sesión/i }));
 
-    expect(setCurrentModule).toHaveBeenCalledTimes(1);
-    // The callback receives a JSX element — verify it's a React element
-    const calledArg = setCurrentModule.mock.calls[0][0];
-    expect(calledArg).toBeTruthy();
-    expect(calledArg.type.name || calledArg.type.displayName || calledArg.type).toBeTruthy();
+    expect(navigateMock).toHaveBeenCalledWith("/login");
   });
 
   it("disables the submit button while sending", async () => {
@@ -137,7 +152,7 @@ describe("ForgotPassword", () => {
     mockedAxios.post.mockReturnValueOnce(postPromise);
 
     const user = userEvent.setup();
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     const emailInput = screen.getByLabelText(/correo electrónico/i);
     await user.type(emailInput, "test@example.com");
@@ -164,7 +179,7 @@ describe("ForgotPassword", () => {
 
     render(
       <ThemeProvider theme={darkTheme}>
-        <ForgotPassword setCurrentModule={setCurrentModule} />
+        <ForgotPassword />
       </ThemeProvider>
     );
 
@@ -178,7 +193,7 @@ describe("ForgotPassword", () => {
     const { default: i18n } = await import("../i18n.js");
     await i18n.changeLanguage("en");
 
-    render(<ForgotPassword setCurrentModule={setCurrentModule} />);
+    render(<ForgotPassword />);
 
     expect(
       screen.getByRole("heading", { name: /reset your password/i })
