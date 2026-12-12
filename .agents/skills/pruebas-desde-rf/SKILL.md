@@ -11,7 +11,11 @@ Lee primero la guía técnica del frontend (`guia_reglas_frontend_para_desarroll
 
 Los RF están en el repo `documentacion_inventario`, carpeta `documentacion/requerimientos/` (`RF-XXX - <Nombre>.docx`). Cada HU trae un bloque "Criterios de aceptación (Given / When / Then)".
 
-Para leer el .docx, usar la herramienta disponible: `pandoc "<archivo>.docx" -t plain`, o `npx -y mammoth "<archivo>.docx" --output-format=markdown`. Si ninguna está disponible, pedir a la persona que pegue la sección de la HU.
+Para leer el .docx, en este orden:
+
+1. Comprobar si ya hay una herramienta instalada, sin instalar nada: `pandoc --version` o `npx --no-install mammoth --version`. Si alguna responde, usarla (`pandoc "<archivo>.docx" -t plain` o `npx --no-install mammoth "<archivo>.docx" --output-format=markdown`).
+2. Si no hay ninguna, decirle a la persona qué falta y ofrecer dos opciones: que pegue el texto de la HU en la conversación, o autorizar la instalación de mammoth en una versión fijada.
+3. Solo con autorización explícita, usar la versión fijada sin aceptar la instalación de forma automática: `npx mammoth@1.13.0 "<archivo>.docx" --output-format=markdown`. Nunca usar `npx -y` ni una versión sin fijar.
 
 Hacer una tabla con: HU, escenario, Given, When, Then.
 
@@ -31,7 +35,7 @@ Si un criterio no tiene efecto visible en el frontend, anotarlo como "solo backe
 ## 3. Elegir el tipo de prueba
 
 - Unitaria (Vitest + Testing Library): validaciones, armado de parámetros, mensajes, estados de botones, manejo de respuestas simuladas. Es la opción por defecto.
-- E2E (Playwright): flujos completos contra el backend de desarrollo (crear, editar, listar con filtros). Solo para los caminos principales de la HU.
+- E2E (Playwright): flujos completos (crear, editar, listar con filtros). Solo para los caminos principales de la HU. Escribirlas no implica ejecutarlas: ver la sección 5.
 
 ## 4. Escribir las pruebas siguiendo el repo
 
@@ -50,5 +54,12 @@ E2E, en `tests/e2e/`, nombre `<dominio>.rf-XXX.spec.js` (casos positivos) y `<do
 
 - Las pruebas escritas.
 - Una tabla de trazabilidad: criterio del RF → prueba que lo cubre (o "solo backend" / "pendiente" con el motivo).
-- Correr `npm test` (y `npm run test:e2e -- <archivo>` si hay `.env` con las variables E2E). Reportar el resultado real; si no se pudo correr, decirlo.
+- Correr las pruebas unitarias con `npm test`. Reportar el resultado real; si no se pudo correr, decirlo.
+- Las pruebas E2E NO se ejecutan automáticamente, aunque exista un `.env` con variables `E2E_*`. Solo se ejecutan contra un ambiente propio y desechable:
+    - el frontend de la rama bajo prueba;
+    - un backend levantado específicamente para esa ejecución;
+    - una base de datos aislada, sin conexión a la base de pruebas desplegada ni a la de desarrollo compartida;
+    - credenciales exclusivas de ese ambiente;
+    - limpieza o destrucción del ambiente al terminar.
+- Antes de correr E2E, mostrar a la persona qué frontend, backend y base de datos se usarán y qué operaciones harán las pruebas (qué registros crean, editan o inactivan), y esperar su confirmación. Sin confirmación, entregar las pruebas escritas con la ejecución marcada como pendiente.
 - Si el criterio es de un formulario, cruzar con el checklist de formularios de la guía (abre en crear y editar, precarga, limpia errores, no carga catálogos con el modal cerrado, bloquea el envío mientras guarda, refresca la grilla).

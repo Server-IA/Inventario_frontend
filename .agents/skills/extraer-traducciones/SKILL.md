@@ -37,12 +37,14 @@ Estructura de claves a seguir (tomada de `costos.json`):
 
 ## Verificar
 
+Desde la raíz del repo, con la ruta donde esté instalada la skill (en este repo, `.agents/skills/extraer-traducciones`):
+
 ```bash
 node .agents/skills/extraer-traducciones/scripts/verificar-claves.mjs
 node .agents/skills/extraer-traducciones/scripts/verificar-claves.mjs --dir src/components/<Modulo>
 ```
 
-El script compara las claves de español e inglés, detecta valores vacíos, archivos de locales sin registrar y claves usadas en el código que no existen en alguno de los idiomas. Al terminar no debe haber hallazgos del módulo trabajado.
+El script no depende de su propia ubicación: trabaja sobre el directorio actual o sobre `--root <ruta-del-repo>`. Compara las claves de español e inglés y detecta valores vacíos, archivos de locales sin registrar, claves usadas en el código que no existen en alguno de los idiomas y claves que apuntan a un grupo de claves en vez de a un texto (por ejemplo `t("costos.tipoCostoIndirecto.form")`), que no son válidas aunque el grupo exista. Termina con código 0 sin hallazgos, 1 con hallazgos y 2 si no pudo analizar; sus pruebas se corren con `npm run test:skills`. Al terminar no debe haber hallazgos del módulo trabajado.
 
 Después: `npm test` (las pruebas suelen simular `t` y algunas buscan la clave o el texto de respaldo; si una prueba falla por un texto, ajustarla) y revisar la pantalla en los dos idiomas.
 

@@ -803,9 +803,9 @@ Cada archivo de codigo editado debe mantener encabezado con:
 
 Reglas obligatorias:
 
-- autor registrado: `Cesar Medina`;
-- version a mantener: `0.4.0` en encabezados del proyecto;
-- no registrar `OpenAI` como autor;
+- autor registrado: la persona que realmente hace el cambio (nombre y apellido), para que la trazabilidad sea correcta;
+- nunca registrar una herramienta de IA como autor (OpenAI, ChatGPT, Copilot, Claude, Gemini u otra), aunque haya ayudado a escribir el cambio;
+- version: la version vigente del proyecto segun la politica del equipo, consultada con el lider si hay duda. Hoy `package.json` y los encabezados usan `0.4.0`, pero no es un valor fijo: cuando el equipo cambie de version, se usa la nueva;
 - registrar cada cambio funcional o tecnico relevante en la tabla.
 
 Ejemplo de estructura:
@@ -819,7 +819,7 @@ Ejemplo de estructura:
  +------------+---------+----------------------+-----------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio      |
  +------------+---------+----------------------+-----------------------------+
- | 2026-11-25 | 0.4.0   | Cesar Medina         | Ajuste de ejemplo.          |
+ | 2026-11-25 | 0.4.0   | Nombre Apellido      | Ajuste de ejemplo.          |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 ```
