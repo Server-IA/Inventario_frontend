@@ -1,222 +1,546 @@
-import React, { useState, useEffect, useCallback } from "react";
+/*=============================================================================
+ Nombre del archivo : Produccion.jsx
+ Descripcion        : Listado paginado y filtrable del modulo de producciones
+                      para la HU-047.1.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio      |
+ +------------+---------+----------------------+-----------------------------+
+ | 2026-12-10 | 0.5.0   | Cesar Medina         | Migra el modulo al patron   |
+ |            |         |                      | reusable con listado,       |
+ |            |         |                      | filtros y manejo de acceso. |
+ +------------+---------+----------------------+-----------------------------+
+=============================================================================*/
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Alert,
+  Box,
+  Chip,
+  Stack,
+  Typography,
+} from "@mui/material";
+import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
-import MessageSnackBar from "@/components/MessageSnackBar";
-import ProduccionForm from "./ProduccionForm.jsx";
-import ProduccionGrid from "./ProduccionGrid.jsx";
-import { Box, Typography, Button } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import MessageSnackBar from "@/components/MessageSnackBar.jsx";
+import SectionHeader from "@/components/common/SectionHeader.jsx";
+import GridActionBar from "@/components/common/GridActionBar.jsx";
+import AppDataGrid from "@/components/common/AppDataGrid.jsx";
+import CrudFilterModal from "@/components/common/CrudFilterModal.jsx";
+import {
+  buildProduccionFetchParams,
+  extractProduccionHeader,
+  filtrosProduccionVacios,
+  hasActiveProduccionFilters,
+  normalizeProduccionRows,
+  parseProduccionServerError,
+  toProduccionFilterOptions,
+  unwrapCollection,
+} from "./produccionList.utils.js";
 
-/* ===== Helpers (igual estilo Producto) ===== */
-const toList = (payload) => {
-  if (payload == null) return [];
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload?.content)) return payload.content;
-  if (Array.isArray(payload?.data)) return payload.data;
-  if (typeof payload === "string") {
-    try { return toList(JSON.parse(payload)); } catch { return []; }
-  }
-  return [];
-};
-
-const toMap = (payload, key = "id", label = "name") => {
-  const arr = toList(payload);
-  return Object.fromEntries(arr.map((e) => [e?.[key], e?.[label]]));
-};
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
 export default function Produccion() {
-  const [producciones, setProducciones] = useState([]);
+  const { t } = useTranslation();
+  const [rows, setRows] = useState([]);
   const [selectedRow, setSelectedRow] = useState(null);
-
-  const [formOpen, setFormOpen] = useState(false);
-  const [formMode, setFormMode] = useState("create"); // 'create' | 'edit'
-
-  const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
-
-  // --- paginación (0-based)
-  const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
-  const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState(filtrosProduccionVacios);
+  const [draftFilters, setDraftFilters] = useState(filtrosProduccionVacios);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, size: 10, pageSize: 10 });
+  const [rowCount, setRowCount] = useState(0);
+  const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [lookups, setLookups] = useState({
+    tiposProduccion: [],
+    espacios: [],
+    secciones: [],
+    subsecciones: [],
+  });
 
-  const reloadData = useCallback(
-    async (pageArg = page, sizeArg = size) => {
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadData = async () => {
       try {
         setLoading(true);
-        const pageQ = Math.max(0, Number.isFinite(+pageArg) ? +pageArg : 0);
-        const sizeQ = Math.max(1, Number.isFinite(+sizeArg) ? +sizeArg : 10);
-
-        const [resProduccion, resTipos, resEspacios, resSubSecciones] = await Promise.all([
-          axios.get("/v1/produccion", { params: { page: pageQ, size: sizeQ } }),
-          axios.get("/v1/items/tipo_produccion/0"),
-          axios.get("/v1/items/espacio/0"),
-          axios.get("/v1/items/sub_seccion/0"),
-        ]);
-
-        // const pagePayload = resProduccion?.data ?? {};
-        // const lista = toList(pagePayload);
-               const pagePayload = resProduccion?.data ?? {};
-       const lista = toList(pagePayload);
-
-        const mapTipos      = toMap(resTipos?.data, "id", "name");
-        const mapEspacios   = toMap(resEspacios?.data, "id", "name");
-        const mapSubSeccion = toMap(resSubSecciones?.data, "id", "name");
-        const mapEstados    = { 1: "Activo", 2: "Inactivo" }; // ajusta si tienes endpoint de estados
-
-        const filas = lista.map((p) => {
-          const tipoId       = p?.tipoProduccion?.id ?? p?.tipoProduccionId ?? null;
-          const espacioId    = p?.espacio?.id ?? p?.espacioId ?? null;
-          const subSeccionId = p?.subSeccion?.id ?? p?.subSeccionId ?? null;
-          const estadoId     = p?.estado?.id ?? p?.estadoId ?? null;
-
-          return {
-            ...p,
-            tipoProduccionId: tipoId,
-            espacioId,
-            subSeccionId,
-            estadoId,
-            tipoProduccionNombre: p?.tipoProduccion?.nombre ?? p?.tipoProduccion?.name ?? mapTipos[tipoId] ?? "",
-            espacioNombre: p?.espacio?.nombre ?? p?.espacio?.name ?? mapEspacios[espacioId] ?? "",
-            subSeccionNombre: p?.subSeccion?.nombre ?? p?.subSeccion?.name ?? mapSubSeccion[subSeccionId] ?? "",
-            estadoNombre: p?.estado?.nombre ?? p?.estado?.name ?? mapEstados[estadoId] ?? "",
-          };
+        setAccessDenied(false);
+        const produccionesResponse = await axios.get("/v1/produccion", {
+          params: buildProduccionFetchParams({
+            page: paginationModel.page ?? 0,
+            size: paginationModel.pageSize ?? paginationModel.size ?? 10,
+            filters,
+          }),
         });
 
-        setProducciones(filas);
+        if (cancelled) return;
 
-        // const pageServer = Number.isFinite(pagePayload?.number) ? pagePayload.number : pageQ;
-        // const sizeServer = Number.isFinite(pagePayload?.size) ? pagePayload.size : sizeQ;
-        // const totalElems = Number.isFinite(pagePayload?.totalElements) ? pagePayload.totalElements : filas.length;
-        // const totalPgs   = Number.isFinite(pagePayload?.totalPages)
-        //   ? pagePayload.totalPages
-        //   : Math.ceil(totalElems / sizeServer);
-// === Lectura robusta de paginación ===
-       const hdrTotal =
-         Number(resProduccion?.headers?.["x-total-count"]) ??
-         Number(resProduccion?.headers?.["x-total-elements"]) ??
-         Number(resProduccion?.headers?.["x-total"]);
+        const header = extractProduccionHeader(produccionesResponse?.data);
+        const normalizedRows = normalizeProduccionRows(produccionesResponse?.data);
 
-       const pageServer =
-         Number.isFinite(+pagePayload?.number) ? +pagePayload.number :
-         Number.isFinite(+pagePayload?.page?.number) ? +pagePayload.page.number :
-         pageQ;
+        setRows(normalizedRows);
+        setRowCount(header.totalElements || normalizedRows.length);
+      } catch (error) {
+        if (cancelled) return;
 
-       const sizeServer =
-         Number.isFinite(+pagePayload?.size) ? +pagePayload.size :
-         Number.isFinite(+pagePayload?.page?.size) ? +pagePayload.page.size :
-         sizeQ;
+        const parsedError = parseProduccionServerError(error);
+        setRows([]);
+        setRowCount(0);
 
-       const totalElems =
-         Number.isFinite(+pagePayload?.totalElements) ? +pagePayload.totalElements :
-         Number.isFinite(+pagePayload?.page?.totalElements) ? +pagePayload.page.totalElements :
-         Number.isFinite(+pagePayload?.total) ? +pagePayload.total :
-         Number.isFinite(hdrTotal) ? hdrTotal :
-         filas.length;
+        if (parsedError.status === 403) {
+          setAccessDenied(true);
+        }
 
-       const totalPgs = Math.max(1, Math.ceil(totalElems / Math.max(1, sizeServer)));
-        setPage(pageServer);
-        setSize(sizeServer);
-        setTotalElements(totalElems);
-        setTotalPages(totalPgs);
-      } catch (err) {
-        const status = err?.response?.status;
-        const body   = err?.response?.data;
-        try { console.error("Error /v1/produccion", status, JSON.stringify(body)); }
-        catch { console.error("Error /v1/produccion", status, body); }
-        setMessage({ open: true, severity: "error", text: `Error al cargar producciones${status ? ` (HTTP ${status})` : ""}` });
-        setProducciones([]);
+        setMessage({
+          open: true,
+          severity: "error",
+          text:
+            parsedError.detail ||
+            t(`produccion.messages.${parsedError.messageKey}`, {
+              defaultValue: "No fue posible cargar el listado de producciones.",
+            }),
+        });
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    },
-    [page, size]
+    };
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, paginationModel.page, paginationModel.pageSize, paginationModel.size, t]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadLookups = async () => {
+      const [tiposResult, espaciosResult, seccionesResult, subseccionesResult] =
+        await Promise.allSettled([
+          axios.get("/v1/items/tipo_produccion/0"),
+          axios.get("/v1/espacio", { params: { page: 0, size: 2000 } }),
+          axios.get("/v1/seccion", { params: { page: 0, size: 2000 } }),
+          axios.get("/v1/subseccion", { params: { page: 0, size: 2000 } }),
+        ]);
+
+      if (cancelled) return;
+
+      const fallbackRows = rows;
+      const nextLookups = {
+        tiposProduccion:
+          tiposResult.status === "fulfilled"
+            ? unwrapCollection(tiposResult.value?.data)
+            : toProduccionFilterOptions(
+                fallbackRows,
+                ["tipoProduccionId"],
+                ["tipoProduccionNombre"],
+              ),
+        espacios:
+          espaciosResult.status === "fulfilled"
+            ? unwrapCollection(espaciosResult.value?.data)
+            : toProduccionFilterOptions(fallbackRows, ["espacioId"], ["espacioNombre"]),
+        secciones:
+          seccionesResult.status === "fulfilled"
+            ? unwrapCollection(seccionesResult.value?.data)
+            : toProduccionFilterOptions(fallbackRows, ["seccionId"], ["seccionNombre"]),
+        subsecciones:
+          subseccionesResult.status === "fulfilled"
+            ? unwrapCollection(subseccionesResult.value?.data)
+            : toProduccionFilterOptions(fallbackRows, ["subseccionId"], ["subseccionNombre"]),
+      };
+
+      setLookups(nextLookups);
+    };
+
+    loadLookups().catch(() => {
+      // Los catálogos no deben bloquear el listado principal.
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rows]);
+
+  const hasFilters = useMemo(
+    () => hasActiveProduccionFilters(filters),
+    [filters],
   );
 
   useEffect(() => {
-    reloadData(0, size);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size]);
+    if (!selectedRow?.id) return;
 
-  // Handlers de paginación (server-side)
-  const handleChangePage = (_evt, nextPage) => {
-    setPage(nextPage);
-    reloadData(nextPage, size);
-  };
-
-  const handleChangeRowsPerPage = (evt) => {
-    const nextSize = parseInt(evt?.target?.value ?? evt, 10) || 10;
-    setSize(nextSize);
-    setPage(0);
-    reloadData(0, nextSize);
-  };
-
-  const openCreate = () => {
-    setSelectedRow(null);
-    setFormMode("create");
-    setFormOpen(true);
-  };
-
-  const openEdit = () => {
-    if (!selectedRow) return;
-    setFormMode("edit");
-    setFormOpen(true);
-  };
-
-  const handleDelete = async () => {
-    if (!selectedRow) return;
-    try {
-      await axios.delete(`/v1/produccion/${selectedRow.id}`);
-      setMessage({ open: true, severity: "success", text: "Producción eliminada correctamente" });
-      reloadData(page, size);
+    const stillVisible = rows.some((row) => row.id === selectedRow.id);
+    if (!stillVisible) {
       setSelectedRow(null);
-    } catch (err) {
-      console.error("Error al eliminar producción:", err);
-      setMessage({ open: true, severity: "error", text: "Error al eliminar producción" });
     }
+  }, [rows, selectedRow]);
+
+  const tipoProduccionOptions = useMemo(
+    () =>
+      lookups.tiposProduccion.map((item) => ({
+        value: item.id ?? item.value,
+        label: item.name ?? item.nombre ?? item.label ?? String(item.id),
+      })),
+    [lookups.tiposProduccion],
+  );
+
+  const espacioOptions = useMemo(
+    () =>
+      lookups.espacios.map((item) => ({
+        value: item.id ?? item.value,
+        label: item.nombre ?? item.name ?? item.label ?? String(item.id),
+      })),
+    [lookups.espacios],
+  );
+
+  const seccionOptions = useMemo(() => {
+    const filteredSecciones = draftFilters.espacioId
+      ? lookups.secciones.filter(
+          (item) => String(item?.espacioId ?? item?.espacio?.id ?? "") === String(draftFilters.espacioId),
+        )
+      : lookups.secciones;
+
+    return filteredSecciones.map((item) => ({
+      value: item.id ?? item.value,
+      label: item.nombre ?? item.name ?? item.label ?? String(item.id),
+    }));
+  }, [draftFilters.espacioId, lookups.secciones]);
+
+  const subseccionOptions = useMemo(() => {
+    const filteredSubsecciones = draftFilters.seccionId
+      ? lookups.subsecciones.filter(
+          (item) => String(item?.seccionId ?? item?.seccion?.id ?? "") === String(draftFilters.seccionId),
+        )
+      : lookups.subsecciones;
+
+    return filteredSubsecciones.map((item) => ({
+      value: item.id ?? item.value,
+      label: item.nombre ?? item.name ?? item.label ?? String(item.id),
+    }));
+  }, [draftFilters.seccionId, lookups.subsecciones]);
+
+  const columns = useMemo(
+    () => [
+      {
+        field: "nombre",
+        headerKey: "produccion.columns.nombre",
+        headerName: "Nombre",
+        flex: 1.4,
+        minWidth: 180,
+      },
+      {
+        field: "tipoProduccionNombre",
+        headerKey: "produccion.columns.tipoProduccion",
+        headerName: "Tipo de producción",
+        flex: 1.2,
+        minWidth: 180,
+      },
+      {
+        field: "fechaInicio",
+        headerKey: "produccion.columns.fechaInicio",
+        headerName: "Fecha de inicio",
+        type: "date",
+        flex: 1,
+        minWidth: 160,
+      },
+      {
+        field: "fechaFinal",
+        headerKey: "produccion.columns.fechaFinal",
+        headerName: "Fecha de finalización",
+        type: "date",
+        flex: 1,
+        minWidth: 170,
+      },
+      {
+        field: "espacioNombre",
+        headerKey: "produccion.columns.espacio",
+        headerName: "Espacio",
+        flex: 1,
+        minWidth: 160,
+      },
+      {
+        field: "seccionNombre",
+        headerKey: "produccion.columns.seccion",
+        headerName: "Sección",
+        flex: 1,
+        minWidth: 160,
+      },
+      {
+        field: "subseccionNombre",
+        headerKey: "produccion.columns.subseccion",
+        headerName: "Subsección",
+        flex: 1,
+        minWidth: 170,
+      },
+    ],
+    [],
+  );
+
+  const localeText = useMemo(
+    () => ({
+      noRowsLabel: hasFilters
+        ? t(
+            "produccion.messages.noResults",
+            "No se encontraron producciones con los filtros aplicados.",
+          )
+        : t(
+            "produccion.messages.empty",
+            "No hay producciones activas para mostrar.",
+          ),
+    }),
+    [hasFilters, t],
+  );
+
+  const activeChips = useMemo(() => {
+    const findLabel = (options, value) =>
+      options.find((option) => String(option.value) === String(value))?.label ?? value;
+
+    const chips = [];
+
+    if (filters.nombre) {
+      chips.push({
+        key: "nombre",
+        label: `${t("produccion.filters.nombre", "Nombre")}: ${filters.nombre}`,
+        onDelete: () => setFilters((previous) => ({ ...previous, nombre: "" })),
+      });
+    }
+
+    if (filters.tipoProduccionId) {
+      chips.push({
+        key: "tipoProduccionId",
+        label: `${t("produccion.filters.tipoProduccion", "Tipo de producción")}: ${findLabel(
+          tipoProduccionOptions,
+          filters.tipoProduccionId,
+        )}`,
+        onDelete: () =>
+          setFilters((previous) => ({ ...previous, tipoProduccionId: "" })),
+      });
+    }
+
+    if (filters.fechaInicioDesde) {
+      chips.push({
+        key: "fechaInicioDesde",
+        label: `${t("produccion.filters.fechaInicioDesde", "Fecha inicial")}: ${filters.fechaInicioDesde}`,
+        onDelete: () =>
+          setFilters((previous) => ({ ...previous, fechaInicioDesde: "" })),
+      });
+    }
+
+    if (filters.fechaFinalHasta) {
+      chips.push({
+        key: "fechaFinalHasta",
+        label: `${t("produccion.filters.fechaFinalHasta", "Fecha final")}: ${filters.fechaFinalHasta}`,
+        onDelete: () =>
+          setFilters((previous) => ({ ...previous, fechaFinalHasta: "" })),
+      });
+    }
+
+    if (filters.espacioId) {
+      chips.push({
+        key: "espacioId",
+        label: `${t("produccion.filters.espacio", "Espacio")}: ${findLabel(
+          espacioOptions,
+          filters.espacioId,
+        )}`,
+        onDelete: () =>
+          setFilters((previous) => ({
+            ...previous,
+            espacioId: "",
+            seccionId: "",
+            subseccionId: "",
+          })),
+      });
+    }
+
+    if (filters.seccionId) {
+      chips.push({
+        key: "seccionId",
+        label: `${t("produccion.filters.seccion", "Sección")}: ${findLabel(
+          seccionOptions,
+          filters.seccionId,
+        )}`,
+        onDelete: () =>
+          setFilters((previous) => ({ ...previous, seccionId: "", subseccionId: "" })),
+      });
+    }
+
+    if (filters.subseccionId) {
+      chips.push({
+        key: "subseccionId",
+        label: `${t("produccion.filters.subseccion", "Subsección")}: ${findLabel(
+          subseccionOptions,
+          filters.subseccionId,
+        )}`,
+        onDelete: () =>
+          setFilters((previous) => ({ ...previous, subseccionId: "" })),
+      });
+    }
+
+    return chips;
+  }, [
+    filters,
+    espacioOptions,
+    seccionOptions,
+    subseccionOptions,
+    t,
+    tipoProduccionOptions,
+  ]);
+
+  const filterFields = useMemo(
+    () => [
+      {
+        name: "nombre",
+        type: "text",
+        labelKey: "produccion.filters.nombre",
+        placeholderKey: "produccion.filters.nombrePlaceholder",
+      },
+      {
+        name: "tipoProduccionId",
+        type: "searchableSelect",
+        labelKey: "produccion.filters.tipoProduccion",
+        placeholderKey: "produccion.filters.searchPlaceholder",
+        options: tipoProduccionOptions,
+      },
+      {
+        name: "fechaInicioDesde",
+        type: "date",
+        labelKey: "produccion.filters.fechaInicioDesde",
+      },
+      {
+        name: "fechaFinalHasta",
+        type: "date",
+        labelKey: "produccion.filters.fechaFinalHasta",
+      },
+      {
+        name: "espacioId",
+        type: "searchableSelect",
+        labelKey: "produccion.filters.espacio",
+        placeholderKey: "produccion.filters.searchPlaceholder",
+        options: espacioOptions,
+        clearChildren: ["seccionId", "subseccionId"],
+      },
+      {
+        name: "seccionId",
+        type: "searchableSelect",
+        labelKey: "produccion.filters.seccion",
+        placeholderKey: "produccion.filters.searchPlaceholder",
+        options: seccionOptions,
+        disabled: (values) => !values.espacioId,
+        clearChildren: ["subseccionId"],
+      },
+      {
+        name: "subseccionId",
+        type: "searchableSelect",
+        labelKey: "produccion.filters.subseccion",
+        placeholderKey: "produccion.filters.searchPlaceholder",
+        options: subseccionOptions,
+        disabled: (values) => !values.seccionId,
+      },
+    ],
+    [espacioOptions, seccionOptions, subseccionOptions, tipoProduccionOptions],
+  );
+
+  const handleApplyFilters = () => {
+    setFilters({ ...draftFilters });
+    setPaginationModel((previous) => ({ ...previous, page: 0 }));
+    setFiltersOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    setFilters(filtrosProduccionVacios);
+    setDraftFilters(filtrosProduccionVacios);
+    setPaginationModel((previous) => ({ ...previous, page: 0 }));
+  };
+
+  const handleDraftFilterChange = ({ name, value }) => {
+    setDraftFilters((previous) => ({ ...previous, [name]: value }));
+  };
+
+  const openFilters = () => {
+    setDraftFilters(filters);
+    setFiltersOpen(true);
   };
 
   return (
-    <Box sx={{ p: 2 }}>
-      <Typography variant="h4" gutterBottom>Producción</Typography>
-
-      <Box sx={{ mb: 2, display: "flex", gap: 1, justifyContent: "flex-end" }}>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
-          Crear
-        </Button>
-        <Button variant="outlined" startIcon={<EditIcon />} disabled={!selectedRow} onClick={openEdit}>
-          Editar
-        </Button>
-        <Button variant="outlined" color="error" startIcon={<DeleteIcon />} disabled={!selectedRow} onClick={handleDelete}>
-          Eliminar
-        </Button>
-      </Box>
-
-      <ProduccionGrid
-        loading={loading}
-        producciones={producciones}
-        selectedRow={selectedRow}
-        setSelectedRow={setSelectedRow}
-        // Paginación (server-side)
-        page={page}
-        rowsPerPage={size}
-        totalElements={totalElements}
-        totalPages={totalPages}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-      />
-
-      <ProduccionForm
-        open={formOpen}
-        setOpen={setFormOpen}
-        formMode={formMode}
-        selectedRow={selectedRow}
-        reloadData={() => reloadData(page, size)}
-        setMessage={setMessage}
-      />
+    <Box p={2}>
+      <SectionHeader titleKey="produccion.title" />
 
       <MessageSnackBar message={message} setMessage={setMessage} />
+
+      <GridActionBar
+        onFilters={openFilters}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasFilters}
+        showAdd={false}
+        showUpdate={false}
+        showDelete={false}
+        labels={{ filters: t("common.actions.filters") }}
+      />
+
+      {activeChips.length > 0 && (
+        <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1} sx={{ mb: 2 }}>
+          {activeChips.map((chip) => (
+            <Chip
+              key={chip.key}
+              size="small"
+              label={chip.label}
+              onDelete={chip.onDelete}
+              color="primary"
+              variant="outlined"
+            />
+          ))}
+        </Stack>
+      )}
+
+      {accessDenied ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {t(
+            "produccion.messages.forbidden",
+            "No tiene permisos para consultar el módulo de producciones.",
+          )}
+        </Alert>
+      ) : (
+        <>
+          <AppDataGrid
+              rows={rows}
+            columns={columns}
+            loading={loading}
+            rowCount={rowCount}
+            paginationModel={paginationModel}
+            setPaginationModel={setPaginationModel}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            localeText={localeText}
+            selectedRow={selectedRow}
+            setSelectedRow={setSelectedRow}
+            columnVisibilityKey="gridProduccion:listado:v2"
+            containerSx={{ borderRadius: 4 }}
+          />
+
+          {!loading && hasFilters && rowCount === 0 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+              {t(
+                "produccion.messages.noResults",
+                "No se encontraron producciones con los filtros aplicados.",
+              )}
+            </Typography>
+          )}
+        </>
+      )}
+
+      <CrudFilterModal
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        titleKey="produccion.filters.title"
+        fields={filterFields}
+        values={draftFilters}
+        onChange={handleDraftFilterChange}
+        onApply={handleApplyFilters}
+        onClear={() => setDraftFilters(filtrosProduccionVacios)}
+      />
     </Box>
   );
 }

@@ -1,0 +1,31 @@
+{
+  "title": "Production Management",
+  "columns": {
+    "nombre": "Name",
+    "tipoProduccion": "Production type",
+    "fechaInicio": "Start date",
+    "fechaFinal": "End date",
+    "espacio": "Space",
+    "seccion": "Section",
+    "subseccion": "Subsection"
+  },
+  "filters": {
+    "title": "Production filters",
+    "nombre": "Name",
+    "nombrePlaceholder": "Search by name",
+    "tipoProduccion": "Production type",
+    "fechaInicioDesde": "Start date",
+    "fechaFinalHasta": "End date",
+    "espacio": "Space",
+    "seccion": "Section",
+    "subseccion": "Subsection",
+    "searchPlaceholder": "Search..."
+  },
+  "messages": {
+    "empty": "There are no active productions to display.",
+    "noResults": "No productions matched the applied filters.",
+    "forbidden": "You do not have permission to view the production module.",
+    "notFound": "The requested productions could not be found.",
+    "listError": "The production list could not be loaded."
+  }
+}
