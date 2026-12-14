@@ -157,7 +157,7 @@ describe("produccionList.utils", () => {
       nombre: "tomate",
       tipoProduccionId: "5",
       fechaInicio: "2026-12-01",
-      fechaFinal: "2026-12-31",
+      fechaFin: "2026-12-31",
       espacioId: "8",
       seccionId: "13",
       subseccionId: "21",

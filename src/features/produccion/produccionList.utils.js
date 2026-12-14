@@ -10,6 +10,9 @@
  | 2026-12-10 | 0.5.0   | Cesar Medina         | Creación de utilidades para |
  |            |         |                      | listado, filtros y errores. |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-14 | 0.5.0   | Cesar Medina         | Corrige mapeo de fecha fin  |
+ |            |         |                      | para filtros backend.       |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
 export const filtrosProduccionVacios = {
@@ -41,7 +44,7 @@ export const buildProduccionFetchParams = ({
     nombre: "nombre",
     tipoProduccionId: "tipoProduccionId",
     fechaInicioDesde: "fechaInicio",
-    fechaFinalHasta: "fechaFinal",
+    fechaFinalHasta: "fechaFin",
     espacioId: "espacioId",
     seccionId: "seccionId",
     subseccionId: "subseccionId",
