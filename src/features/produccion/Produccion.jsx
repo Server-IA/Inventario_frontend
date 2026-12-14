@@ -54,6 +54,7 @@ export default function Produccion() {
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
   const [accessDenied, setAccessDenied] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [formMode, setFormMode] = useState("create");
   const [reloadKey, setReloadKey] = useState(0);
   const [lookups, setLookups] = useState({
     tiposProduccion: [],
@@ -472,6 +473,18 @@ export default function Produccion() {
     setFiltersOpen(true);
   };
 
+  const handleOpenCreate = () => {
+    setFormMode("create");
+    setSelectedRow(null);
+    setFormOpen(true);
+  };
+
+  const handleOpenEdit = () => {
+    if (!selectedRow?.id) return;
+    setFormMode("edit");
+    setFormOpen(true);
+  };
+
   return (
     <Box p={2}>
       <SectionHeader titleKey="produccion.title" />
@@ -479,12 +492,13 @@ export default function Produccion() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       <GridActionBar
-        onAdd={() => setFormOpen(true)}
+        onAdd={handleOpenCreate}
+        onUpdate={handleOpenEdit}
         onFilters={openFilters}
         onClearFilters={handleClearFilters}
         hasActiveFilters={hasFilters}
         canAdd={!accessDenied}
-        showUpdate={false}
+        canUpdate={!accessDenied && Boolean(selectedRow?.id)}
         showDelete={false}
         labels={{ filters: t("common.actions.filters") }}
       />
@@ -552,9 +566,15 @@ export default function Produccion() {
 
       <ProduccionForm
         open={formOpen}
-        onClose={() => setFormOpen(false)}
+        onClose={() => {
+          setFormOpen(false);
+          setFormMode("create");
+        }}
+        formMode={formMode}
+        selectedRow={formMode === "edit" ? selectedRow : null}
         onSaved={() => {
           setFormOpen(false);
+          setFormMode("create");
           setPaginationModel((previous) => ({ ...previous, page: 0 }));
           reloadData();
         }}
@@ -562,6 +582,8 @@ export default function Produccion() {
         initialLookups={{
           tiposProduccion: lookups.tiposProduccion,
           espacios: lookups.espacios,
+          secciones: lookups.secciones,
+          subsecciones: lookups.subsecciones,
         }}
       />
     </Box>

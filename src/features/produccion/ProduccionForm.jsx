@@ -50,18 +50,19 @@ import {
   extractBackendFieldErrors,
   filterChildCatalog,
   getCatalogLabel,
+  getProduccionDetailPayload,
+  getProduccionDetailProducts,
   getProductoPresentacionLabel,
   getProductoPresentacionProductoId,
   mapCatalogOptions,
+  normalizeProduccionDetailForm,
+  normalizeProduccionProducts,
+  isValidOptionalQuantity,
+  hasInvalidProduccionProducts,
   validateProduccionForm,
   validateProduccionProductDraft,
 } from "./produccionForm.utils.js";
 import { unwrapCollection } from "./produccionList.utils.js";
-
-const resolveLocalDateTime = (value) => {
-  if (!value) return "";
-  return String(value).replace("Z", "").slice(0, 16);
-};
 
 const getDialogUi = (theme) => {
   const isDark = theme.palette.mode === "dark";
@@ -434,22 +435,7 @@ export default function ProduccionForm({
   useEffect(() => {
     if (!open) return;
 
-    const baseForm = {
-      ...createEmptyProduccionForm(),
-      nombre: selectedRow?.nombre ?? "",
-      descripcion: selectedRow?.descripcion ?? "",
-      fechaInicio: resolveLocalDateTime(selectedRow?.fechaInicio),
-      fechaFinal: resolveLocalDateTime(selectedRow?.fechaFinal),
-      tipoProduccionId: String(
-        selectedRow?.tipoProduccionId ?? selectedRow?.tipoProduccion?.id ?? "",
-      ),
-      espacioId: String(selectedRow?.espacioId ?? selectedRow?.espacio?.id ?? ""),
-      seccionId: String(selectedRow?.seccionId ?? selectedRow?.seccion?.id ?? ""),
-      subseccionId: String(
-        selectedRow?.subseccionId ?? selectedRow?.subSeccionId ?? selectedRow?.subseccion?.id ?? "",
-      ),
-      productos: [],
-    };
+    const baseForm = normalizeProduccionDetailForm(selectedRow ?? {});
 
     setFormData(baseForm);
     setProductoDraft(createEmptyProductoDraft());
@@ -472,9 +458,30 @@ export default function ProduccionForm({
           : axios.get("/v1/espacio", { params: { page: 0, size: 2000 } }),
         axios.get("/v1/items/producto/0"),
         fetchProductoPresentaciones().then((rows) => ({ data: rows })),
+        formMode === "edit" && selectedRow?.id
+          ? axios.get(`/v1/produccion/${selectedRow.id}`)
+          : Promise.resolve({ data: selectedRow ?? {} }),
       ]);
 
       if (cancelled) return;
+
+      const productosCatalog =
+        requests[2].status === "fulfilled" ? unwrapCollection(requests[2].value?.data) : [];
+      const presentacionesCatalog =
+        requests[3].status === "fulfilled" ? unwrapCollection(requests[3].value?.data) : [];
+      const detailPayload =
+        requests[4].status === "fulfilled" ? requests[4].value?.data : selectedRow ?? {};
+
+      if (requests[4].status === "rejected" && formMode === "edit" && selectedRow?.id) {
+        setMessage({
+          open: true,
+          severity: "warning",
+          text: t(
+            "produccion.form.messages.loadDetailError",
+            "No fue posible cargar completamente el detalle de la producción. Puede revisar y completar la información antes de guardar.",
+          ),
+        });
+      }
 
       setCatalogs((previous) => ({
         ...previous,
@@ -487,15 +494,28 @@ export default function ProduccionForm({
             ? unwrapCollection(requests[1].value?.data)
             : [],
         productos:
-          requests[2].status === "fulfilled"
-            ? unwrapCollection(requests[2].value?.data)
-            : [],
+          productosCatalog,
         presentaciones:
-          requests[3].status === "fulfilled"
-            ? unwrapCollection(requests[3].value?.data)
-            : [],
+          presentacionesCatalog,
         secciones: [],
         subsecciones: [],
+      }));
+
+      const nextDetailForm = normalizeProduccionDetailForm(detailPayload, {
+        productos: productosCatalog,
+        presentaciones: presentacionesCatalog,
+      });
+
+      setFormData((previous) => ({
+        ...previous,
+        ...nextDetailForm,
+        productos:
+          nextDetailForm.productos.length > 0
+            ? nextDetailForm.productos
+            : normalizeProduccionProducts(
+                getProduccionDetailProducts(getProduccionDetailPayload(detailPayload)),
+                { productos: productosCatalog, presentaciones: presentacionesCatalog },
+              ),
       }));
 
       setLoadingCatalogs(false);
@@ -757,6 +777,19 @@ export default function ProduccionForm({
     }));
   };
 
+  const handleProductoCantidadChange = (indexToUpdate, value) => {
+    setFormData((previous) => ({
+      ...previous,
+      productos: previous.productos.map((item, index) =>
+        index === indexToUpdate ? { ...item, cantidad: value } : item,
+      ),
+    }));
+
+    if (isValidOptionalQuantity(value)) {
+      setErrors((previous) => ({ ...previous, productos: "" }));
+    }
+  };
+
   const productRows = useMemo(
     () =>
       (formData.productos || []).map((item, index) => ({
@@ -765,6 +798,16 @@ export default function ProduccionForm({
         rowId: `${item.productoId}-${item.productoPresentacionId}-${index}`,
       })),
     [formData.productos],
+  );
+
+  const invalidProductRows = useMemo(
+    () =>
+      new Set(
+        productRows
+          .filter((item) => !isValidOptionalQuantity(item?.cantidad))
+          .map((item) => item.rowId),
+      ),
+    [productRows],
   );
 
   const productColumns = useMemo(
@@ -787,7 +830,24 @@ export default function ProduccionForm({
         minWidth: 130,
         align: "right",
         headerAlign: "right",
-        renderCell: (params) => params?.row?.cantidad || "-",
+        renderCell: (params) => (
+          <TextField
+            size="small"
+            value={params?.row?.cantidad ?? ""}
+            onChange={(event) =>
+              handleProductoCantidadChange(params?.row?.index ?? 0, event.target.value)
+            }
+            error={invalidProductRows.has(params?.row?.rowId)}
+            placeholder="-"
+            inputProps={{ inputMode: "decimal" }}
+            sx={{
+              minWidth: 110,
+              "& .MuiInputBase-root": {
+                fontSize: "0.875rem",
+              },
+            }}
+          />
+        ),
       },
       {
         field: "actions",
@@ -807,7 +867,7 @@ export default function ProduccionForm({
         ),
       },
     ],
-    [handleRemoveProducto, t],
+    [handleProductoCantidadChange, handleRemoveProducto, invalidProductRows, t],
   );
 
   const handleSubmit = async () => {
@@ -859,8 +919,12 @@ export default function ProduccionForm({
         backendPayload?.mensaje ??
         backendPayload?.error ??
         t(
-          "produccion.form.messages.saveError",
-          "No fue posible registrar la producción.",
+          formMode === "edit"
+            ? "produccion.form.messages.updateError"
+            : "produccion.form.messages.saveError",
+          formMode === "edit"
+            ? "No fue posible actualizar la producción."
+            : "No fue posible registrar la producción.",
         );
 
       if (Object.keys(backendFieldErrors).length > 0) {
@@ -1169,6 +1233,11 @@ export default function ProduccionForm({
                           />
                         </Box>
                       </Box>
+                      {errors.productos && hasInvalidProduccionProducts(formData.productos) && (
+                        <Typography variant="caption" color="error" sx={{ mt: -0.5 }}>
+                          {resolveErrorMessage(errors.productos)}
+                        </Typography>
+                      )}
                     </Stack>
                   </CardContent>
                 </Card>

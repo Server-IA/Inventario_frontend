@@ -55,6 +55,8 @@
       "created": "Production created successfully.",
       "updated": "Production updated successfully.",
       "saveError": "The production could not be saved.",
+      "updateError": "The production could not be updated.",
+      "loadDetailError": "The production detail could not be fully loaded. Review and complete the information before saving.",
       "emptyProducts": "There are no products added to the production yet."
     },
     "validations": {
