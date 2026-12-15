@@ -1,0 +1,89 @@
+{
+  "title": "Production Management",
+  "columns": {
+    "nombre": "Name",
+    "tipoProduccion": "Production type",
+    "fechaInicio": "Start date",
+    "fechaFinal": "End date",
+    "espacio": "Space",
+    "seccion": "Section",
+    "subseccion": "Subsection"
+  },
+  "filters": {
+    "title": "Production filters",
+    "nombre": "Name",
+    "nombrePlaceholder": "Search by name",
+    "tipoProduccion": "Production type",
+    "fechaInicioDesde": "Start date",
+    "fechaFinalHasta": "End date",
+    "espacio": "Space",
+    "seccion": "Section",
+    "subseccion": "Subsection",
+    "searchPlaceholder": "Search..."
+  },
+  "form": {
+    "createTitle": "New Production",
+    "editTitle": "Edit Production",
+    "fields": {
+      "nombre": "Name",
+      "tipoProduccion": "Production type",
+      "descripcion": "Description",
+      "fechaInicio": "Start date and time",
+      "fechaFinal": "End date and time",
+      "espacio": "Space",
+      "seccion": "Section",
+      "subseccion": "Subsection",
+      "producto": "Product",
+      "presentacion": "Presentation",
+      "cantidad": "Quantity"
+    },
+    "sections": {
+      "general": "General information",
+      "products": "Products",
+      "productsHelp": "Select the product, its presentation, and an optional quantity to add it to the list."
+    },
+    "steps": {
+      "general": "Step 1",
+      "products": "Step 2"
+    },
+    "actions": {
+      "addProduct": "Add",
+      "removeProduct": "Remove product"
+    },
+    "table": {
+      "producto": "Product",
+      "presentacion": "Presentation",
+      "cantidad": "Quantity",
+      "actions": "Actions"
+    },
+    "messages": {
+      "created": "Production created successfully.",
+      "updated": "Production updated successfully.",
+      "saveError": "The production could not be saved.",
+      "updateError": "The production could not be updated.",
+      "loadDetailError": "The production detail could not be fully loaded. Review and complete the information before saving.",
+      "emptyProducts": "There are no products added to the production yet."
+    },
+    "validations": {
+      "required": "Required field.",
+      "invalidQuantity": "Quantity must be numeric and greater than zero.",
+      "duplicate": "This presentation has already been added.",
+      "inactivePresentation": "The selected presentation is not active.",
+      "invalidDateRange": "The end date and time cannot be earlier than the start date and time."
+    }
+  },
+  "messages": {
+    "empty": "There are no active productions to display.",
+    "noResults": "No productions matched the applied filters.",
+    "forbidden": "You do not have permission to view the production module.",
+    "notFound": "The requested productions could not be found.",
+    "listError": "The production list could not be loaded.",
+    "deleted": "Production deleted successfully.",
+    "deleteError": "The production could not be deleted."
+  },
+  "delete": {
+    "title": "Delete production",
+    "message": "Are you sure you want to inactivate production \"{{name}}\"?",
+    "confirmAction": "Inactivate"
+  }
+}
