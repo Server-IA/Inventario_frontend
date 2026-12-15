@@ -128,7 +128,15 @@ export default function AppBarComponent({
         borderRadius: 0,
       }}
     >
-      <Toolbar sx={{ minHeight: `${APPBAR_HEIGHT}px`, gap: { xs: 1, sm: 1.5 } }}>
+      <Toolbar
+        sx={{
+          minHeight: isCompact && showProfileUI ? "auto" : `${APPBAR_HEIGHT}px`,
+          gap: { xs: 1, sm: 1.5 },
+          py: isCompact && showProfileUI ? 1 : 0,
+          flexWrap: isCompact && showProfileUI ? "wrap" : "nowrap",
+          alignItems: isCompact && showProfileUI ? "center" : "stretch",
+        }}
+      >
         {/* Logo / Título */}
         {!showProfileUI ? (
           <Button
@@ -161,6 +169,9 @@ export default function AppBarComponent({
               display: "flex",
               alignItems: "center",
               gap: 1.25,
+              flex: isCompact ? "1 1 auto" : "0 1 auto",
+              width: isCompact ? "auto" : undefined,
+              maxWidth: isCompact ? "calc(100% - 120px)" : undefined,
             }}
           >
             <Box
@@ -177,6 +188,8 @@ export default function AppBarComponent({
                   lineHeight: 1.05,
                   fontSize: isCompact ? { xs: "1rem", sm: "1.05rem" } : { md: "1.2rem", lg: "1.25rem" },
                   whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
                 component="span"
               >
@@ -187,46 +200,99 @@ export default function AppBarComponent({
         )}
 
         {isCompact ? (
-          <Tooltip title={darkMode ? t("common.theme.dark") : t("common.theme.light")}>
-            <Switch
-              checked={darkMode}
-              onChange={toggleTheme}
-              sx={{
-                ml: { xs: 0.5, sm: 1 },
-                mr: { xs: 0.5, sm: 1.5 },
-                width: 44,
-                height: 24,
-                padding: 0,
-                "& .MuiSwitch-switchBase": {
-                  padding: 0.3,
-                  "&.Mui-checked": {
-                    transform: "translateX(20px)",
-                    color: "#fff",
-                    "& + .MuiSwitch-track": {
-                      backgroundColor: theme.palette.primary.main,
-                      opacity: 1,
+          <Box
+            sx={{
+              ml: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: 0.25,
+              flexShrink: 0,
+            }}
+          >
+            <Tooltip title={darkMode ? t("common.theme.dark") : t("common.theme.light")}>
+              <Switch
+                checked={darkMode}
+                onChange={toggleTheme}
+                sx={{
+                  ml: { xs: 0.25, sm: 0.5 },
+                  mr: { xs: 0.25, sm: 0.5 },
+                  width: 44,
+                  height: 24,
+                  padding: 0,
+                  "& .MuiSwitch-switchBase": {
+                    padding: 0.3,
+                    "&.Mui-checked": {
+                      transform: "translateX(20px)",
+                      color: "#fff",
+                      "& + .MuiSwitch-track": {
+                        backgroundColor: theme.palette.primary.main,
+                        opacity: 1,
+                      },
                     },
                   },
-                },
-                "& .MuiSwitch-thumb": {
-                  width: 18,
-                  height: 18,
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 12,
-                },
-                "& .MuiSwitch-track": {
-                  borderRadius: 20,
-                  backgroundColor: alpha(theme.palette.common.white, 0.5),
-                  opacity: 1,
+                  "& .MuiSwitch-thumb": {
+                    width: 18,
+                    height: 18,
+                    borderRadius: "50%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 12,
+                  },
+                  "& .MuiSwitch-track": {
+                    borderRadius: 20,
+                    backgroundColor: alpha(theme.palette.common.white, 0.5),
+                    opacity: 1,
+                  },
+                }}
+                icon={<Brightness7Icon sx={{ fontSize: 20 }} />}
+                checkedIcon={<DarkModeIcon sx={{ fontSize: 20 }} />}
+              />
+            </Tooltip>
+
+            <Button
+              color="inherit"
+              onClick={openLanguageMenu}
+              startIcon={null}
+              endIcon={null}
+              aria-controls={languageAnchorEl ? "language-menu" : undefined}
+              aria-haspopup="true"
+              aria-expanded={languageAnchorEl ? "true" : undefined}
+              sx={{
+                minWidth: 34,
+                px: 0.6,
+                py: 0.45,
+                textTransform: "none",
+                fontWeight: 600,
+                letterSpacing: 0.2,
+                borderRadius: 999,
+                border: `1px solid ${alpha(theme.palette.common.white, 0.12)}`,
+                backgroundColor: alpha(theme.palette.common.white, 0.035),
+                color: alpha(theme.palette.common.white, 0.92),
+                boxShadow: "none",
+                transition: theme.transitions.create(
+                  ["background-color", "border-color", "color"],
+                  {
+                    duration: theme.transitions.duration.shorter,
+                  }
+                ),
+                "&:hover": {
+                  backgroundColor: alpha(theme.palette.common.white, 0.08),
+                  borderColor: alpha(theme.palette.common.white, 0.18),
+                  boxShadow: "none",
                 },
               }}
-              icon={<Brightness7Icon sx={{ fontSize: 20 }} />}
-              checkedIcon={<DarkModeIcon sx={{ fontSize: 20 }} />}
-            />
-          </Tooltip>
+            >
+              {currentLanguage.toUpperCase()}
+            </Button>
+
+            {showProfileUI ? (
+              <ProfileMenu
+                setIsAuthenticated={setIsAuthenticated}
+                compact={isCompact}
+              />
+            ) : null}
+          </Box>
         ) : (
           <FormControlLabel
             control={
@@ -281,56 +347,58 @@ export default function AppBarComponent({
           />
         )}
 
-        <Button
-          color="inherit"
-          onClick={openLanguageMenu}
-          startIcon={isCompact ? null : <TranslateIcon />}
-          endIcon={isCompact ? null : <KeyboardArrowDownIcon />}
-          aria-controls={languageAnchorEl ? "language-menu" : undefined}
-          aria-haspopup="true"
-          aria-expanded={languageAnchorEl ? "true" : undefined}
-          sx={{
-            mr: showProfileUI ? 1 : 0,
-            minWidth: { xs: 34, md: 68 },
-            px: { xs: 0.6, md: 1.25 },
-            py: 0.45,
-            textTransform: "none",
-            fontWeight: 600,
-            letterSpacing: 0.2,
-            borderRadius: 999,
-            border: `1px solid ${alpha(theme.palette.common.white, 0.12)}`,
-            backgroundColor: alpha(theme.palette.common.white, 0.035),
-            color: alpha(theme.palette.common.white, 0.92),
-            boxShadow: "none",
-            transition: theme.transitions.create(
-              ["background-color", "border-color", "color"],
-              {
-                duration: theme.transitions.duration.shorter,
-              }
-            ),
-            "&:hover": {
-              backgroundColor: alpha(theme.palette.common.white, 0.08),
-              borderColor: alpha(theme.palette.common.white, 0.18),
+        {!isCompact && (
+          <Button
+            color="inherit"
+            onClick={openLanguageMenu}
+            startIcon={<TranslateIcon />}
+            endIcon={<KeyboardArrowDownIcon />}
+            aria-controls={languageAnchorEl ? "language-menu" : undefined}
+            aria-haspopup="true"
+            aria-expanded={languageAnchorEl ? "true" : undefined}
+            sx={{
+              mr: showProfileUI ? 1 : 0,
+              minWidth: 68,
+              px: 1.25,
+              py: 0.45,
+              textTransform: "none",
+              fontWeight: 600,
+              letterSpacing: 0.2,
+              borderRadius: 999,
+              border: `1px solid ${alpha(theme.palette.common.white, 0.12)}`,
+              backgroundColor: alpha(theme.palette.common.white, 0.035),
+              color: alpha(theme.palette.common.white, 0.92),
               boxShadow: "none",
-            },
-            "& .MuiButton-startIcon": {
-              mr: isCompact ? 0 : 0.55,
-              "& svg": {
-                fontSize: isCompact ? 18 : 17,
-                opacity: 0.82,
+              transition: theme.transitions.create(
+                ["background-color", "border-color", "color"],
+                {
+                  duration: theme.transitions.duration.shorter,
+                }
+              ),
+              "&:hover": {
+                backgroundColor: alpha(theme.palette.common.white, 0.08),
+                borderColor: alpha(theme.palette.common.white, 0.18),
+                boxShadow: "none",
               },
-            },
-            "& .MuiButton-endIcon": {
-              ml: 0.2,
-              "& svg": {
-                fontSize: 18,
-                opacity: 0.72,
+              "& .MuiButton-startIcon": {
+                mr: 0.55,
+                "& svg": {
+                  fontSize: 17,
+                  opacity: 0.82,
+                },
               },
-            },
-          }}
-        >
-          {currentLanguage.toUpperCase()}
-        </Button>
+              "& .MuiButton-endIcon": {
+                ml: 0.2,
+                "& svg": {
+                  fontSize: 18,
+                  opacity: 0.72,
+                },
+              },
+            }}
+          >
+            {currentLanguage.toUpperCase()}
+          </Button>
+        )}
         <Menu
           id="language-menu"
           anchorEl={languageAnchorEl}
@@ -370,11 +438,21 @@ export default function AppBarComponent({
           </>
         ) : (
           <>
-            <ContextSelectorMenu compact={isCompact} />
-            <ProfileMenu
-              setIsAuthenticated={setIsAuthenticated}
-              compact={isCompact}
-            />
+            <Box
+              sx={{
+                width: isCompact ? "100%" : "auto",
+                order: isCompact ? 3 : 0,
+                mt: isCompact ? 0.25 : 0,
+              }}
+            >
+              <ContextSelectorMenu compact={isCompact} fullWidth={isCompact} />
+            </Box>
+            {!isCompact && (
+              <ProfileMenu
+                setIsAuthenticated={setIsAuthenticated}
+                compact={isCompact}
+              />
+            )}
           </>
         )}
       </Toolbar>

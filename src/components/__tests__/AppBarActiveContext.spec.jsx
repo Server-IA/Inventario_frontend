@@ -20,6 +20,19 @@ const renderAppBar = () =>
     </MemoryRouter>,
   );
 
+const setMatchMedia = (matches = false) => {
+  window.matchMedia = vi.fn().mockImplementation((query) => ({
+    matches,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+};
+
 const seedSession = ({
   nombrePersona = "Ana QA",
   empresaId = 1,
@@ -47,18 +60,7 @@ const seedSession = ({
 
 describe("HU-046.1 - contexto activo en barra superior", () => {
   beforeAll(async () => {
-    if (!window.matchMedia) {
-      window.matchMedia = vi.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }));
-    }
+    setMatchMedia(false);
 
     const { i18nReady } = await import("@/i18n.js");
     await i18nReady;
@@ -66,6 +68,7 @@ describe("HU-046.1 - contexto activo en barra superior", () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    setMatchMedia(false);
     await i18n.changeLanguage("es");
   });
 
@@ -166,5 +169,20 @@ describe("HU-046.1 - contexto activo en barra superior", () => {
         screen.queryByRole("menuitem", { name: /Cambiar empresa\/rol/i }),
       ).not.toBeInTheDocument();
     });
+  });
+
+  it("mantiene visibles el selector de contexto y el menú de usuario en vista compacta", async () => {
+    setMatchMedia(true);
+    seedSession({
+      empresaNombre: "Coagrohuila Central Zona Norte",
+      rolNombre: "Administrador de Empresa",
+    });
+
+    renderAppBar();
+
+    expect(
+      await screen.findByTestId("context-selector-trigger"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ana QA/i })).toBeInTheDocument();
   });
 });

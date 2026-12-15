@@ -34,7 +34,7 @@ import {
 } from "./contextSwitcher.utils.js";
 import { useTranslation } from "react-i18next";
 
-export default function ContextSelectorMenu({ compact = false }) {
+export default function ContextSelectorMenu({ compact = false, fullWidth = false }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [anchorEl, setAnchorEl] = useState(null);
@@ -170,6 +170,7 @@ export default function ContextSelectorMenu({ compact = false }) {
   return (
     <>
       <Button
+        data-testid="context-selector-trigger"
         aria-label={selectorLabel || t("common.contextSwitcher.buttonLabel")}
         aria-controls={anchorEl ? "context-selector-menu" : undefined}
         aria-haspopup="true"
@@ -178,8 +179,9 @@ export default function ContextSelectorMenu({ compact = false }) {
         onClick={(event) => setAnchorEl(event.currentTarget)}
         endIcon={<KeyboardArrowDownIcon />}
         sx={{
-          minWidth: compact ? 180 : 280,
-          maxWidth: compact ? 240 : 360,
+          width: fullWidth ? "100%" : "auto",
+          minWidth: fullWidth ? 0 : (compact ? 180 : 280),
+          maxWidth: fullWidth ? "100%" : (compact ? 240 : 360),
           px: compact ? 1 : 1.25,
           py: 0.72,
           borderRadius: 3,
@@ -477,4 +479,5 @@ export default function ContextSelectorMenu({ compact = false }) {
 
 ContextSelectorMenu.propTypes = {
   compact: PropTypes.bool,
+  fullWidth: PropTypes.bool,
 };
