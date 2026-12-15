@@ -21,11 +21,69 @@
     "subseccion": "Subsección",
     "searchPlaceholder": "Buscar..."
   },
+  "form": {
+    "createTitle": "Nueva Producción",
+    "editTitle": "Editar Producción",
+    "fields": {
+      "nombre": "Nombre",
+      "tipoProduccion": "Tipo de producción",
+      "descripcion": "Descripción",
+      "fechaInicio": "Fecha y hora de inicio",
+      "fechaFinal": "Fecha y hora de fin",
+      "espacio": "Espacio",
+      "seccion": "Sección",
+      "subseccion": "Subsección",
+      "producto": "Producto",
+      "presentacion": "Presentación",
+      "cantidad": "Cantidad"
+    },
+    "sections": {
+      "general": "Información general",
+      "products": "Productos",
+      "productsHelp": "Seleccione el producto, su presentación y una cantidad opcional para agregarlo al listado."
+    },
+    "steps": {
+      "general": "Paso 1",
+      "products": "Paso 2"
+    },
+    "actions": {
+      "addProduct": "Añadir",
+      "removeProduct": "Quitar producto"
+    },
+    "table": {
+      "producto": "Producto",
+      "presentacion": "Presentación",
+      "cantidad": "Cantidad",
+      "actions": "Acciones"
+    },
+    "messages": {
+      "created": "Producción creada correctamente.",
+      "updated": "Producción actualizada correctamente.",
+      "saveError": "No fue posible registrar la producción.",
+      "updateError": "No fue posible actualizar la producción.",
+      "loadDetailError": "No fue posible cargar completamente el detalle de la producción. Puede revisar y completar la información antes de guardar.",
+      "emptyProducts": "Aún no hay productos agregados a la producción."
+    },
+    "validations": {
+      "required": "Campo obligatorio.",
+      "invalidQuantity": "La cantidad debe ser numérica y mayor a cero.",
+      "duplicate": "La presentación ya fue agregada al listado.",
+      "inactivePresentation": "La presentación seleccionada no está activa.",
+      "invalidDateRange": "La fecha y hora de fin no puede ser anterior a la fecha y hora de inicio."
+    }
+  },
   "messages": {
     "empty": "No hay producciones activas para mostrar.",
     "noResults": "No se encontraron producciones con los filtros aplicados.",
     "forbidden": "No tiene permisos para consultar el módulo de producciones.",
     "notFound": "No fue posible consultar las producciones solicitadas.",
-    "listError": "No fue posible cargar el listado de producciones."
+    "listError": "No fue posible cargar el listado de producciones.",
+    "deleted": "Producción eliminada correctamente.",
+    "deleteError": "No fue posible eliminar la producción."
+  },
+  "delete": {
+    "title": "Eliminar producción",
+    "message": "¿Está seguro que desea inactivar la producción \"{{name}}\"?",
+    "confirmAction": "Inactivar"
   }
 }

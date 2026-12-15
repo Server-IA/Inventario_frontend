@@ -12,14 +12,20 @@
  |            |         |                      | filtros y manejo de acceso. |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
+  Button,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Stack,
   Typography,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
 import MessageSnackBar from "@/components/MessageSnackBar.jsx";
@@ -27,6 +33,7 @@ import SectionHeader from "@/components/common/SectionHeader.jsx";
 import GridActionBar from "@/components/common/GridActionBar.jsx";
 import AppDataGrid from "@/components/common/AppDataGrid.jsx";
 import CrudFilterModal from "@/components/common/CrudFilterModal.jsx";
+import ProduccionForm from "./ProduccionForm.jsx";
 import {
   buildProduccionFetchParams,
   extractProduccionHeader,
@@ -41,6 +48,7 @@ import {
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 
 export default function Produccion() {
+  const theme = useTheme();
   const { t } = useTranslation();
   const [rows, setRows] = useState([]);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -52,12 +60,21 @@ export default function Produccion() {
   const [rowCount, setRowCount] = useState(0);
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
   const [accessDenied, setAccessDenied] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [formMode, setFormMode] = useState("create");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [lookups, setLookups] = useState({
     tiposProduccion: [],
     espacios: [],
     secciones: [],
     subsecciones: [],
   });
+
+  const reloadData = useCallback(() => {
+    setReloadKey((previous) => previous + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +130,7 @@ export default function Produccion() {
     return () => {
       cancelled = true;
     };
-  }, [filters, paginationModel.page, paginationModel.pageSize, paginationModel.size, t]);
+  }, [filters, paginationModel.page, paginationModel.pageSize, paginationModel.size, reloadKey, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -465,6 +482,104 @@ export default function Produccion() {
     setFiltersOpen(true);
   };
 
+  const handleOpenCreate = () => {
+    setFormMode("create");
+    setSelectedRow(null);
+    setFormOpen(true);
+  };
+
+  const handleOpenEdit = () => {
+    if (!selectedRow?.id) return;
+    setFormMode("edit");
+    setFormOpen(true);
+  };
+
+  const handleOpenDelete = () => {
+    if (!selectedRow?.id) return;
+    setDeleteOpen(true);
+  };
+
+  const handleCloseDelete = () => {
+    if (deleteLoading) return;
+    setDeleteOpen(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!selectedRow?.id) {
+      setDeleteOpen(false);
+      return;
+    }
+
+    try {
+      setDeleteLoading(true);
+      await axios.delete(`/v1/produccion/${selectedRow.id}`);
+      setMessage({
+        open: true,
+        severity: "success",
+        text: t(
+          "produccion.messages.deleted",
+          "Producción eliminada correctamente.",
+        ),
+      });
+      setSelectedRow(null);
+      setDeleteOpen(false);
+      reloadData();
+    } catch (error) {
+      const detail =
+        error?.response?.data?.detail ??
+        error?.response?.data?.message ??
+        error?.response?.data?.mensaje ??
+        "";
+
+      setMessage({
+        open: true,
+        severity: "error",
+        text:
+          detail ||
+          t(
+            "produccion.messages.deleteError",
+            "No fue posible eliminar la producción.",
+          ),
+      });
+      setDeleteOpen(false);
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const dialogSurfaceSx = useMemo(
+    () => ({
+      borderRadius: 4,
+      bgcolor: theme.palette.mode === "dark" ? "#1f302d" : "#f6fbf8",
+      border: `1px solid ${alpha(
+        theme.palette.mode === "dark" ? "#dfeae6" : "#173f39",
+        theme.palette.mode === "dark" ? 0.12 : 0.08,
+      )}`,
+      boxShadow:
+        theme.palette.mode === "dark"
+          ? "0 18px 40px rgba(0,0,0,0.34)"
+          : "0 18px 40px rgba(23,63,57,0.16)",
+    }),
+    [theme.palette.mode],
+  );
+
+  const dialogQuestionCardSx = useMemo(
+    () => ({
+      borderRadius: 3,
+      px: { xs: 2, sm: 2.5 },
+      py: { xs: 2, sm: 2.25 },
+      bgcolor:
+        theme.palette.mode === "dark"
+          ? alpha("#dfeae6", 0.04)
+          : alpha("#173f39", 0.04),
+      border: `1px solid ${alpha(
+        theme.palette.mode === "dark" ? "#dfeae6" : "#173f39",
+        theme.palette.mode === "dark" ? 0.08 : 0.1,
+      )}`,
+    }),
+    [theme.palette.mode],
+  );
+
   return (
     <Box p={2}>
       <SectionHeader titleKey="produccion.title" />
@@ -472,12 +587,15 @@ export default function Produccion() {
       <MessageSnackBar message={message} setMessage={setMessage} />
 
       <GridActionBar
+        onAdd={handleOpenCreate}
+        onUpdate={handleOpenEdit}
+        onDelete={handleOpenDelete}
         onFilters={openFilters}
         onClearFilters={handleClearFilters}
         hasActiveFilters={hasFilters}
-        showAdd={false}
-        showUpdate={false}
-        showDelete={false}
+        canAdd={!accessDenied}
+        canUpdate={!accessDenied && Boolean(selectedRow?.id)}
+        canDelete={!accessDenied && Boolean(selectedRow?.id)}
         labels={{ filters: t("common.actions.filters") }}
       />
 
@@ -506,7 +624,7 @@ export default function Produccion() {
       ) : (
         <>
           <AppDataGrid
-              rows={rows}
+            rows={rows}
             columns={columns}
             loading={loading}
             rowCount={rowCount}
@@ -541,6 +659,113 @@ export default function Produccion() {
         onApply={handleApplyFilters}
         onClear={() => setDraftFilters(filtrosProduccionVacios)}
       />
+
+      <ProduccionForm
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setFormMode("create");
+        }}
+        formMode={formMode}
+        selectedRow={formMode === "edit" ? selectedRow : null}
+        onSaved={() => {
+          setFormOpen(false);
+          setFormMode("create");
+          setPaginationModel((previous) => ({ ...previous, page: 0 }));
+          reloadData();
+        }}
+        setMessage={setMessage}
+        initialLookups={{
+          tiposProduccion: lookups.tiposProduccion,
+          espacios: lookups.espacios,
+          secciones: lookups.secciones,
+          subsecciones: lookups.subsecciones,
+        }}
+      />
+
+      <Dialog
+        open={deleteOpen}
+        onClose={handleCloseDelete}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: dialogSurfaceSx }}
+      >
+        <DialogTitle
+          sx={{
+            pb: 1,
+            px: { xs: 2.5, sm: 3 },
+            pt: { xs: 2.5, sm: 3 },
+            color: theme.palette.mode === "dark" ? "#dfeae6" : "#173f39",
+            fontWeight: 700,
+            textAlign: "center",
+          }}
+        >
+          {t("produccion.delete.title", "Eliminar producción")}
+        </DialogTitle>
+        <DialogContent
+          dividers
+          sx={{
+            px: { xs: 2.5, sm: 3 },
+            py: { xs: 2, sm: 2.5 },
+            borderColor: alpha(theme.palette.divider, 0.6),
+          }}
+        >
+          <Box sx={dialogQuestionCardSx}>
+            <Typography
+              variant="body1"
+              sx={{
+                color: theme.palette.mode === "dark" ? "#f3f7f5" : "#173f39",
+                fontSize: { xs: "0.98rem", sm: "1rem" },
+                lineHeight: 1.65,
+                textAlign: "center",
+              }}
+            >
+              {t(
+                "produccion.delete.message",
+                {
+                  defaultValue:
+                    '¿Está seguro que desea inactivar la producción "{{name}}"?',
+                  name: selectedRow?.nombre ?? "",
+                },
+              )}
+            </Typography>
+          </Box>
+        </DialogContent>
+        <DialogActions
+          sx={{
+            px: { xs: 2.5, sm: 3 },
+            py: { xs: 2, sm: 2.5 },
+            gap: 1.25,
+            justifyContent: "center",
+          }}
+        >
+          <Button
+            onClick={handleCloseDelete}
+            disabled={deleteLoading}
+            sx={{
+              minWidth: 118,
+              borderRadius: 999,
+              px: 2.5,
+            }}
+          >
+            {t("common.actions.cancel")}
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmDelete}
+            disabled={deleteLoading}
+            sx={{
+              minWidth: 118,
+              borderRadius: 999,
+              px: 2.75,
+              boxShadow: "none",
+            }}
+          >
+            {t("produccion.delete.confirmAction", "Inactivar")}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
