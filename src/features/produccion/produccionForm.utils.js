@@ -99,6 +99,7 @@ export const getProductoLabel = (item = {}) =>
 export const validateProduccionProductDraft = (
   draft = {},
   productos = [],
+  presentacionesDisponibles = [],
 ) => {
   const errors = {};
   const productoId = asTrimmedString(draft.productoId);
@@ -111,6 +112,20 @@ export const validateProduccionProductDraft = (
 
   if (!productoPresentacionId) {
     errors.productoPresentacionId = "required";
+  }
+
+  if (
+    !errors.productoPresentacionId &&
+    Array.isArray(presentacionesDisponibles) &&
+    presentacionesDisponibles.length > 0
+  ) {
+    const presentacionSeleccionada = presentacionesDisponibles.find(
+      (item) => String(item?.id ?? "") === productoPresentacionId,
+    );
+
+    if (!presentacionSeleccionada || !isActiveCatalogItem(presentacionSeleccionada)) {
+      errors.productoPresentacionId = "inactivePresentation";
+    }
   }
 
   if (cantidad) {

@@ -61,6 +61,11 @@ describe("produccionForm.utils", () => {
   });
 
   it("valida duplicados y cantidad inválida al agregar productos", () => {
+    const presentaciones = [
+      { id: 9, productoId: 3, estadoId: 1 },
+      { id: 10, productoId: 3, estadoId: 1 },
+    ];
+
     const duplicateErrors = validateProduccionProductDraft(
       {
         ...createEmptyProductoDraft(),
@@ -68,17 +73,36 @@ describe("produccionForm.utils", () => {
         productoPresentacionId: "9",
       },
       [{ productoId: 3, productoPresentacionId: 9, cantidad: "5" }],
+      presentaciones,
     );
 
-    const quantityErrors = validateProduccionProductDraft({
-      ...createEmptyProductoDraft(),
-      productoId: "3",
-      productoPresentacionId: "10",
-      cantidad: "0",
-    });
+    const quantityErrors = validateProduccionProductDraft(
+      {
+        ...createEmptyProductoDraft(),
+        productoId: "3",
+        productoPresentacionId: "10",
+        cantidad: "0",
+      },
+      [],
+      presentaciones,
+    );
 
     expect(duplicateErrors.productoPresentacionId).toBe("duplicate");
     expect(quantityErrors.cantidad).toBe("invalidQuantity");
+  });
+
+  it("rechaza presentaciones inactivas al agregar productos", () => {
+    const errors = validateProduccionProductDraft(
+      {
+        ...createEmptyProductoDraft(),
+        productoId: "3",
+        productoPresentacionId: "11",
+      },
+      [],
+      [{ id: 10, productoId: 3, estadoId: 1 }],
+    );
+
+    expect(errors.productoPresentacionId).toBe("inactivePresentation");
   });
 
   it("arma el payload del backend con ids numéricos y cantidad opcional", () => {

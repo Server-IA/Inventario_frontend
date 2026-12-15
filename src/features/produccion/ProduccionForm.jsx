@@ -54,6 +54,7 @@ import {
   getProduccionDetailProducts,
   getProductoPresentacionLabel,
   getProductoPresentacionProductoId,
+  isActiveCatalogItem,
   mapCatalogOptions,
   normalizeProduccionDetailForm,
   normalizeProduccionProducts,
@@ -93,7 +94,10 @@ const getDialogUi = (theme) => {
       borderRadius: { xs: 0, sm: 3 },
       overflow: "hidden",
       backgroundColor: paperBg,
-      boxShadow: `0 14px 36px ${alpha(darkGreen, isDark ? 0.2 : 0.12)}`,
+      border: isDark ? `1px solid ${alpha(darkGreen, 0.08)}` : "none",
+      boxShadow: isDark
+        ? "0 20px 44px rgba(0,0,0,0.56)"
+        : `0 14px 36px ${alpha(darkGreen, 0.12)}`,
     },
     titleSx: {
       px: { xs: 1.75, sm: 3 },
@@ -368,7 +372,6 @@ export default function ProduccionForm({
   const [productoDraft, setProductoDraft] = useState(createEmptyProductoDraft);
   const [errors, setErrors] = useState({});
   const [productoDraftErrors, setProductoDraftErrors] = useState({});
-  const [submitError, setSubmitError] = useState("");
   const [loadingCatalogs, setLoadingCatalogs] = useState(false);
   const [saving, setSaving] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -391,6 +394,10 @@ export default function ProduccionForm({
       duplicate: t(
         "produccion.form.validations.duplicate",
         "La presentación ya fue agregada al listado.",
+      ),
+      inactivePresentation: t(
+        "produccion.form.validations.inactivePresentation",
+        "La presentación seleccionada no está activa.",
       ),
       invalidDateRange: t(
         "produccion.form.validations.invalidDateRange",
@@ -441,7 +448,6 @@ export default function ProduccionForm({
     setProductoDraft(createEmptyProductoDraft());
     setErrors({});
     setProductoDraftErrors({});
-    setSubmitError("");
     setCurrentStep(0);
 
     let cancelled = false;
@@ -662,6 +668,7 @@ export default function ProduccionForm({
         productoDraft.productoId,
       )
         .filter((item) => item?.id != null)
+        .filter(isActiveCatalogItem)
         .map((item) => ({
           value: String(item.id),
           label:
@@ -717,7 +724,6 @@ export default function ProduccionForm({
       ...(name === "espacioId" ? { seccionId: "", subseccionId: "" } : {}),
       ...(name === "seccionId" ? { subseccionId: "" } : {}),
     }));
-    setSubmitError("");
   };
 
   const handleProductoDraftChange = (event) => {
@@ -736,11 +742,18 @@ export default function ProduccionForm({
       [name]: "",
       ...(name === "productoId" ? { productoPresentacionId: "" } : {}),
     }));
-    setSubmitError("");
   };
 
   const handleAddProducto = () => {
-    const nextErrors = validateProduccionProductDraft(productoDraft, formData.productos);
+    const nextErrors = validateProduccionProductDraft(
+      productoDraft,
+      formData.productos,
+      filterChildCatalog(
+        catalogs.presentaciones,
+        getProductoPresentacionProductoId,
+        productoDraft.productoId,
+      ),
+    );
 
     if (Object.keys(nextErrors).length > 0) {
       setProductoDraftErrors(nextErrors);
@@ -873,7 +886,6 @@ export default function ProduccionForm({
   const handleSubmit = async () => {
     const nextErrors = validateProduccionForm(formData);
     setErrors(nextErrors);
-    setSubmitError("");
 
     if (Object.keys(nextErrors).length > 0) {
       if (Object.keys(getGeneralStepErrors()).length > 0) {
@@ -931,7 +943,6 @@ export default function ProduccionForm({
         setErrors((previous) => ({ ...previous, ...backendFieldErrors }));
       }
 
-      setSubmitError(backendMessage);
       setMessage({
         open: true,
         severity: "error",
@@ -965,8 +976,6 @@ export default function ProduccionForm({
 
       <DialogContent sx={dialogUi.contentSx}>
         <Stack spacing={2.5} sx={dialogUi.stepContentSx}>
-          {submitError && <Alert severity="error">{submitError}</Alert>}
-
           <Fade in key={currentStep} timeout={240}>
             <Box sx={dialogUi.centeredStepSx}>
               {isGeneralStep ? (

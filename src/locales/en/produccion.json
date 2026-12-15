@@ -38,8 +38,13 @@
       "cantidad": "Quantity"
     },
     "sections": {
+      "general": "General information",
       "products": "Products",
       "productsHelp": "Select the product, its presentation, and an optional quantity to add it to the list."
+    },
+    "steps": {
+      "general": "Step 1",
+      "products": "Step 2"
     },
     "actions": {
       "addProduct": "Add",
@@ -63,6 +68,7 @@
       "required": "Required field.",
       "invalidQuantity": "Quantity must be numeric and greater than zero.",
       "duplicate": "This presentation has already been added.",
+      "inactivePresentation": "The selected presentation is not active.",
       "invalidDateRange": "The end date and time cannot be earlier than the start date and time."
     }
   },

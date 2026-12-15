@@ -38,8 +38,13 @@
       "cantidad": "Cantidad"
     },
     "sections": {
+      "general": "Información general",
       "products": "Productos",
       "productsHelp": "Seleccione el producto, su presentación y una cantidad opcional para agregarlo al listado."
+    },
+    "steps": {
+      "general": "Paso 1",
+      "products": "Paso 2"
     },
     "actions": {
       "addProduct": "Añadir",
@@ -63,6 +68,7 @@
       "required": "Campo obligatorio.",
       "invalidQuantity": "La cantidad debe ser numérica y mayor a cero.",
       "duplicate": "La presentación ya fue agregada al listado.",
+      "inactivePresentation": "La presentación seleccionada no está activa.",
       "invalidDateRange": "La fecha y hora de fin no puede ser anterior a la fecha y hora de inicio."
     }
   },
