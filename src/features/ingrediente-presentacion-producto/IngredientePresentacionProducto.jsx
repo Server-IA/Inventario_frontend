@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features y se        |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | estandarizan imports.                         |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
@@ -37,7 +38,7 @@ export default function IngredientePresentacionProducto() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
+  const [, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
 
   // ================== RELOAD DATA (según doc) ==================

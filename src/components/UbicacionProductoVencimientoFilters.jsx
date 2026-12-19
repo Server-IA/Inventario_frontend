@@ -1,3 +1,14 @@
+/*=============================================================================
+ Nombre del archivo : UbicacionProductoVencimientoFilters.jsx
+ Descripcion        : Dialogo de filtros por ubicacion del reporte de productos vencidos.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect } from "react";
 import {
   Dialog,
@@ -11,7 +22,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  TextField,
   IconButton,
   Typography,
 } from "@mui/material";
