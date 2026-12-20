@@ -349,16 +349,24 @@ Capacidades importantes:
 
 - i18n interno de toolbar y labels;
 - columnas declarativas por `type`;
-- soporte para `status`, `boolean`, `number`, `date`, `datetime`;
+- soporte para `status`, `title`, `boolean`, `number`, `date`, `datetime`;
 - soporte server-side con `paginationModel`, `setPaginationModel` y `rowCount`;
-- persistencia opcional de visibilidad de columnas.
+- persistencia opcional de visibilidad de columnas;
+- estilo de la tabla de Figma (`LocTable`): filas de 64 px, fila seleccionada con borde verde y paginacion con el rango a la izquierda.
+
+Tipos de columna nuevos o cambiados:
+
+- `status` usa `StatusBadge`: Activo en verde y Inactivo en gris. En `statusMap` el `color` puede ser `success`, `warning`, `error`, `info`; cualquier otro valor se muestra en gris;
+- `title` muestra un icono, el nombre y una segunda linea opcional en gris. Se configura con `icon` (nodo o funcion que recibe la fila) y con `secondaryField` o `getSecondary(row)`.
+
+Para que el rango de la paginacion diga el nombre del registro ("1–7 de 7 tipos") se pasa `rowsLabel` ya traducido.
 
 Patron recomendado de columnas:
 
 ```jsx
 const columns = [
   { field: "id", headerKey: "modulo.columns.id", type: "number", width: 80 },
-  { field: "nombre", headerKey: "modulo.columns.name", type: "text", flex: 1 },
+  { field: "nombre", headerKey: "modulo.columns.name", type: "title", icon: <SellOutlined />, flex: 1 },
   { field: "estadoId", headerKey: "modulo.columns.status", type: "status", width: 120 },
 ];
 ```
