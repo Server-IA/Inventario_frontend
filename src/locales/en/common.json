@@ -28,6 +28,9 @@
     "active": "Active",
     "inactive": "Inactive"
   },
+  "form": {
+    "requiredNotice": "Fields marked with * are required."
+  },
   "labels": {
     "breadcrumbs": "Breadcrumb",
     "status": "Status",

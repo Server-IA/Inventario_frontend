@@ -451,6 +451,38 @@ Cuando el formulario sea modal, la base esperada es:
 </Dialog>
 ```
 
+El tema ya le da a todo `Dialog` el aspecto de Figma: titulo con linea inferior y pie gris con borde superior. No se ponen colores ni bordes a mano en el modal.
+
+En los modulos redisenados el formulario se arma con `FormModal` (`src/components/common/FormModal.jsx`), que trae el titulo, el aviso "Los campos con * son obligatorios.", la X para cerrar, el error del servidor y los botones Cancelar y Guardar:
+
+```jsx
+<FormModal
+  open={open}
+  onClose={handleClose}
+  onSubmit={handleSubmit}
+  title={formMode === "edit" ? t("modulo.form.editTitle") : t("modulo.form.createTitle")}
+  saving={saving}
+  errorMessage={serverError}
+>
+  {/* campos */}
+</FormModal>
+```
+
+Para confirmar Inactivar o Activar se usa `ConfirmDialog` (`src/components/common/ConfirmDialog.jsx`). Inactivar va con `tone="danger"` (boton rojo) y Activar con `tone="primary"`:
+
+```jsx
+<ConfirmDialog
+  open={openConfirm}
+  onClose={() => setOpenConfirm(false)}
+  onConfirm={handleToggleState}
+  title={t("modulo.confirm.inactivateTitle", { name: selectedRow?.nombre })}
+  description={t("modulo.confirm.inactivateDescription")}
+  confirmLabel={t("common.actions.inactivate")}
+  tone="danger"
+  loading={saving}
+/>
+```
+
 #### Props frecuentes esperadas
 
 En formularios CRUD modales, el contrato mas comun del proyecto es:

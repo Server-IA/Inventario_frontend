@@ -28,6 +28,9 @@
     "active": "Activos",
     "inactive": "Inactivos"
   },
+  "form": {
+    "requiredNotice": "Los campos con * son obligatorios."
+  },
   "labels": {
     "breadcrumbs": "Miga de pan",
     "status": "Estado",
