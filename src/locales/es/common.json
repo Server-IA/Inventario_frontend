@@ -1,5 +1,7 @@
 {
   "actions": {
+    "edit": "Editar",
+    "columns": "Columnas",
     "add": "Agregar",
     "update": "Actualizar",
     "delete": "Eliminar",

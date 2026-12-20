@@ -101,8 +101,6 @@ export const buildTheme = (mode) => {
             backgroundColor: t.actionDestructive,
             "&:hover": { backgroundColor: t.actionDestructiveHover },
           },
-          // Los botones con color="inherit" (por ejemplo, los del AppBar) conservan
-          // el color de su contenedor; solo los demas toman el estilo de Figma.
           outlined: ({ ownerState }) =>
             ownerState.color === "inherit"
               ? {}
@@ -110,13 +108,14 @@ export const buildTheme = (mode) => {
                   borderColor: t.borderStrong,
                   color: t.textPrimary,
                   backgroundColor: t.bgSurface,
+                  boxShadow: sh.xs,
                   "&:hover": { borderColor: t.borderStrong, backgroundColor: t.bgSurfaceSubtle },
                 },
           text: ({ ownerState }) =>
             ownerState.color === "inherit"
               ? {}
               : {
-                  color: t.textSecondary,
+                  color: t.brandPrimary,
                   "&:hover": { backgroundColor: t.bgSurfaceSubtle },
                 },
         },
@@ -125,7 +124,7 @@ export const buildTheme = (mode) => {
             props: { variant: "soft" },
             style: {
               backgroundColor: t.actionSoft,
-              color: t.textPrimary,
+              color: t.brandAnchor,
               "&:hover": { backgroundColor: t.actionSoftHover },
             },
           },

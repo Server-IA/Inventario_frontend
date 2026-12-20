@@ -16,6 +16,7 @@ CONTROL DE CAMBIOS
 | 2026-05-22 | 0.4.0   | Cesar Medina         | Se ajusta Tooltip en botones|
 |            |         |                      | deshabilitados.             |
 | 2026-08-25 | 0.4.0   | Jeisson Sanchez      | Agregar prop showDelete     |
+| 2026-12-20 | 0.4.0   | Laura Nossa          | Barra de acciones de Figma. |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -24,296 +25,137 @@ CONTROL DE CAMBIOS
  */
 import React from "react";
 import PropTypes from "prop-types";
-import { Stack, Button, Box, Tooltip } from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
+import { Box, Button, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import FilterListIcon from "@mui/icons-material/FilterList";
+import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
+import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
 import { useTranslation } from "react-i18next";
 
 /**
- * Barra de acciones reusable para mÃ³dulos CRUD.
- *
- * Centraliza las acciones principales de agregar, actualizar, eliminar y filtros,
- * manteniendo estilos consistentes, modo compacto responsive e integraciÃ³n con i18n.
+ * Barra de acciones reusable para módulos CRUD.
  *
  * @param {Object} props Propiedades del componente.
- * @param {function} [props.onAdd] AcciÃ³n principal de creaciÃ³n.
- * @param {function} [props.onUpdate] AcciÃ³n de ediciÃ³n de la fila seleccionada.
- * @param {function} [props.onDelete] AcciÃ³n de eliminaciÃ³n de la fila seleccionada.
- * @param {boolean} [props.canUpdate=false] Habilita o deshabilita el botÃ³n actualizar.
- * @param {boolean} [props.canDelete=false] Habilita o deshabilita el botÃ³n eliminar.
- * @param {*} [props.extraActions] Acciones extra que se muestran antes de agregar.
- * @param {function} [props.onFilters] Abre o activa el flujo de filtros.
- * @param {function} [props.onClearFilters] Limpia filtros activos.
- * @param {boolean} [props.hasActiveFilters=false] Indica si hay filtros activos para mostrar el botÃ³n limpiar.
- * @param {*} [props.rightActions] Acciones adicionales en el bloque secundario.
- * @param {Object} [props.labels] Sobrescritura puntual de etiquetas visibles.
+ * @param {function} [props.onAdd] Acción de creación.
+ * @param {function} [props.onUpdate] Acción de edición de la fila seleccionada.
+ * @param {function} [props.onDelete] Acción de eliminación (solo módulos anteriores al rediseño).
+ * @param {function} [props.onToggleState] Acción de Inactivar o Activar la fila seleccionada.
+ * @param {boolean} [props.canAdd=true] Habilita Agregar.
+ * @param {boolean} [props.canUpdate=false] Habilita Editar.
+ * @param {boolean} [props.canDelete=false] Habilita Eliminar.
+ * @param {boolean} [props.canToggleState=false] Habilita Inactivar o Activar.
+ * @param {"inactivate"|"activate"} [props.toggleStateMode="inactivate"] Texto del botón de estado según la fila.
+ * @param {function} [props.onFilters] Abre el modal de filtros.
+ * @param {function} [props.onClearFilters] Limpia los filtros activos.
+ * @param {boolean} [props.hasActiveFilters=false] Muestra Limpiar cuando hay filtros aplicados.
+ * @param {function} [props.onColumns] Abre el selector de columnas.
+ * @param {React.ReactNode} [props.extraActions] Accesos extra antes de Agregar (botones outlined).
+ * @param {React.ReactNode} [props.rightActions] Acciones adicionales junto a Filtros.
+ * @param {Object} [props.labels] Sobrescritura puntual de etiquetas.
+ * @param {boolean} [props.showAdd=true] Muestra Agregar.
+ * @param {boolean} [props.showUpdate=true] Muestra Editar.
+ * @param {boolean} [props.showDelete=true] Muestra Eliminar cuando hay `onDelete`.
  * @returns {JSX.Element}
  */
 export default function GridActionBar({
   onAdd,
   onUpdate,
   onDelete,
+  onToggleState,
   canAdd = true,
   canUpdate = false,
   canDelete = false,
-  extraActions,
+  canToggleState = false,
+  toggleStateMode = "inactivate",
   onFilters,
   onClearFilters,
   hasActiveFilters = false,
+  onColumns,
+  extraActions,
   rightActions,
   labels,
   showAdd = true,
   showUpdate = true,
   showDelete = true,
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const isDark = theme.palette.mode === "dark";
   const resolvedLabels = {
     add: labels?.add ?? t("common.actions.add"),
-    update: labels?.update ?? t("common.actions.update"),
+    update: labels?.update ?? t("common.actions.edit"),
     delete: labels?.delete ?? t("common.actions.delete"),
+    inactivate: labels?.inactivate ?? t("common.actions.inactivate"),
+    activate: labels?.activate ?? t("common.actions.activate"),
     filters: labels?.filters ?? t("common.actions.filters"),
     clear: labels?.clear ?? t("common.actions.clear"),
+    columns: labels?.columns ?? t("common.actions.columns"),
   };
-  const softShadow = isDark
-    ? "0 8px 20px rgba(0,0,0,0.24), 0 2px 8px rgba(0,0,0,0.16)"
-    : "0 6px 18px rgba(23,63,57,0.08), 0 2px 6px rgba(0,0,0,0.06)";
-  const softDangerShadow = isDark
-    ? "0 8px 20px rgba(0,0,0,0.24), 0 2px 8px rgba(0,0,0,0.16)"
-    : "0 6px 18px rgba(211,47,47,0.08), 0 2px 6px rgba(0,0,0,0.05)";
-
-  const addButtonSx = {
-    bgcolor: isDark ? "#173f39" : "#1d4d45",
-    color: "#fff",
-    px: { xs: 1.25, sm: 1.5, md: 2.5 },
-    py: 1,
-    borderRadius: 2,
-    textTransform: "uppercase",
-    fontWeight: 700,
-    fontSize: { xs: 0, sm: 0, md: "0.75rem" },
-    minWidth: { xs: 44, sm: 44, md: "auto" },
-    boxShadow: softShadow,
-    "&:hover": {
-      bgcolor: isDark ? "#21534b" : "#173f39",
-      boxShadow: softShadow,
-    },
-    "& .MuiButton-startIcon": {
-      mr: { xs: 0, sm: 0, md: 1 },
-      ml: 0,
-    },
-    "& .MuiButton-startIcon svg": { fontSize: 16 },
-  };
-
-  const editButtonSx = {
-    bgcolor: isDark ? alpha("#2b6b60", 0.28) : "#d9e9e3",
-    color: isDark ? "#e7f6f7" : "#173f39",
-    px: { xs: 1.25, sm: 1.5, md: 2.5 },
-    py: 1,
-    borderRadius: 2,
-    textTransform: "uppercase",
-    fontWeight: 700,
-    fontSize: { xs: 0, sm: 0, md: "0.75rem" },
-    minWidth: { xs: 44, sm: 44, md: "auto" },
-    boxShadow: softShadow,
-    "&:hover": {
-      bgcolor: isDark ? alpha("#2b6b60", 0.4) : "#cfe1da",
-      boxShadow: softShadow,
-    },
-    "&.Mui-disabled": {
-      color: isDark ? alpha("#e7f6f7", 0.38) : "#7f9790",
-      bgcolor: isDark ? alpha("#2b6b60", 0.12) : "#edf3f0",
-    },
-    "& .MuiButton-startIcon": {
-      mr: { xs: 0, sm: 0, md: 1 },
-      ml: 0,
-    },
-    "& .MuiButton-startIcon svg": { fontSize: 16 },
-  };
-
-  const deleteButtonSx = {
-    bgcolor: isDark ? alpha("#ffb4ab", 0.12) : "#fff0f0",
-    color: isDark ? "#ffb4ab" : "#d32f2f",
-    px: { xs: 1.25, sm: 1.5, md: 2.5 },
-    py: 1,
-    borderRadius: 2,
-    textTransform: "uppercase",
-    fontWeight: 700,
-    fontSize: { xs: 0, sm: 0, md: "0.75rem" },
-    minWidth: { xs: 44, sm: 44, md: "auto" },
-    boxShadow: softDangerShadow,
-    "&:hover": {
-      bgcolor: isDark ? alpha("#ffb4ab", 0.18) : "#ffdede",
-      boxShadow: softDangerShadow,
-    },
-    "&.Mui-disabled": {
-      color: isDark ? alpha("#ffb4ab", 0.4) : "#f19999",
-      bgcolor: isDark ? alpha("#ffb4ab", 0.08) : "#fff6f6",
-    },
-    "& .MuiButton-startIcon": {
-      mr: { xs: 0, sm: 0, md: 1 },
-      ml: 0,
-    },
-    "& .MuiButton-startIcon svg": { fontSize: 16 },
-  };
-
-  const extraActionsSx = {
-    "& .MuiButton-root": {
-      bgcolor: isDark ? alpha("#2b6b60", 0.28) : "#d9e9e3",
-      color: isDark ? "#e7f6f7" : "#173f39",
-      px: { xs: 1.25, sm: 1.5, md: 2.5 },
-      py: 1,
-      borderRadius: 2,
-      textTransform: "uppercase",
-      fontWeight: 700,
-      fontSize: { xs: 0, sm: 0, md: "0.75rem" },
-      minWidth: { xs: 44, sm: 44, md: "auto" },
-      boxShadow: softShadow,
-      "&:hover": {
-        bgcolor: isDark ? alpha("#2b6b60", 0.4) : "#cfe1da",
-        boxShadow: softShadow,
-      },
-      "&.Mui-disabled": {
-        color: isDark ? alpha("#e7f6f7", 0.38) : "#7f9790",
-        bgcolor: isDark ? alpha("#2b6b60", 0.12) : "#edf3f0",
-      },
-      "& .MuiButton-startIcon": {
-        mr: { xs: 0, sm: 0, md: 1 },
-        ml: 0,
-      },
-      "& .MuiButton-startIcon svg": { fontSize: 16 },
-    },
-  };
-
-  const rightActionsSx = {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 1,
-    ml: "auto",
-    width: "auto",
-    flexShrink: 0,
-    "& .MuiButton-root": {
-      bgcolor: isDark ? alpha("#2b6b60", 0.24) : "#dfeae6",
-      color: isDark ? "#e7f6f7" : "#173f39",
-      px: { xs: 1.25, sm: 1.5, md: 2.25 },
-      py: 1,
-      borderRadius: 2,
-      textTransform: "uppercase",
-      fontWeight: 700,
-      fontSize: { xs: 0, sm: 0, md: "0.75rem" },
-      minWidth: { xs: 44, sm: 44, md: "auto" },
-      boxShadow: softShadow,
-      "&:hover": {
-        bgcolor: isDark ? alpha("#2b6b60", 0.36) : "#d3e2dc",
-        boxShadow: softShadow,
-      },
-      "& .MuiButton-startIcon": {
-        mr: { xs: 0, sm: 0, md: 1 },
-        ml: 0,
-      },
-      "& .MuiButton-startIcon svg": { fontSize: 16 },
-    },
-  };
-
-  const rightContent = (
-    <>
-      {onFilters ? (
-        <Tooltip title={resolvedLabels.filters}>
-          <Button onClick={onFilters} startIcon={<FilterListIcon />}>
-            {resolvedLabels.filters}
-          </Button>
-        </Tooltip>
-      ) : null}
-      {hasActiveFilters && onClearFilters ? (
-        <Tooltip title={resolvedLabels.clear}>
-          <Button onClick={onClearFilters}>{resolvedLabels.clear}</Button>
-        </Tooltip>
-      ) : null}
-      {rightActions}
-    </>
-  );
+  const isActivate = toggleStateMode === "activate";
 
   return (
     <Stack
       direction="row"
-      spacing={{ xs: 1, md: 2 }}
+      spacing={1}
       alignItems="center"
-      sx={{
-        mb: 2,
-        width: "100%",
-        pt: 0.75,
-        pb: 2.0,
-        px: 0.25,
-        flexWrap: "nowrap",
-        overflowX: "auto",
-        overflowY: "visible",
-        scrollbarWidth: "thin",
-        minWidth: 0,
-      }}
+      flexWrap="wrap"
+      useFlexGap
+      sx={{ mb: 2, width: "100%", rowGap: 1 }}
     >
-      {onFilters || (hasActiveFilters && onClearFilters) || rightActions ? (
-        <Box sx={rightActionsSx}>{rightContent}</Box>
-      ) : null}
-      <Box sx={{ flex: 1, minWidth: { xs: 12, md: 24 } }} />
-      <Stack
-        direction="row"
-        spacing={{ xs: 1, md: 2 }}
-        sx={{
-          flexWrap: "nowrap",
-          flexShrink: 0,
-          minWidth: "max-content",
-        }}
-      >
-        {extraActions ? <Box sx={extraActionsSx}>{extraActions}</Box> : null}
-        {/* Cambio 2026-05-22: se envuelven botones en span para evitar warnings de Tooltip con disabled. */}
+      {onFilters && (
+        <Button variant="soft" onClick={onFilters} startIcon={<FilterAltOutlinedIcon />}>
+          {resolvedLabels.filters}
+        </Button>
+      )}
+      {hasActiveFilters && onClearFilters && (
+        <Button variant="text" onClick={onClearFilters}>
+          {resolvedLabels.clear}
+        </Button>
+      )}
+      {onColumns && (
+        <Button variant="text" onClick={onColumns} startIcon={<ViewColumnOutlinedIcon />}>
+          {resolvedLabels.columns}
+        </Button>
+      )}
+      {rightActions}
+
+      <Box sx={{ flex: 1 }} />
+
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ rowGap: 1 }}>
+        {extraActions && (
+          <Box sx={{ display: "flex", gap: 1, "& .MuiButton-root": { minHeight: 40 } }}>{extraActions}</Box>
+        )}
         {showAdd && (
-          <Tooltip title={resolvedLabels.add}>
-            <Button
-              onClick={onAdd}
-              startIcon={<AddIcon />}
-              disabled={!canAdd}
-              sx={{
-                ...addButtonSx,
-                "&.Mui-disabled": {
-                  color: isDark ? alpha("#e7f6f7", 0.38) : "#7f9790",
-                  bgcolor: isDark ? alpha("#173f39", 0.12) : "#edf3f0",
-                },
-              }}
-            >
-              {resolvedLabels.add}
-            </Button>
-          </Tooltip>
+          <Button variant="contained" onClick={onAdd} disabled={!canAdd} startIcon={<AddIcon />}>
+            {resolvedLabels.add}
+          </Button>
         )}
         {showUpdate && (
-          <Tooltip title={resolvedLabels.update}>
-            <span>
-              <Button
-                onClick={onUpdate}
-                startIcon={<ModeEditOutlineIcon />}
-                disabled={!canUpdate}
-                sx={editButtonSx}
-              >
-                {resolvedLabels.update}
-              </Button>
-            </span>
-          </Tooltip>
+          <Button variant="outlined" onClick={onUpdate} disabled={!canUpdate} startIcon={<EditOutlinedIcon />}>
+            {resolvedLabels.update}
+          </Button>
         )}
-        {showDelete && (
-          <Tooltip title={resolvedLabels.delete}>
-            <span>
-              <Button
-                onClick={onDelete}
-                startIcon={<DeleteOutlineIcon />}
-                disabled={!canDelete}
-                sx={deleteButtonSx}
-              >
-                {resolvedLabels.delete}
-              </Button>
-            </span>
-          </Tooltip>
+        {onToggleState && (
+          <Button
+            variant="outlined"
+            onClick={onToggleState}
+            disabled={!canToggleState}
+            startIcon={isActivate ? <CheckCircleOutlineIcon /> : <BlockOutlinedIcon />}
+          >
+            {isActivate ? resolvedLabels.activate : resolvedLabels.inactivate}
+          </Button>
+        )}
+        {showDelete && onDelete && (
+          <Button
+            variant="outlined"
+            color="error"
+            onClick={onDelete}
+            disabled={!canDelete}
+            startIcon={<DeleteOutlineIcon />}
+          >
+            {resolvedLabels.delete}
+          </Button>
         )}
       </Stack>
     </Stack>
@@ -324,20 +166,27 @@ GridActionBar.propTypes = {
   onAdd: PropTypes.func,
   onUpdate: PropTypes.func,
   onDelete: PropTypes.func,
+  onToggleState: PropTypes.func,
   canAdd: PropTypes.bool,
   canUpdate: PropTypes.bool,
   canDelete: PropTypes.bool,
-  extraActions: PropTypes.node,
+  canToggleState: PropTypes.bool,
+  toggleStateMode: PropTypes.oneOf(["inactivate", "activate"]),
   onFilters: PropTypes.func,
   onClearFilters: PropTypes.func,
   hasActiveFilters: PropTypes.bool,
+  onColumns: PropTypes.func,
+  extraActions: PropTypes.node,
   rightActions: PropTypes.node,
   labels: PropTypes.shape({
     add: PropTypes.string,
     update: PropTypes.string,
     delete: PropTypes.string,
+    inactivate: PropTypes.string,
+    activate: PropTypes.string,
     filters: PropTypes.string,
     clear: PropTypes.string,
+    columns: PropTypes.string,
   }),
   showAdd: PropTypes.bool,
   showUpdate: PropTypes.bool,
