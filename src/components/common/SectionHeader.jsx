@@ -23,11 +23,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 /**
- * Encabezado de módulo según el PageHeader del design system.
- *
- * Muestra, de arriba abajo: la miga de pan (opcional), el título centrado y una
- * línea divisoria. Todas las props son opcionales, así que los módulos que solo
- * pasan `title` o `titleKey` siguen funcionando igual.
+ * Encabezado reusable para módulos de gestión, con miga de pan opcional.
  *
  * @param {Object} props Propiedades del componente.
  * @param {string} [props.title] Título literal cuando no se usa `titleKey`.

@@ -203,9 +203,10 @@ Cuando un modulo lo permita, debe seguir esta estructura:
   <GridActionBar
     onAdd={handleCreate}
     onUpdate={handleEdit}
-    onDelete={handleDelete}
+    onToggleState={handleToggleState}
     canUpdate={Boolean(selectedRow)}
-    canDelete={Boolean(selectedRow)}
+    canToggleState={Boolean(selectedRow)}
+    toggleStateMode={selectedRow?.estadoId === 2 ? "activate" : "inactivate"}
     extraActions={extraActions}
     onFilters={() => setOpenFilters(true)}
     onClearFilters={handleFiltersClear}
@@ -254,9 +255,12 @@ Archivo:
 
 Uso esperado:
 
-- para titulos y subtitulos de modulo;
-- con `titleKey` y `subtitleKey` cuando el texto sea visible al usuario;
+- para el titulo del modulo, con miga de pan opcional;
+- con `titleKey` cuando el texto sea visible al usuario;
+- con `breadcrumbs` para la miga: un arreglo de niveles con `labelKey` (o `label`) y `to` u `onClick`; el ultimo nivel es la pagina actual y no es enlace;
 - con `rightNode` si se necesita una accion auxiliar arriba de la grilla.
+
+El encabezado no lleva subtitulo ni contador, por decision de la lider (ver el componente `LocPageHeader` en Figma).
 
 Evitar:
 
@@ -271,30 +275,32 @@ Archivo:
 
 Uso esperado:
 
-- acciones CRUD principales;
-- boton de filtros;
-- limpiar filtros;
-- acciones secundarias a la derecha.
+- a la izquierda: boton de filtros, limpiar filtros y selector de columnas;
+- a la derecha: accesos extra, Agregar y las acciones sobre la fila seleccionada (Editar e Inactivar o Activar).
 
 Props mas usadas:
 
 - `onAdd`
 - `onUpdate`
-- `onDelete`
+- `onToggleState`
 - `canUpdate`
-- `canDelete`
+- `canToggleState`
+- `toggleStateMode` (`"inactivate"` o `"activate"`, segun el estado de la fila)
 - `extraActions`
 - `onFilters`
 - `onClearFilters`
 - `hasActiveFilters`
+- `onColumns`
 - `rightActions`
+
+`onDelete`, `canDelete` y `showDelete` solo se mantienen para modulos que todavia no se han redisenado. Los modulos nuevos no tienen Eliminar: el estado se cambia con Inactivar o Activar.
 
 Regla:
 
-- la habilitacion de editar y eliminar debe depender del estado real de `selectedRow`.
+- la habilitacion de editar e inactivar o activar debe depender del estado real de `selectedRow`.
 - si el modulo requiere botones adicionales, deben integrarse primero mediante `extraActions` o `rightActions` antes de crear una barra paralela.
-- `extraActions` se usa para botones adicionales del bloque principal CRUD.
-- `rightActions` se usa para acciones secundarias alineadas con filtros y utilidades del lado derecho.
+- `extraActions` se usa para botones adicionales del bloque principal CRUD; se muestran antes de Agregar, como botones con borde (por ejemplo, "Tipos de sede").
+- `rightActions` se usa para acciones secundarias que van junto a los filtros.
 
 Ejemplo de botones extra:
 
@@ -314,9 +320,10 @@ const rightActions = (
 <GridActionBar
   onAdd={handleCreate}
   onUpdate={handleEdit}
-  onDelete={handleDelete}
+  onToggleState={handleToggleState}
   canUpdate={Boolean(selectedRow)}
-  canDelete={Boolean(selectedRow)}
+  canToggleState={Boolean(selectedRow)}
+  toggleStateMode={selectedRow?.estadoId === 2 ? "activate" : "inactivate"}
   extraActions={extraActions}
   onFilters={() => setOpenFilters(true)}
   onClearFilters={handleFiltersClear}
@@ -329,7 +336,7 @@ Reglas de uso para botones adicionales:
 
 - deben reutilizar los estilos heredados del propio `GridActionBar`;
 - deben seguir i18n igual que el resto de acciones;
-- no deben duplicar acciones ya existentes en `onAdd`, `onUpdate`, `onDelete` u `onFilters`;
+- no deben duplicar acciones ya existentes en `onAdd`, `onUpdate`, `onToggleState` u `onFilters`;
 - si una necesidad de botones extra se repite entre modulos, conviene documentarla y evaluar si debe convertirse en una extension comun del componente.
 
 ### 7.3 `AppDataGrid`
