@@ -21,6 +21,7 @@
     "inactivate": "Inactivar"
   },
   "labels": {
+    "breadcrumbs": "Miga de pan",
     "status": "Estado",
     "active": "Activo",
     "inactive": "Inactivo",

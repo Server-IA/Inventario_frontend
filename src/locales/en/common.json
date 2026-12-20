@@ -21,6 +21,7 @@
     "inactivate": "Inactivate"
   },
   "labels": {
+    "breadcrumbs": "Breadcrumb",
     "status": "Status",
     "active": "Active",
     "inactive": "Inactive",

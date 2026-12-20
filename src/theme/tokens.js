@@ -12,8 +12,6 @@
 
 /**
  * Escalas de color primitivas. Vienen de la pagina "01 - Foundations" de Figma.
- * Los modulos no deben usarlas directamente: usan los tokens semanticos de abajo
- * a traves de theme.palette o theme.tokens.
  */
 export const primitives = {
   white: "#ffffff",
@@ -38,9 +36,7 @@ export const primitives = {
 const p = primitives;
 
 /**
- * Tokens semanticos por modo. Los valores del modo oscuro salen de la pantalla
- * "Sedes · Oscuro" (pagina 05 de Figma). Los marcados con "derivado" no aparecen
- * en esa pantalla y se tomaron de la misma escala; hay que confirmarlos en Figma.
+ * Tokens semanticos por modo. 
  */
 export const semantic = {
   light: {
@@ -98,51 +94,51 @@ export const semantic = {
     bgCanvas: p.sage[950],
     bgSurface: p.sage[900],
     bgSurfaceSubtle: p.sage[800],
-    bgOverlay: "#000000a3", // derivado
-    bgInverse: p.sage[50], // derivado
+    bgOverlay: "#000000a3", 
+    bgInverse: p.sage[50], 
     textPrimary: p.sage[50],
     textSecondary: p.sage[300],
     textMuted: p.sage[400],
     textOnBrand: p.teal[950],
-    textInverse: p.sage[900], // derivado
+    textInverse: p.sage[900], 
     borderSubtle: p.sage[800],
     borderStrong: p.sage[700],
-    borderFocus: p.teal[400], // derivado
+    borderFocus: p.teal[400], 
     brandPrimary: p.teal[400],
-    brandPrimaryHover: p.teal[300], // derivado
+    brandPrimaryHover: p.teal[300], 
     brandAnchor: p.teal[200],
     brandSoft: p.teal[900],
-    brandSoftHover: p.teal[850], // derivado
+    brandSoftHover: p.teal[850], 
     actionPrimary: p.teal[400],
-    actionPrimaryHover: p.teal[300], // derivado
+    actionPrimaryHover: p.teal[300], 
     actionSoft: p.sage[800],
-    actionSoftHover: p.sage[700], // derivado
-    actionDestructive: p.red[500], // derivado
-    actionDestructiveHover: p.red[600], // derivado
+    actionSoftHover: p.sage[700], 
+    actionDestructive: p.red[500], 
+    actionDestructiveHover: p.red[600], 
     navAppbar: p.forest[900],
     navMenu: p.sage[950],
     navMenuActive: p.teal[900],
     navMenuIndicator: p.teal[300],
     textOnSidebar: p.teal[50],
     textOnSidebarMuted: p.teal[300],
-    tableHeader: p.sage[800], // derivado
+    tableHeader: p.sage[800], 
     tableRow: p.sage[900],
     tableFooter: p.sage[800],
     statusSuccessBg: p.green[950],
     statusSuccessText: p.green[300],
     statusSuccessSolid: p.green[500],
-    statusWarningBg: p.amber[950], // derivado
-    statusWarningText: p.amber[300], // derivado
-    statusWarningSolid: p.amber[500], // derivado
-    statusErrorBg: p.red[950], // derivado
+    statusWarningBg: p.amber[950], 
+    statusWarningText: p.amber[300], 
+    statusWarningSolid: p.amber[500],
+    statusErrorBg: p.red[950], 
     statusErrorText: p.red[300],
-    statusErrorSolid: p.red[500], // derivado
-    statusInfoBg: p.blue[950], // derivado
-    statusInfoText: p.blue[300], // derivado
-    statusInfoSolid: p.blue[500], // derivado
+    statusErrorSolid: p.red[500], 
+    statusInfoBg: p.blue[950], 
+    statusInfoText: p.blue[300], 
+    statusInfoSolid: p.blue[500], 
     shadowSoft: "#00000066",
-    shadowStrong: "#000000a3", // derivado
-    focusRing: "#4a9a8d7a", // derivado
+    shadowStrong: "#000000a3", 
+    focusRing: "#4a9a8d7a", 
     controlThumb: p.white,
   },
 };
