@@ -275,7 +275,7 @@ Archivo:
 
 Uso esperado:
 
-- a la izquierda: boton de filtros, limpiar filtros y selector de columnas;
+- a la izquierda: buscador y filtro rapido de estado (solo catalogos sencillos), o boton de filtros, limpiar filtros y selector de columnas;
 - a la derecha: accesos extra, Agregar y las acciones sobre la fila seleccionada (Editar e Inactivar o Activar).
 
 Props mas usadas:
@@ -292,6 +292,14 @@ Props mas usadas:
 - `hasActiveFilters`
 - `onColumns`
 - `rightActions`
+- `onSearchChange`, `searchValue` y `searchPlaceholder`
+- `onStatusFilterChange` y `statusFilter` (`"all"`, `"active"` o `"inactive"`)
+
+Buscador y filtro rapido:
+
+- solo se usan en los catalogos sencillos (tipo de sede, tipo de bloque y tipo de espacio), que no tienen modal de filtros;
+- los demas modulos filtran con `onFilters` y el modal, sin chips;
+- el modulo guarda el texto y la opcion, y filtra la lista en el navegador.
 
 `onDelete`, `canDelete` y `showDelete` solo se mantienen para modulos que todavia no se han redisenado. Los modulos nuevos no tienen Eliminar: el estado se cambia con Inactivar o Activar.
 

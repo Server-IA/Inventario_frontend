@@ -22,6 +22,12 @@
     "activate": "Activar",
     "inactivate": "Inactivar"
   },
+  "statusFilter": {
+    "label": "Filtrar por estado",
+    "all": "Todos",
+    "active": "Activos",
+    "inactive": "Inactivos"
+  },
   "labels": {
     "breadcrumbs": "Miga de pan",
     "status": "Estado",

@@ -22,6 +22,12 @@
     "activate": "Activate",
     "inactivate": "Inactivate"
   },
+  "statusFilter": {
+    "label": "Filter by status",
+    "all": "All",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
   "labels": {
     "breadcrumbs": "Breadcrumb",
     "status": "Status",
