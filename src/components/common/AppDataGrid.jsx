@@ -10,6 +10,7 @@ CONTROL DE CAMBIOS
 | 2026-09-30 | 0.4.0   | Jeisson Sanchez      | [Issue #320] Corregir fondo en modo oscuro (bodyBg en lugar de blanco hardcodeado) para garantizar contraste legible. |
 | 2026-10-06 | 0.4.0   | Jeisson Sanchez      | [Issue #320] Limpieza de ESLint: retirar supresión global y corregir variables/slots sin uso. |
 | 2026-10-23 | 0.4.1   | Oscar Julian Andrade | Propagar pageSize y size al cambiar filas por página en paginación server-side (HU-044.4). |
+| 2026-12-20 | 0.4.0   | Laura Nossa          | Tabla de Figma: tokens, StatusBadge y columna title. |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -18,10 +19,11 @@ CONTROL DE CAMBIOS
  */
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Paper, Stack, Chip } from "@mui/material";
+import { Box, Paper, Stack, Chip, Typography } from "@mui/material";
 import { DataGrid, GridToolbarContainer, GridToolbarColumnsButton, GridToolbarDensitySelector, GridToolbarExport } from "@mui/x-data-grid";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import StatusBadge from "./StatusBadge";
 
 /**
  * Carga desde localStorage el modelo de visibilidad de columnas.
@@ -45,7 +47,9 @@ const loadStoredVisibilityModel = (storageKey) => {
  *
  * El componente permite que cada módulo describa sus columnas usando `type` y
  * `headerKey`, mientras la grilla resuelve formato, alineación y render visual
- * consistente para tipos como `number`, `date`, `boolean`, `status` y `actions`.
+ * consistente para tipos como `number`, `date`, `boolean`, `status`, `title` y `actions`.
+ * La columna `title` muestra un ícono, el nombre y una segunda línea opcional
+ * (`icon`, `secondaryField` o `getSecondary`).
  *
  * @param {Object} props Propiedades del componente.
  * @param {Array<Object>} [props.rows=[]] Filas a renderizar.
@@ -74,6 +78,9 @@ const loadStoredVisibilityModel = (storageKey) => {
  * @param {React.ReactNode} [props.rightActions] Acciones renderizadas encima de la grilla, alineadas a la derecha.
  * @param {Object} [props.containerSx] Estilos extra para el contenedor `Paper`.
  * @param {function} [props.onEscape] Callback ejecutado al presionar Escape.
+ * @param {string} [props.rowsLabel] Nombre de los registros para el rango de la paginación, ya traducido.
+ * @param {number} [props.rowHeight=64] Alto de cada fila.
+ * @param {number} [props.columnHeaderHeight=44] Alto del encabezado.
  * @returns {JSX.Element}
  */
 export default function AppDataGrid({
@@ -107,19 +114,16 @@ export default function AppDataGrid({
   onRowSelectionModelChange,
   disableRowSelectionOnClick,
   hideFooterSelectedRowCount = true,
+  rowsLabel,
+  rowHeight = 64,
+  columnHeaderHeight = 44,
 }) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
-  const isDark = theme.palette.mode === "dark";
+  const tk = theme.tokens;
   const [internalVisibilityModel, setInternalVisibilityModel] = useState(() =>
     loadStoredVisibilityModel(columnVisibilityKey)
   );
-  const headerBg = isDark ? "#1a2a28" : "#dfeae6";
-  const footerBg = isDark ? "#152422" : "#ecf3f0";
-  const bodyBg = isDark ? "#0f1b1a" : "#f6fbf9";
-  const paperShadow = isDark
-    ? "0 8px 22px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.25)"
-    : "0 6px 18px rgba(23,63,57,0.08), 0 2px 6px rgba(0,0,0,0.06)";
   const serverPagination = Boolean(paginationModel && setPaginationModel && typeof rowCount === "number");
   const effectiveColumnVisibilityModel =
     columnVisibilityModel ?? internalVisibilityModel;
@@ -144,10 +148,18 @@ export default function AppDataGrid({
       toolbarQuickFilterPlaceholder: t("common.grid.toolbarQuickFilterPlaceholder"),
       MuiTablePagination: {
         labelRowsPerPage: t("common.grid.MuiTablePagination.labelRowsPerPage"),
+        labelDisplayedRows: ({ from, to, count }) => {
+          const range = t("common.grid.MuiTablePagination.labelDisplayedRows", {
+            from,
+            to,
+            count: count !== -1 ? count : `+${to}`,
+          });
+          return rowsLabel ? `${range} ${rowsLabel}` : range;
+        },
       },
       ...localeText,
     }),
-    [localeText, t, i18n.language]
+    [localeText, rowsLabel, t, i18n.language]
   );
 
   const formatNumber = (value, column) => {
@@ -189,8 +201,54 @@ export default function AppDataGrid({
 
     return {
       label: isActive ? t("common.labels.active") : t("common.labels.inactive"),
-      color: isActive ? "success" : "error",
+      color: isActive ? "success" : "neutral",
     };
+  };
+
+  const toBadgeTone = (color) =>
+    ["success", "warning", "error", "info"].includes(color) ? color : "neutral";
+
+  const renderTitleCell = (params, column) => {
+    const icon = typeof column.icon === "function" ? column.icon(params.row) : column.icon;
+    const secondary =
+      typeof column.getSecondary === "function"
+        ? column.getSecondary(params.row)
+        : column.secondaryField
+          ? params.row?.[column.secondaryField]
+          : null;
+
+    return (
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, width: "100%" }}>
+        {icon && (
+          <Box
+            sx={{
+              width: 32,
+              height: 32,
+              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: `${tk.radius.md}px`,
+              bgcolor: tk.brandSoft,
+              color: tk.brandPrimary,
+              "& svg": { fontSize: 18 },
+            }}
+          >
+            {icon}
+          </Box>
+        )}
+        <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
+          <Typography noWrap sx={{ fontSize: 13, fontWeight: 500, lineHeight: "18px", color: tk.textPrimary }}>
+            {params.value}
+          </Typography>
+          {secondary ? (
+            <Typography noWrap sx={{ fontSize: 12, lineHeight: "16px", color: tk.textSecondary }}>
+              {secondary}
+            </Typography>
+          ) : null}
+        </Box>
+      </Box>
+    );
   };
 
   const resolveBooleanMeta = (params, column) => {
@@ -233,10 +291,18 @@ export default function AppDataGrid({
               const meta = resolveStatusMeta(params, column);
               return (
                 <Box sx={{ display: "flex", justifyContent: "flex-start", width: "100%" }}>
-                  <Chip label={meta.label} color={meta.color} size="small" />
+                  <StatusBadge label={meta.label} tone={toBadgeTone(meta.color)} />
                 </Box>
               );
             }),
+          };
+        }
+
+        if (columnType === "title") {
+          return {
+            ...baseColumn,
+            type: undefined,
+            renderCell: column.renderCell ?? ((params) => renderTitleCell(params, column)),
           };
         }
 
@@ -304,89 +370,82 @@ export default function AppDataGrid({
     : undefined;
 
   const mergedSx = {
-    border: 0,
-    bgcolor: bodyBg,
-    color: isDark ? "#dfeae6" : undefined,
-    borderRadius: 4,
+    bgcolor: tk.bgSurface,
+    borderRadius: `${tk.radius.lg}px`,
     overflow: "hidden",
-    "& .MuiDataGrid-columnSeparator": { display: "none" },
+    "--DataGrid-containerBackground": tk.bgSurfaceSubtle,
     "& .MuiDataGrid-columnHeaders": {
-      bgcolor: headerBg,
-      borderTopLeftRadius: 4,
-      borderTopRightRadius: 4,
-      px: 0,
-      boxShadow: isDark
-        ? "inset 0 -1px 0 rgba(255,255,255,0.08)"
-        : "inset 0 -1px 0 rgba(23,63,57,0.12)",
+      bgcolor: tk.bgSurfaceSubtle,
     },
     "& .MuiDataGrid-columnHeader": {
-      pl: "12px !important",
-      pr: "12px !important",
+      px: 2,
     },
     "& .MuiDataGrid-columnHeaderTitleContainer": {
-      pl: "12px !important",
-      pr: "12px !important",
+      px: 0,
       justifyContent: "flex-start",
     },
-    "& .MuiDataGrid-columnHeaderTitle": {
-      fontWeight: 700,
-      textAlign: "left",
-      color: isDark ? "#dfeae6" : undefined,
-    },
-    "& .MuiDataGrid-footerContainer": {
-      borderTop: "none",
-      px: 2,
-      bgcolor: footerBg,
-      borderBottomLeftRadius: 4,
-      borderBottomRightRadius: 4,
-    },
     "& .MuiDataGrid-cell": {
-      py: 1.25,
-      pl: "12px !important",
-      pr: "12px !important",
-      borderBottom: "none",
-    },
-    "& .MuiDataGrid-cellContent": {
-      pl: "12px !important",
-      pr: "12px !important",
-    },
-    "& .MuiDataGrid-row": {
-      borderBottom: "none",
-      position: "relative",
+      px: 2,
+      display: "flex",
+      alignItems: "center",
     },
     "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
       outline: "none",
     },
-    ...(isDark
-      ? {}
-      : {
-          "& .MuiDataGrid-row.Mui-selected": {
-            outline: "none",
-            boxShadow: "none",
-            bgcolor: "rgba(23,63,57,0.08) !important",
-          },
-        }),
-    "& .MuiDataGrid-row.Mui-selected::before": {
-      content: '""',
-      position: "absolute",
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: "4px",
-      bgcolor: "#173f39",
-      borderTopLeftRadius: "4px",
-      borderBottomLeftRadius: "4px",
-    },
-    "& .MuiDataGrid-virtualScroller": {
-      bgcolor: bodyBg,
+    "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row.Mui-selected:hover": {
+      bgcolor: tk.tableRow,
+      outline: `1.5px solid ${tk.brandPrimary}`,
+      outlineOffset: "-1.5px",
     },
     ...(highlightOnHover
-      ? {
-          "& .MuiDataGrid-row:hover": {
-            bgcolor: isDark ? "rgba(255,255,255,0.04)" : "action.hover",
-          },
-        }
-      : {}),
+      ? {}
+      : { "& .MuiDataGrid-row:hover": { bgcolor: "transparent" } }),
+    "& .MuiDataGrid-footerContainer": {
+      minHeight: 52,
+      px: 2,
+      borderTop: "none",
+      bgcolor: tk.tableFooter,
+    },
+    "& .MuiTablePagination-root": {
+      flex: 1,
+    },
+    "& .MuiTablePagination-toolbar": {
+      minHeight: 52,
+      px: "0 !important",
+      gap: 1,
+    },
+    "& .MuiTablePagination-spacer": {
+      display: "none",
+    },
+    "& .MuiTablePagination-displayedRows": {
+      order: -1,
+      mr: "auto",
+      fontSize: 13,
+      color: tk.textSecondary,
+    },
+    "& .MuiTablePagination-selectLabel": {
+      fontSize: 13,
+      color: tk.textSecondary,
+    },
+    "& .MuiTablePagination-input": {
+      ml: 0,
+      mr: 2,
+      height: 32,
+      fontSize: 13,
+      color: tk.textPrimary,
+      bgcolor: tk.bgSurface,
+      border: `1px solid ${tk.borderStrong}`,
+      borderRadius: `${tk.radius.md}px`,
+    },
+    "& .MuiTablePagination-actions": {
+      ml: 0,
+    },
+    "& .MuiTablePagination-actions .MuiIconButton-root": {
+      width: 32,
+      height: 32,
+      borderRadius: `${tk.radius.md}px`,
+      color: tk.textSecondary,
+    },
     ...sx,
   };
 
@@ -415,7 +474,7 @@ export default function AppDataGrid({
     (selectOnClick && (selectedRow && getRowId ? [getRowId(selectedRow)] : selectedRow?.id ? [selectedRow.id] : []));
 
   return (
-    <Paper sx={{ p: 0, width: "100%", maxWidth: "100%", overflowX: "auto", borderRadius: 6, boxShadow: paperShadow, bgcolor: "transparent", ...containerSx }}>
+    <Paper elevation={0} sx={{ p: 0, width: "100%", maxWidth: "100%", overflowX: "auto", border: "none", boxShadow: "none", bgcolor: "transparent", ...containerSx }}>
       {(leftActions || rightActions) && (
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
           <Box sx={{ display: "flex", gap: 1 }}>{leftActions}</Box>
@@ -442,6 +501,8 @@ export default function AppDataGrid({
         getRowId={getRowId}
         loading={loading}
         autoHeight={autoHeight}
+        rowHeight={rowHeight}
+        columnHeaderHeight={columnHeaderHeight}
         pageSizeOptions={pageSizeOptions}
         hideFooterSelectedRowCount={hideFooterSelectedRowCount}
         checkboxSelection={checkboxSelection}
@@ -529,4 +590,7 @@ AppDataGrid.propTypes = {
   onRowSelectionModelChange: PropTypes.func,
   disableRowSelectionOnClick: PropTypes.bool,
   hideFooterSelectedRowCount: PropTypes.bool,
+  rowsLabel: PropTypes.string,
+  rowHeight: PropTypes.number,
+  columnHeaderHeight: PropTypes.number,
 };

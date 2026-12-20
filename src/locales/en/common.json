@@ -68,7 +68,8 @@
     "noResultsOverlayLabel": "No results",
     "toolbarQuickFilterPlaceholder": "Search...",
     "MuiTablePagination": {
-      "labelRowsPerPage": "Rows per page"
+      "labelRowsPerPage": "Rows per page",
+      "labelDisplayedRows": "{{from}}–{{to}} of {{count}}"
     }
   },
   "theme": {

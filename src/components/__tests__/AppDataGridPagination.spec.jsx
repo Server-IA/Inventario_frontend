@@ -1,7 +1,8 @@
 import React from "react";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
+import { buildTheme } from "@/theme/ThemeToggleProvider.jsx";
 
 const gridState = vi.hoisted(() => ({ props: null }));
 
@@ -24,7 +25,7 @@ import AppDataGrid from "../common/AppDataGrid.jsx";
 
 const renderGrid = (setPaginationModel, paginationModel = { page: 0, pageSize: 10 }) =>
   render(
-    <ThemeProvider theme={createTheme()}>
+    <ThemeProvider theme={buildTheme("light")}>
       <AppDataGrid
         columns={[{ field: "id", headerName: "ID" }]}
         rows={[]}
