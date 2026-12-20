@@ -8,6 +8,7 @@
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se reubica el proveedor de tema en src/theme. |
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Se arma el tema con los tokens de Figma.      |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Modales con cabecera y pie de Figma.          |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
@@ -153,9 +154,39 @@ export const buildTheme = (mode) => {
       MuiDialog: {
         styleOverrides: {
           paper: {
-            borderRadius: radius.lg,
+            borderRadius: radius.xl,
             boxShadow: sh.modal,
             backgroundColor: t.bgSurface,
+            backgroundImage: "none",
+          },
+        },
+      },
+      MuiDialogTitle: {
+        styleOverrides: {
+          root: {
+            ...toVariant(typeScale.h3),
+            color: t.textPrimary,
+            padding: "24px 24px 16px",
+            borderBottom: `1px solid ${t.borderSubtle}`,
+          },
+        },
+      },
+      MuiDialogContent: {
+        styleOverrides: {
+          root: {
+            padding: "16px 24px 24px",
+            ".MuiDialogTitle-root + &": { paddingTop: 16 },
+          },
+        },
+      },
+      MuiDialogActions: {
+        styleOverrides: {
+          root: {
+            gap: 12,
+            padding: "16px 24px",
+            backgroundColor: t.bgSurfaceSubtle,
+            borderTop: `1px solid ${t.borderSubtle}`,
+            "& > :not(:first-of-type)": { marginLeft: 0 },
           },
         },
       },
