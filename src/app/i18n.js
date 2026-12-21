@@ -18,6 +18,8 @@
  |            |         |                      | producciones al registro lazy.                |
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Traducciones del modulo Tipo de sede.         |
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Traducciones del modulo Grupo.                |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Tipo de bloque.       |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Bloque.               |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -72,6 +74,14 @@ const translationGroupLoaders = {
   tipoSede: {
     es: () => import("../locales/es/tipoSede.json"),
     en: () => import("../locales/en/tipoSede.json"),
+  },
+  bloque: {
+    es: () => import("../locales/es/bloque.json"),
+    en: () => import("../locales/en/bloque.json"),
+  },
+  tipoBloque: {
+    es: () => import("../locales/es/tipoBloque.json"),
+    en: () => import("../locales/en/tipoBloque.json"),
   },
   grupo: {
     es: () => import("../locales/es/grupo.json"),

@@ -1,0 +1,121 @@
+{
+  "title": "Gestión de bloques",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "locations": "Ubicaciones",
+    "current": "Bloques"
+  },
+  "actions": {
+    "add": "Agregar bloque",
+    "tiposBloque": "Tipos de bloque"
+  },
+  "filters": {
+    "title": "Filtrar bloques",
+    "description": "Elige uno o varios criterios.",
+    "sede": "Sede",
+    "allSedes": "Todas las sedes",
+    "type": "Tipo de bloque",
+    "allTypes": "Todos los tipos",
+    "country": "País",
+    "department": "Departamento",
+    "municipality": "Municipio",
+    "status": "Estado",
+    "sections": {
+      "location": "Ubicación",
+      "geography": "Geografía (opcional)",
+      "status": "Estado"
+    },
+    "helpers": {
+      "location": "Empieza por la sede; al cambiarla se vacían los niveles de abajo.",
+      "geography": "Úsala para acotar las sedes si no recuerdas su nombre."
+    }
+  },
+  "columns": {
+    "bloque": "Bloque",
+    "sede": "Sede",
+    "type": "Tipo de bloque",
+    "address": "Dirección",
+    "floors": "Pisos",
+    "coordinates": "Coordenadas",
+    "id": "ID",
+    "status": "Estado"
+  },
+  "pagination": {
+    "rowsLabel": "bloques"
+  },
+  "empty": {
+    "noData": "Aún no hay bloques",
+    "noResults": "Ningún bloque coincide con los filtros aplicados",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar la lista de bloques."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar el bloque «{{name}}»?",
+      "description": "Dejará de aparecer al crear espacios. Sus espacios siguen activos y puedes activarlo de nuevo cuando quieras."
+    },
+    "activate": {
+      "title": "¿Activar el bloque «{{name}}»?",
+      "description": "Volverá a aparecer al crear espacios."
+    }
+  },
+  "messages": {
+    "loadError": "No se pudo cargar la información de bloques.",
+    "catalogLoadWarning": "No se pudieron cargar todas las sedes o los tipos de bloque.",
+    "createSuccess": "Bloque creado.",
+    "updateSuccess": "Bloque actualizado.",
+    "saveError": "No se pudo guardar el bloque.",
+    "inactivated": "Se inactivó el bloque «{{name}}».",
+    "activated": "Se activó el bloque «{{name}}»."
+  },
+  "form": {
+    "createTitle": "Agregar bloque",
+    "editTitle": "Editar bloque",
+    "sections": {
+      "where": "¿Dónde queda?",
+      "data": "Datos del bloque"
+    },
+    "fields": {
+      "sede": "Sede",
+      "name": "Nombre",
+      "type": "Tipo de bloque",
+      "floors": "Pisos",
+      "address": "Dirección",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "description": "Descripción"
+    },
+    "placeholders": {
+      "sede": "Buscar sede...",
+      "name": "Ej.: Galpón 2",
+      "address": "Ej.: Km 12 vía Neiva–Palermo",
+      "latitude": "Ej.: 2.9386",
+      "longitude": "Ej.: -75.2905"
+    },
+    "helpers": {
+      "where": "Empieza por la sede. Cada opción muestra a qué pertenece.",
+      "noSedes": "Ninguna sede coincide",
+      "floors": "Niveles",
+      "coordinates": "Coordenadas en grados decimales (latitud, longitud). Ej.: 2.9386, -75.2905",
+      "optional": "Opcional"
+    },
+    "actions": {
+      "useLocation": "Usar mi ubicación"
+    },
+    "validation": {
+      "sedeRequired": "Elige la sede.",
+      "nameRequired": "Escribe el nombre del bloque.",
+      "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+      "typeRequired": "Elige un tipo de bloque.",
+      "floorsMin": "Escribe un número de pisos de 1 o más.",
+      "addressMax": "La dirección no debe superar los {{max}} caracteres.",
+      "coordinatesBoth": "Escribe la latitud y la longitud, o deja las dos vacías.",
+      "latitudeRange": "La latitud debe estar entre -90° y 90°.",
+      "longitudeRange": "La longitud debe estar entre -180° y 180°.",
+      "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+      "invalidChars": "El texto tiene caracteres no permitidos.",
+      "requiredBanner": "Debe completar todos los campos requeridos. Revisa los {{count}} campos marcados en rojo.",
+      "locationUnavailable": "No se pudo obtener tu ubicación. Escribe las coordenadas a mano."
+    }
+  }
+}

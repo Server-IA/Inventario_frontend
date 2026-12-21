@@ -1,300 +1,456 @@
 /*=============================================================================
  Nombre del archivo : BloqueForm.jsx
- Descripcion        : Formulario modal del modulo de bloque.
+ Descripcion        : Formulario modal del modulo de bloques.
 ===============================================================================
  CONTROL DE CAMBIOS
  +------------+---------+----------------------+-----------------------------------------------+
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de bloque.  |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Usa FormModal y el diseño de Figma; sin campo |
+ |            |         |                      | de estado; conserva geolocalización al editar.|
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
-import React, { useEffect, useState } from "react";
+/**
+ * Formulario de creación y edición de bloques.
+ * @module BloqueForm
+ */
+import React, { useEffect, useMemo, useState } from "react";
+import PropTypes from "prop-types";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
-  TextField, Button, FormControl, InputLabel,
-  Select, MenuItem, FormHelperText
+  Autocomplete,
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  Typography,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import MyLocationOutlinedIcon from "@mui/icons-material/MyLocationOutlined";
+import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
-import { validateCamposBase } from "@/components/utils/validations";
+import FormModal from "@/components/common/FormModal";
+import { resolveErrorText, resolveFieldErrors } from "@/components/utils/apiErrors";
+import {
+  cleanCoordinate,
+  getCurrentCoordinates,
+  joinCoordinates,
+  splitCoordinates,
+  validateCoordinates,
+} from "@/components/utils/coordinates";
 
+const ESTADO_ACTIVO = 1;
+const NOMBRE_MAX = 100;
+const DIRECCION_MAX = 255;
+const DESCRIPCION_MAX = 255;
+const INVALID_CHARS = /[<>"'`;{}[\]\\]/;
+
+const toId = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : "";
+};
+
+const initialData = {
+  id: null,
+  sedeId: "",
+  nombre: "",
+  tipoBloqueId: "",
+  numeroPisos: "1",
+  direccion: "",
+  latitud: "",
+  longitud: "",
+  descripcion: "",
+  geolocalizacion: null,
+  estadoId: ESTADO_ACTIVO,
+};
+
+/**
+ * Modal para agregar o editar un bloque.
+ * @param {Object} props Propiedades del componente.
+ * @param {boolean} props.open Controla si el modal está abierto.
+ * @param {function} props.setOpen Abre o cierra el modal.
+ * @param {"create"|"edit"} props.formMode Modo del formulario.
+ * @param {Object|null} props.selectedRow Bloque de la lista a editar.
+ * @param {number|string} [props.initialSedeId] Sede del filtro aplicado, para prellenar al crear.
+ * @param {Array<Object>} props.sedes Sedes de la empresa.
+ * @param {Array<Object>} props.tiposBloque Tipos de bloque de la empresa.
+ * @param {function} props.reloadData Recarga la lista después de guardar.
+ * @param {function} props.setMessage Muestra el aviso de resultado.
+ * @param {Object} props.authHeaders Cabeceras de autenticación.
+ * @returns {JSX.Element}
+ */
 export default function BloqueForm({
   open = false,
   setOpen = () => {},
   formMode = "create",
   selectedRow = null,
-  sedeId = "",                   // puede venir del filtro
-  sedes = [],                    // [{id, nombre}]
-  tiposBloque = [],              // [{id, nombre}]
+  initialSedeId = "",
+  sedes = [],
+  tiposBloque = [],
   reloadData = () => {},
   setMessage = () => {},
   authHeaders = {},
 }) {
-  const initialData = {
-    id: null,
-    sedeId: sedeId || "",
-    tipoBloqueId: "",
-    nombre: "",
-    numeroPisos: 1,
-    descripcion: "",
-    estadoId: 1,
-    geolocalizacion: "",
-    coordenadas: "",
-    direccion: "",
-  };
-
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const tk = theme.tokens;
+  const isEdit = formMode === "edit";
   const [formData, setFormData] = useState(initialData);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [locating, setLocating] = useState(false);
 
-  // --- helpers / saneo ---
-  const toNum = (v, def = 0) => (v === null || v === undefined || v === "" ? def : Number(v));
-  const pick = (a, b, c) => (a ?? b ?? c); // nullish-only
+  const sedeOptions = useMemo(
+    () =>
+      sedes
+        .filter((sede) => Number(sede.estadoId) === ESTADO_ACTIVO || Number(sede.id) === Number(formData.sedeId))
+        .map((sede) => ({
+          id: Number(sede.id),
+          nombre: sede.nombre ?? "",
+          detalle: [sede.tipoSedeNombre, [sede.municipioNombre, sede.departamentoNombre].filter(Boolean).join(", ")]
+            .filter(Boolean)
+            .join(" · "),
+        })),
+    [sedes, formData.sedeId]
+  );
 
-  // Bloqueo de caracteres y patrones típicos (XSS/SQLi)
-  const invalidCharsRegex = /[<>/"'`;(){}\[\]\\]/g;
-  const sqliWordsRegex = /\b(select|insert|update|delete|drop|union|exec|xp_|information_schema)\b|--|\/\*|\*\//i;
-  const numericLikeRegex = /^[0-9.,\-\s]+$/;             // coord/geo
-  const cleanText = (v = "") => v.replace(invalidCharsRegex, "");
-  const cleanNumericLike = (v = "") => v.replace(/[^0-9.,\-\s]/g, "");
+  const tipoOptions = useMemo(
+    () =>
+      tiposBloque.filter(
+        (tipo) => Number(tipo.estadoId) === ESTADO_ACTIVO || Number(tipo.id) === Number(formData.tipoBloqueId)
+      ),
+    [tiposBloque, formData.tipoBloqueId]
+  );
 
   useEffect(() => {
-    if (!open) return;
-
-    if (formMode === "edit" && selectedRow) {
-      setFormData({
-        id: toNum(selectedRow.id),
-        sedeId: toNum(pick(selectedRow.sedeId, selectedRow?.sede?.id, sedeId), 0),
-        tipoBloqueId: toNum(pick(selectedRow.tipoBloqueId, selectedRow?.tipoBloque?.id), 0),
-        nombre: selectedRow.nombre ?? "",
-        numeroPisos: toNum(selectedRow.numeroPisos, 1),
-        descripcion: selectedRow.descripcion ?? "",
-        estadoId: toNum(selectedRow.estadoId, 1),
-        geolocalizacion: selectedRow.geolocalizacion ?? "",
-        coordenadas: selectedRow.coordenadas ?? "",
-        direccion: selectedRow.direccion ?? "",
-      });
-    } else {
-      setFormData({
-        ...initialData,
-        sedeId: toNum(sedeId, ""), // si no hay filtro, obligar a elegir
-      });
-    }
-
+    if (!open) return undefined;
+    let active = true;
     setErrors({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, formMode, selectedRow, sedeId]);
+    setServerError("");
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    let v = value;
-
-    // saneo por campo
-    if (["nombre", "descripcion", "direccion"].includes(name)) {
-      v = cleanText(v);
-    }
-    if (["geolocalizacion", "coordenadas"].includes(name)) {
-      v = cleanNumericLike(v);
+    if (!isEdit || !selectedRow?.id) {
+      setFormData({ ...initialData, sedeId: toId(initialSedeId) });
+      return undefined;
     }
 
-    if (["estadoId", "tipoBloqueId", "sedeId"].includes(name)) {
-      setFormData((prev) => ({ ...prev, [name]: toNum(v, "") }));
+    axios
+      .get(`/v1/bloque/${selectedRow.id}`, authHeaders)
+      .then(({ data }) => {
+        if (!active) return;
+        const coords = splitCoordinates(data.coordenadas);
+        setFormData({
+          id: toId(data.id ?? selectedRow.id),
+          sedeId: toId(data.sedeId),
+          nombre: data.nombre ?? "",
+          tipoBloqueId: toId(data.tipoBloqueId),
+          numeroPisos: data.numeroPisos != null ? String(data.numeroPisos) : "",
+          direccion: data.direccion ?? "",
+          latitud: coords.latitud,
+          longitud: coords.longitud,
+          descripcion: data.descripcion ?? "",
+          geolocalizacion: data.geolocalizacion ?? null,
+          estadoId: toId(data.estadoId) || ESTADO_ACTIVO,
+        });
+      })
+      .catch((error) => {
+        if (active) setServerError(resolveErrorText(error, t, "bloque.messages.loadError"));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authHeaders, initialSedeId, isEdit, open, selectedRow]);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+    if (name === "tipoBloqueId") {
+      setFormData((prev) => ({ ...prev, tipoBloqueId: toId(value) }));
       return;
     }
     if (name === "numeroPisos") {
-      // permitir solo enteros positivos en el input
-      const onlyDigits = String(v).replace(/[^\d]/g, "");
-      setFormData((prev) => ({ ...prev, numeroPisos: onlyDigits === "" ? "" : Number(onlyDigits) }));
+      setFormData((prev) => ({ ...prev, numeroPisos: value.replace(/[^0-9]/g, "") }));
       return;
     }
+    if (name === "latitud" || name === "longitud") {
+      setFormData((prev) => ({ ...prev, [name]: cleanCoordinate(value) }));
+      return;
+    }
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
-    setFormData((prev) => ({ ...prev, [name]: v }));
+  const handleUseLocation = async () => {
+    setLocating(true);
+    try {
+      const coords = await getCurrentCoordinates();
+      setFormData((prev) => ({ ...prev, ...coords }));
+      setErrors((prev) => ({ ...prev, latitud: undefined, longitud: undefined }));
+    } catch {
+      setServerError(t("bloque.form.validation.locationUnavailable"));
+    } finally {
+      setLocating(false);
+    }
   };
 
   const validate = () => {
-    const e = {};
+    const next = {};
+    if (!formData.sedeId) next.sedeId = t("bloque.form.validation.sedeRequired");
 
-    // 1) Validación CENTRAL (nombre, descripcion, estado)
-    const baseErrors = validateCamposBase({
-      nombre: formData.nombre,
-      descripcion: formData.descripcion,
-      estado: formData.estadoId, // el validador central espera 'estado'
-    });
-    if (baseErrors.nombre) e.nombre = baseErrors.nombre;
-    if (baseErrors.descripcion) e.descripcion = baseErrors.descripcion;
-    if (baseErrors.estado) e.estadoId = baseErrors.estado; // mapear a estadoId
-    if (baseErrors._security) e._security = baseErrors._security;
+    const nombre = formData.nombre.trim();
+    if (!nombre) next.nombre = t("bloque.form.validation.nameRequired");
+    else if (nombre.length > NOMBRE_MAX) next.nombre = t("bloque.form.validation.nameMax", { max: NOMBRE_MAX });
+    else if (INVALID_CHARS.test(nombre)) next.nombre = t("bloque.form.validation.invalidChars");
 
-    // 2) Checks LOCALES (sin duplicar nombre/descripcion)
-    const checkText = (field, label, required = false) => {
-      const val = (formData[field] ?? "").trim();
-      if (required && !val) { e[field] = `${label} es obligatorio.`; return; }
-      if (invalidCharsRegex.test(val) || sqliWordsRegex.test(val)) {
-        e[field] = `${label} contiene caracteres o patrones no permitidos.`;
-      }
-    };
+    if (!formData.tipoBloqueId) next.tipoBloqueId = t("bloque.form.validation.typeRequired");
+    if (!(Number(formData.numeroPisos) >= 1)) next.numeroPisos = t("bloque.form.validation.floorsMin");
 
-    // Solo dirección aquí (nombre/descripcion ya los valida la central)
-    checkText("direccion", "La dirección", true);
+    const direccion = formData.direccion.trim();
+    if (direccion.length > DIRECCION_MAX) {
+      next.direccion = t("bloque.form.validation.addressMax", { max: DIRECCION_MAX });
+    } else if (INVALID_CHARS.test(direccion)) next.direccion = t("bloque.form.validation.invalidChars");
 
-    const checkNumericLike = (field, label, required = false) => {
-      const val = (formData[field] ?? "").trim();
-      if (required && !val) { e[field] = `${label} es obligatorio.`; return; }
-      if (val && !numericLikeRegex.test(val)) {
-        e[field] = `${label} solo permite números, punto, coma, guion y espacios.`;
-      }
-      if (sqliWordsRegex.test(val)) {
-        e[field] = `${label} contiene patrones no permitidos.`;
-      }
-    };
+    Object.assign(
+      next,
+      validateCoordinates(formData.latitud, formData.longitud, {
+        both: t("bloque.form.validation.coordinatesBoth"),
+        latitude: t("bloque.form.validation.latitudeRange"),
+        longitude: t("bloque.form.validation.longitudeRange"),
+      })
+    );
 
-    // Requeridos: geo/coords
-    checkNumericLike("geolocalizacion", "La geolocalización", true);
-    checkNumericLike("coordenadas", "Las coordenadas", true);
-
-    // Entero >= 1
-    if (!Number.isFinite(Number(formData.numeroPisos)) || Number(formData.numeroPisos) < 1) {
-      e.numeroPisos = "Número de pisos debe ser un entero mayor o igual a 1.";
+    if (formData.descripcion.trim().length > DESCRIPCION_MAX) {
+      next.descripcion = t("bloque.form.validation.descriptionMax", { max: DESCRIPCION_MAX });
+    } else if (INVALID_CHARS.test(formData.descripcion)) {
+      next.descripcion = t("bloque.form.validation.invalidChars");
     }
 
-    // Selects requeridos
-    if (![1, 2].includes(Number(formData.estadoId))) e.estadoId = e.estadoId || "Debe seleccionar un estado válido.";
-    if (!Number(formData.tipoBloqueId)) e.tipoBloqueId = "Debe seleccionar un tipo de bloque.";
-    if (!Number(formData.sedeId)) e.sedeId = "Debe seleccionar una sede.";
-
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    setErrors(next);
+    const count = Object.keys(next).length;
+    setServerError(count > 0 ? t("bloque.form.validation.requiredBanner", { count }) : "");
+    return count === 0;
   };
-
-  const buildPayload = () => ({
-    sedeId: Number(formData.sedeId),
-    tipoBloqueId: Number(formData.tipoBloqueId),
-    nombre: formData.nombre.trim(),
-    numeroPisos: Number(formData.numeroPisos),
-    descripcion: formData.descripcion.trim(),
-    estadoId: Number(formData.estadoId),
-    geolocalizacion: formData.geolocalizacion.trim(),
-    coordenadas: formData.coordenadas.trim(),
-    direccion: formData.direccion.trim(),
-  });
 
   const handleSubmit = async () => {
     if (!validate()) return;
-    const payload = buildPayload();
+    setSaving(true);
+    setServerError("");
+
+    const payload = {
+      sedeId: Number(formData.sedeId),
+      tipoBloqueId: Number(formData.tipoBloqueId),
+      nombre: formData.nombre.trim(),
+      numeroPisos: Number(formData.numeroPisos),
+      direccion: formData.direccion.trim() || null,
+      coordenadas: joinCoordinates(formData.latitud, formData.longitud),
+      geolocalizacion: formData.geolocalizacion || null,
+      descripcion: formData.descripcion.trim() || null,
+      estadoId: isEdit ? Number(formData.estadoId) : ESTADO_ACTIVO,
+    };
 
     try {
-      if (formMode === "edit" && formData.id) {
+      if (isEdit && formData.id) {
         await axios.put(`/v1/bloque/${formData.id}`, { id: Number(formData.id), ...payload }, authHeaders);
-        setMessage({ open: true, severity: "success", text: "Bloque actualizado correctamente." });
       } else {
         await axios.post("/v1/bloque", payload, authHeaders);
-        setMessage({ open: true, severity: "success", text: "Bloque creado correctamente." });
       }
-      setOpen(false);
-      reloadData();
-    } catch (err) {
-      const api = err.response?.data || {};
       setMessage({
         open: true,
-        severity: "error",
-        text: api.message || api.error || "Error al guardar bloque.",
+        severity: "success",
+        text: t(isEdit ? "bloque.messages.updateSuccess" : "bloque.messages.createSuccess"),
       });
+      setOpen(false);
+      reloadData();
+    } catch (error) {
+      setErrors(resolveFieldErrors(error));
+      setServerError(resolveErrorText(error, t, "bloque.messages.saveError"));
+    } finally {
+      setSaving(false);
     }
   };
 
+  const sectionTitleSx = {
+    fontSize: 12,
+    fontWeight: 600,
+    lineHeight: "16px",
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: tk.textSecondary,
+  };
+  const helperSx = { fontSize: 12, lineHeight: "16px", color: tk.textSecondary };
+  const rowSx = { display: "grid", gap: 2, alignItems: "start" };
+  const selectedSede = sedeOptions.find((option) => option.id === Number(formData.sedeId)) ?? null;
+
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-      <DialogTitle>{formMode === "edit" ? "Editar Bloque" : "Nuevo Bloque"}</DialogTitle>
-      <DialogContent>
-        {/* Sede */}
-        <FormControl fullWidth margin="normal" error={!!errors.tipoBloqueId}>
-          <InputLabel>Tipo de Bloque</InputLabel>
+    <FormModal
+      open={open}
+      onClose={() => setOpen(false)}
+      onSubmit={handleSubmit}
+      title={t(isEdit ? "bloque.form.editTitle" : "bloque.form.createTitle")}
+      saving={saving}
+      errorMessage={serverError}
+      maxWidth="md"
+    >
+      <Box>
+        <Typography sx={sectionTitleSx}>{t("bloque.form.sections.where")}</Typography>
+        <Typography sx={{ ...helperSx, mt: 0.5 }}>{t("bloque.form.helpers.where")}</Typography>
+      </Box>
+      <Autocomplete
+        options={sedeOptions}
+        value={selectedSede}
+        onChange={(event, option) => {
+          setFormData((prev) => ({ ...prev, sedeId: option ? option.id : "" }));
+          setErrors((prev) => ({ ...prev, sedeId: undefined }));
+        }}
+        getOptionLabel={(option) => option.nombre}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
+        noOptionsText={t("bloque.form.helpers.noSedes")}
+        renderOption={(props, option) => (
+          <li {...props} key={option.id}>
+            <Box>
+              <Typography sx={{ fontSize: 14 }}>{option.nombre}</Typography>
+              {option.detalle ? <Typography sx={helperSx}>{option.detalle}</Typography> : null}
+            </Box>
+          </li>
+        )}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label={t("bloque.form.fields.sede")}
+            placeholder={t("bloque.form.placeholders.sede")}
+            required
+            size="small"
+            error={Boolean(errors.sedeId)}
+            helperText={errors.sedeId}
+          />
+        )}
+      />
+
+      <Typography sx={sectionTitleSx}>{t("bloque.form.sections.data")}</Typography>
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
+        <TextField
+          name="nombre"
+          label={t("bloque.form.fields.name")}
+          placeholder={t("bloque.form.placeholders.name")}
+          value={formData.nombre}
+          onChange={handleChange}
+          required
+          fullWidth
+          size="small"
+          error={Boolean(errors.nombre)}
+          helperText={errors.nombre}
+          inputProps={{ maxLength: NOMBRE_MAX }}
+        />
+        <FormControl fullWidth size="small" required error={Boolean(errors.tipoBloqueId)}>
+          <InputLabel id="bloque-tipo-label">{t("bloque.form.fields.type")}</InputLabel>
           <Select
+            labelId="bloque-tipo-label"
             name="tipoBloqueId"
-            value={formData.tipoBloqueId || ""}
+            value={formData.tipoBloqueId}
+            label={t("bloque.form.fields.type")}
             onChange={handleChange}
-            label="Tipo de Bloque"
           >
-            {Array.isArray(tiposBloque) && tiposBloque.map((t) => (
-              <MenuItem key={t.id} value={t.id}>{t.nombre}</MenuItem>
+            {tipoOptions.map((tipo) => (
+              <MenuItem key={tipo.id} value={Number(tipo.id)}>
+                {tipo.nombre}
+              </MenuItem>
             ))}
           </Select>
-          {errors.tipoBloqueId && <FormHelperText>{errors.tipoBloqueId}</FormHelperText>}
+          {errors.tipoBloqueId ? <FormHelperText>{errors.tipoBloqueId}</FormHelperText> : null}
         </FormControl>
-
-        <FormControl fullWidth margin="normal" error={!!errors.sedeId}>
-          <InputLabel>Sede</InputLabel>
-          <Select
-            name="sedeId"
-            value={formData.sedeId || ""}
-            onChange={handleChange}
-            label="Sede"
-          >
-            {Array.isArray(sedes) && sedes.map((s) => (
-              <MenuItem key={s.id} value={s.id}>{s.nombre}</MenuItem>
-            ))}
-          </Select>
-          {errors.sedeId && <FormHelperText>{errors.sedeId}</FormHelperText>}
-        </FormControl>
-
+      </Box>
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "1fr 3fr" } }}>
         <TextField
-          fullWidth margin="normal" label="Nombre" name="nombre"
-          value={formData.nombre} onChange={handleChange}
-          error={!!errors.nombre} helperText={errors.nombre}
-          inputProps={{ maxLength: 120 }}
+          name="numeroPisos"
+          label={t("bloque.form.fields.floors")}
+          value={formData.numeroPisos}
+          onChange={handleChange}
+          required
+          fullWidth
+          size="small"
+          error={Boolean(errors.numeroPisos)}
+          helperText={errors.numeroPisos || t("bloque.form.helpers.floors")}
+          inputProps={{ inputMode: "numeric" }}
         />
-
         <TextField
-          fullWidth margin="normal" type="number" inputProps={{ min: 1, step: 1 }}
-          label="Número de Pisos" name="numeroPisos"
-          value={formData.numeroPisos} onChange={handleChange}
-          error={!!errors.numeroPisos} helperText={errors.numeroPisos}
+          name="direccion"
+          label={t("bloque.form.fields.address")}
+          placeholder={t("bloque.form.placeholders.address")}
+          value={formData.direccion}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.direccion)}
+          helperText={errors.direccion}
+          inputProps={{ maxLength: DIRECCION_MAX }}
         />
-
+      </Box>
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr auto" } }}>
         <TextField
-          fullWidth margin="normal" label="Descripción" name="descripcion"
-          value={formData.descripcion} onChange={handleChange}
-          error={!!errors.descripcion} helperText={errors.descripcion}
-          multiline minRows={2}
+          name="latitud"
+          label={t("bloque.form.fields.latitude")}
+          placeholder={t("bloque.form.placeholders.latitude")}
+          value={formData.latitud}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.latitud)}
+          helperText={errors.latitud}
+          inputProps={{ inputMode: "decimal" }}
         />
-
         <TextField
-          fullWidth margin="normal" label="Geolocalización" name="geolocalizacion"
-          value={formData.geolocalizacion} onChange={handleChange}
-          error={!!errors.geolocalizacion} helperText={errors.geolocalizacion}
-          placeholder="Ej: 2.9304, -75.2819"
+          name="longitud"
+          label={t("bloque.form.fields.longitude")}
+          placeholder={t("bloque.form.placeholders.longitude")}
+          value={formData.longitud}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.longitud)}
+          helperText={errors.longitud}
+          inputProps={{ inputMode: "decimal" }}
         />
+        <Button variant="outlined" startIcon={<MyLocationOutlinedIcon />} onClick={handleUseLocation} disabled={locating}>
+          {t("bloque.form.actions.useLocation")}
+        </Button>
+      </Box>
+      <Typography sx={{ ...helperSx, mt: -1 }}>{t("bloque.form.helpers.coordinates")}</Typography>
 
-        <TextField
-          fullWidth margin="normal" label="Coordenadas" name="coordenadas"
-          value={formData.coordenadas} onChange={handleChange}
-          error={!!errors.coordenadas} helperText={errors.coordenadas}
-          placeholder="Ej: 2.9304, -75.2819"
-        />
-
-        <TextField
-          fullWidth margin="normal" label="Dirección" name="direccion"
-          value={formData.direccion} onChange={handleChange}
-          error={!!errors.direccion} helperText={errors.direccion}
-        />
-        <FormControl fullWidth margin="normal" error={!!errors.estadoId}>
-          <InputLabel>Estado</InputLabel>
-          <Select
-            name="estadoId"
-            value={formData.estadoId}
-            onChange={handleChange}
-            label="Estado"
-          >
-            <MenuItem value={1}>Activo</MenuItem>
-            <MenuItem value={2}>Inactivo</MenuItem>
-          </Select>
-          {errors.estadoId && <FormHelperText>{errors.estadoId}</FormHelperText>}
-        </FormControl>
-      </DialogContent>
-
-      <DialogActions>
-        <Button onClick={() => setOpen(false)}>Cancelar</Button>
-        <Button variant="contained" onClick={handleSubmit}>Guardar</Button>
-      </DialogActions>
-    </Dialog>
+      <TextField
+        name="descripcion"
+        label={t("bloque.form.fields.description")}
+        value={formData.descripcion}
+        onChange={handleChange}
+        fullWidth
+        multiline
+        minRows={3}
+        error={Boolean(errors.descripcion)}
+        inputProps={{ maxLength: DESCRIPCION_MAX }}
+        helperText={
+          <Box component="span" sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+            <span>{errors.descripcion || t("bloque.form.helpers.optional")}</span>
+            <span>{`${formData.descripcion.length}/${DESCRIPCION_MAX}`}</span>
+          </Box>
+        }
+        FormHelperTextProps={{ sx: { mx: 0 } }}
+      />
+    </FormModal>
   );
 }
+
+BloqueForm.propTypes = {
+  open: PropTypes.bool,
+  setOpen: PropTypes.func,
+  formMode: PropTypes.oneOf(["create", "edit"]),
+  selectedRow: PropTypes.object,
+  initialSedeId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  sedes: PropTypes.array,
+  tiposBloque: PropTypes.array,
+  reloadData: PropTypes.func,
+  setMessage: PropTypes.func,
+  authHeaders: PropTypes.object,
+};
