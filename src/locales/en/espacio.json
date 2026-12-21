@@ -1,0 +1,122 @@
+{
+  "title": "Space management",
+  "breadcrumbs": {
+    "section": "Settings",
+    "locations": "Locations",
+    "current": "Spaces"
+  },
+  "actions": {
+    "add": "Add space",
+    "tiposEspacio": "Space types"
+  },
+  "filters": {
+    "title": "Filter spaces",
+    "description": "Choose one or more criteria.",
+    "sede": "Site",
+    "allSedes": "All sites",
+    "bloque": "Block",
+    "allBloques": "All blocks of this site",
+    "type": "Space type",
+    "allTypes": "All types",
+    "country": "Country",
+    "department": "Department",
+    "municipality": "Municipality",
+    "status": "Status",
+    "sections": {
+      "location": "Location",
+      "geography": "Geography (optional): Country, Department, Municipality",
+      "classification": "Type and status"
+    },
+    "helpers": {
+      "location": "Start with the site; the block is enabled afterwards.",
+      "geography": "Open it if you do not remember the site; it narrows the site list."
+    }
+  },
+  "columns": {
+    "espacio": "Space",
+    "bloque": "Block",
+    "type": "Space type",
+    "status": "Status"
+  },
+  "pagination": {
+    "rowsLabel": "spaces"
+  },
+  "empty": {
+    "noData": "There are no spaces yet",
+    "noResults": "No space matches the applied filters",
+    "clearFilters": "Clear filters",
+    "loadError": "The space list could not be loaded."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Inactivate the space “{{name}}”?",
+      "description": "It will no longer appear when creating warehouses. You can activate it again at any time."
+    },
+    "activate": {
+      "title": "Activate the space “{{name}}”?",
+      "description": "It will appear again when creating warehouses."
+    }
+  },
+  "messages": {
+    "loadError": "The space information could not be loaded.",
+    "catalogLoadWarning": "Not all sites, blocks or space types could be loaded.",
+    "createSuccess": "Space created.",
+    "updateSuccess": "Space updated.",
+    "saveError": "The space could not be saved.",
+    "inactivated": "The space “{{name}}” was inactivated.",
+    "activated": "The space “{{name}}” was activated."
+  },
+  "form": {
+    "createTitle": "Add space",
+    "editTitle": "Edit space",
+    "sections": {
+      "where": "Where is it?",
+      "data": "Space details",
+      "location": "Location (optional)"
+    },
+    "fields": {
+      "sede": "Site",
+      "bloque": "Block",
+      "name": "Name",
+      "type": "Space type",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "description": "Description"
+    },
+    "placeholders": {
+      "sede": "Search site...",
+      "name": "E.g.: Room 102",
+      "address": "E.g.: Block A, floor 1, end of the hall",
+      "latitude": "E.g.: 2.9386",
+      "longitude": "E.g.: -75.2905"
+    },
+    "helpers": {
+      "where": "Site → Block. Changing the site clears the block.",
+      "noSedes": "No site matches",
+      "bloque": "Choose the site first",
+      "name": "Letters and numbers allowed",
+      "location": "Helps find the space on site.",
+      "coordinates": "Coordinates in decimal degrees (latitude, longitude). E.g.: 2.9386, -75.2905",
+      "optional": "Optional"
+    },
+    "actions": {
+      "useLocation": "Use my location"
+    },
+    "validation": {
+      "sedeRequired": "Choose the site.",
+      "bloqueRequired": "Choose the block.",
+      "nameRequired": "Enter the space name.",
+      "nameMax": "The name must not exceed {{max}} characters.",
+      "typeRequired": "Choose a space type.",
+      "addressMax": "The address must not exceed {{max}} characters.",
+      "coordinatesBoth": "Enter both latitude and longitude, or leave both empty.",
+      "latitudeRange": "Latitude must be between -90° and 90°.",
+      "longitudeRange": "Longitude must be between -180° and 180°.",
+      "descriptionMax": "The description must not exceed {{max}} characters.",
+      "invalidChars": "The text contains characters that are not allowed.",
+      "requiredBanner": "Please complete all required fields. Check the {{count}} fields marked in red.",
+      "locationUnavailable": "Your location could not be obtained. Enter the coordinates manually."
+    }
+  }
+}
