@@ -7,83 +7,205 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/grupo.      |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Rediseño según Figma y SPEC-FE-grupo.         |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
-import React, { useState, useEffect } from "react";
+/**
+ * Gestión de grupos.
+ * @module Grupo
+ */
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Box } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
 import MessageSnackBar from "@/components/MessageSnackBar";
-import GrupoForm from "./GrupoForm.jsx";
-import GrupoGrid from "./GrupoGrid.jsx";
+import SectionHeader from "@/components/common/SectionHeader";
+import GridActionBar from "@/components/common/GridActionBar";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import GrupoGrid from "./GrupoGrid";
+import GrupoForm from "./GrupoForm";
+import { resolveErrorText } from "@/components/utils/apiErrors";
+import { ESTADO_ACTIVO, ESTADO_INACTIVO } from "./grupoUtils";
 
 /**
- * @typedef {Object} GrupoRow
- * @property {number} id - ID del grupo
- * @property {string} nombre - Nombre del grupo
- * @property {string} descripcion - Descripción del grupo
- * @property {number} estadoId - Estado del grupo (1: Activo, 2: Inactivo)
+ * Quita tildes y mayúsculas para comparar textos en el buscador.
+ * @param {string} value Texto a normalizar.
+ * @returns {string}
  */
+const normalize = (value) =>
+  String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 
 /**
- * Componente principal para la gestión de grupos.
- *
- * @returns {JSX.Element} El módulo de gestión de grupos
+ * Pantalla de grupos: lista con buscador y filtro de estado,
+ * formulario de creación y edición, e inactivación o activación.
+ * @returns {JSX.Element}
  */
 export default function Grupo() {
-  const [selectedRow, setSelectedRow] = useState({ id: 0 });
+  const { t } = useTranslation();
+  const { dashboardSection } = useParams();
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [formMode, setFormMode] = useState(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toggling, setToggling] = useState(false);
   const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
-  const [grupos, setGrupos] = useState([]);
 
-  /**
-   * Carga los grupos desde la API y actualiza el estado.
-   */
-  const reloadData = () => {
-    axios.get("/v1/grupo")
-      .then((res) => {
-        const datosConId = res.data.map((g) => ({
-          ...g,
-          id: g.id,
-          estadoId: g.estadoId
-        }));
-        setGrupos(datosConId);
-      })
-      .catch((err) => {
-        console.error("❌ Error al cargar grupos:", err);
-        setMessage({
-          open: true,
-          severity: "error",
-          text: "Error al cargar grupos",
-        });
+  const loadRows = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data } = await axios.get("/v1/grupo");
+      const list = Array.isArray(data) ? data : [];
+      setRows(list);
+      setSelectedRow((current) => (current ? list.find((row) => row.id === current.id) ?? null : null));
+    } catch (error) {
+      setLoadError(true);
+      setMessage({
+        open: true,
+        severity: "error",
+        text: resolveErrorText(error, t, "grupo.empty.loadError"),
       });
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    loadRows();
+  }, [loadRows]);
+
+  const filteredRows = useMemo(() => {
+    const term = normalize(search);
+    return rows.filter((row) => {
+      if (statusFilter === "active" && row.estadoId !== ESTADO_ACTIVO) return false;
+      if (statusFilter === "inactive" && row.estadoId === ESTADO_ACTIVO) return false;
+      return !term || normalize(row.nombre).includes(term);
+    });
+  }, [rows, search, statusFilter]);
+
+  useEffect(() => {
+    if (selectedRow && !filteredRows.some((row) => row.id === selectedRow.id)) {
+      setSelectedRow(null);
+    }
+  }, [filteredRows, selectedRow]);
+
+  const isActive = selectedRow?.estadoId === ESTADO_ACTIVO;
+  const hasSelection = Boolean(selectedRow);
+
+  const handleClearSearch = () => {
+    setSearch("");
+    setStatusFilter("all");
   };
 
-  /**
-   * Ejecuta la carga inicial de datos cuando se monta el componente.
-   */
-  useEffect(() => {
-    reloadData();
-  }, []);
+  const handleSaved = async (text) => {
+    setFormMode(null);
+    setMessage({ open: true, severity: "success", text });
+    await loadRows();
+  };
+
+  const handleConfirmToggle = async () => {
+    if (!selectedRow) return;
+    setToggling(true);
+    try {
+      await axios.put(`/v1/grupo/${selectedRow.id}`, {
+        nombre: selectedRow.nombre,
+        descripcion: selectedRow.descripcion ?? null,
+        estadoId: isActive ? ESTADO_INACTIVO : ESTADO_ACTIVO,
+      });
+      setMessage({
+        open: true,
+        severity: "success",
+        text: t(isActive ? "grupo.messages.inactivated" : "grupo.messages.activated", {
+          name: selectedRow.nombre,
+        }),
+      });
+      setConfirmOpen(false);
+      await loadRows();
+    } catch (error) {
+      setConfirmOpen(false);
+      setMessage({
+        open: true,
+        severity: "error",
+        text: resolveErrorText(error, t, "grupo.messages.genericError"),
+      });
+      if (error?.response?.status === 404) await loadRows();
+    } finally {
+      setToggling(false);
+    }
+  };
+
+  const breadcrumbs = [
+    { labelKey: "grupo.breadcrumbs.section", to: `/${dashboardSection}` },
+    { labelKey: "grupo.breadcrumbs.empresas", to: `/${dashboardSection}/empresa` },
+    { labelKey: "grupo.breadcrumbs.current" },
+  ];
 
   return (
-    <div>
-      <h1>Gestión de Grupos</h1>
+    <Box sx={{ p: 2 }}>
+      <SectionHeader titleKey="grupo.title" breadcrumbs={breadcrumbs} />
 
-      {/* Notificación Snackbar */}
-      <MessageSnackBar message={message} setMessage={setMessage} />
-
-      {/* Formulario de creación/edición */}
-      <GrupoForm
-        selectedRow={selectedRow}
-        setSelectedRow={setSelectedRow}
-        setMessage={setMessage}
-        reloadData={reloadData}
+      <GridActionBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("grupo.search.placeholder")}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        onAdd={() => setFormMode("create")}
+        onUpdate={() => setFormMode("edit")}
+        onToggleState={() => setConfirmOpen(true)}
+        canAdd={!loading}
+        canUpdate={hasSelection && !loading}
+        canToggleState={hasSelection && !loading}
+        toggleStateMode={hasSelection && !isActive ? "activate" : "inactivate"}
+        labels={{ add: t("grupo.actions.add") }}
       />
 
-      {/* Tabla de visualización */}
       <GrupoGrid
-        grupos={grupos}
+        rows={filteredRows}
+        loading={loading}
         selectedRow={selectedRow}
         setSelectedRow={setSelectedRow}
+        totalRows={rows.length}
+        loadError={loadError}
+        search={search}
+        onRetry={loadRows}
+        onAdd={() => setFormMode("create")}
+        onClearSearch={handleClearSearch}
       />
-    </div>
+
+      <GrupoForm
+        open={Boolean(formMode)}
+        mode={formMode ?? "create"}
+        grupo={formMode === "edit" ? selectedRow : null}
+        onClose={() => setFormMode(null)}
+        onSaved={handleSaved}
+      />
+
+      <ConfirmDialog
+        open={confirmOpen && hasSelection}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={handleConfirmToggle}
+        title={t(isActive ? "grupo.confirm.inactivate.title" : "grupo.confirm.activate.title", {
+          name: selectedRow?.nombre ?? "",
+        })}
+        description={t(
+          isActive ? "grupo.confirm.inactivate.description" : "grupo.confirm.activate.description"
+        )}
+        confirmLabel={t(isActive ? "common.actions.inactivate" : "common.actions.activate")}
+        tone={isActive ? "danger" : "primary"}
+        loading={toggling}
+      />
+
+      <MessageSnackBar message={message} setMessage={setMessage} />
+    </Box>
   );
 }
