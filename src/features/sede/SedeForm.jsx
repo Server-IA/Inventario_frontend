@@ -183,7 +183,7 @@ export default function SedeForm({
     return () => {
       active = false;
     };
-  }, [authHeaders, isEdit, open, selectedRow, t]);
+  }, [authHeaders, isEdit, open, selectedRow]);
 
   useEffect(() => {
     if (!open || !formData.paisId) {

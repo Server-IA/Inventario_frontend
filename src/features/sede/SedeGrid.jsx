@@ -29,30 +29,7 @@ import { useTranslation } from "react-i18next";
 import AddIcon from "@mui/icons-material/Add";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import AppDataGrid from "@/components/common/AppDataGrid";
-
-export const HIDEABLE_COLUMNS = [
-  { field: "tipoSedeNombre", headerKey: "sede.columns.type" },
-  { field: "ubicacion", headerKey: "sede.columns.location" },
-  { field: "area", headerKey: "sede.columns.area" },
-  { field: "paisNombre", headerKey: "sede.columns.country" },
-  { field: "departamentoNombre", headerKey: "sede.columns.department" },
-  { field: "municipioNombre", headerKey: "sede.columns.municipality" },
-  { field: "comuna", headerKey: "sede.columns.commune" },
-  { field: "coordenadas", headerKey: "sede.columns.coordinates" },
-  { field: "id", headerKey: "sede.columns.id" },
-];
-
-export const DEFAULT_COLUMN_VISIBILITY = {
-  tipoSedeNombre: true,
-  ubicacion: true,
-  area: true,
-  paisNombre: false,
-  departamentoNombre: false,
-  municipioNombre: false,
-  comuna: false,
-  coordenadas: false,
-  id: false,
-};
+import { DEFAULT_COLUMN_VISIBILITY } from "./sedeColumns";
 
 /**
  * Lista de sedes con sus estados vacíos.

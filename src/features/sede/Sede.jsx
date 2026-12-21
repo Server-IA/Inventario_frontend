@@ -46,7 +46,8 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 import ColumnVisibilityMenu from "@/components/common/ColumnVisibilityMenu";
 import { resolveErrorText } from "@/components/utils/apiErrors";
 import SedeForm from "./SedeForm.jsx";
-import SedeGrid, { DEFAULT_COLUMN_VISIBILITY, HIDEABLE_COLUMNS } from "./SedeGrid.jsx";
+import SedeGrid from "./SedeGrid.jsx";
+import { DEFAULT_COLUMN_VISIBILITY, HIDEABLE_COLUMNS } from "./sedeColumns";
 
 const ESTADO_ACTIVO = 1;
 const ESTADO_INACTIVO = 2;
