@@ -2,7 +2,8 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
+import { buildTheme } from "@/theme/ThemeToggleProvider.jsx";
 import axios from "@/lib/http.js";
 
 vi.mock("@/lib/http.js", () => ({
@@ -21,7 +22,7 @@ vi.mock("react-i18next", () => ({
 
 import SedeForm from "@/features/sede/SedeForm.jsx";
 
-const theme = createTheme({ palette: { mode: "light" } });
+const theme = buildTheme("light");
 
 const renderSedeForm = () =>
   render(

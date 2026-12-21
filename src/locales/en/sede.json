@@ -1,10 +1,22 @@
 {
-  "title": "Headquarters Management",
+  "title": "Site management",
   "filters": {
-    "title": "Headquarters Filters",
+    "title": "Filter sites",
     "country": "Country",
     "department": "Department",
-    "municipality": "Municipality"
+    "municipality": "Municipality",
+    "type": "Site type",
+    "status": "Status",
+    "description": "Choose one or more criteria.",
+    "allTypes": "All types",
+    "sections": {
+      "location": "Location",
+      "classification": "Classification",
+      "status": "Status"
+    },
+    "helpers": {
+      "location": "Choose in order. Changing the department clears the municipality."
+    }
   },
   "columns": {
     "id": "ID",
@@ -19,7 +31,10 @@
     "area": "Area",
     "commune": "Commune",
     "description": "Description",
-    "status": "Status"
+    "status": "Status",
+    "sede": "Site",
+    "location": "Location",
+    "areaValue": "{{value}} m²"
   },
   "messages": {
     "loadError": "Error loading headquarters.",
@@ -27,14 +42,16 @@
     "confirmDelete": "Delete headquarters \"{{name}}\"?",
     "deleteSuccess": "Headquarters deleted successfully.",
     "deleteError": "Error deleting headquarters.",
-    "createSuccess": "Headquarters created successfully.",
-    "updateSuccess": "Headquarters updated successfully.",
-    "saveError": "Error saving headquarters.",
-    "saveConflict": "Duplicate data or database restriction."
+    "createSuccess": "Site created.",
+    "updateSuccess": "Site updated.",
+    "saveError": "The site could not be saved.",
+    "saveConflict": "Duplicate data or database restriction.",
+    "inactivated": "The site “{{name}}” was inactivated.",
+    "activated": "The site “{{name}}” was activated."
   },
   "form": {
-    "createTitle": "New Headquarters",
-    "editTitle": "Edit Headquarters",
+    "createTitle": "Add site",
+    "editTitle": "Edit site",
     "fields": {
       "name": "Name",
       "country": "Country",
@@ -44,22 +61,31 @@
       "type": "Headquarters type",
       "geolocation": "Geolocation",
       "coordinates": "Coordinates (lat, lon)",
-      "area": "Area",
+      "area": "Area (m²)",
       "commune": "Commune",
       "description": "Description",
-      "status": "Status"
+      "status": "Status",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
     },
     "helpers": {
-      "coordinatesExample": "Example: 2.927, -75.281 (latitude, longitude)"
+      "coordinatesExample": "Example: 2.927, -75.281 (latitude, longitude)",
+      "area": "In square meters, greater than 0",
+      "cascade": "Choose in order: changing the country clears department and municipality.",
+      "municipality": "Choose the department first",
+      "commune": "Only for urban sites",
+      "coordinates": "Coordinates in decimal degrees (latitude, longitude). E.g.: 2.9386, -75.2905",
+      "optional": "Optional"
     },
     "validation": {
-      "nameRequired": "Name is required.",
+      "nameRequired": "Enter the site name.",
       "nameOnlyNumbers": "Name cannot contain only numbers.",
-      "groupRequired": "You must select a group.",
-      "typeRequired": "You must select a headquarters type.",
-      "countryRequired": "You must select a country.",
-      "departmentRequired": "You must select a department.",
-      "municipalityRequired": "You must select a municipality.",
+      "groupRequired": "Choose the group.",
+      "typeRequired": "Choose the site type.",
+      "countryRequired": "Choose the country.",
+      "departmentRequired": "Choose the department.",
+      "municipalityRequired": "Choose the municipality.",
       "departmentMismatch": "The department does not belong to the selected country.",
       "municipalityMismatch": "The municipality does not belong to the selected department.",
       "areaNumeric": "Area must be numeric.",
@@ -70,7 +96,31 @@
       "longitudeRange": "Longitude must be between -180° and 180°.",
       "communeRequired": "You must select a commune.",
       "communeRange": "Commune must be between 1 and 10.",
-      "descriptionOnlyNumbers": "Description cannot contain only numbers."
+      "descriptionOnlyNumbers": "Description cannot contain only numbers.",
+      "nameMax": "The name must not exceed {{max}} characters.",
+      "areaPositive": "The area must be greater than 0.",
+      "addressRequired": "Enter the address.",
+      "addressMax": "The address must not exceed {{max}} characters.",
+      "coordinatesBoth": "Enter both latitude and longitude, or leave both empty.",
+      "descriptionMax": "The description must not exceed {{max}} characters.",
+      "invalidChars": "The text contains characters that are not allowed.",
+      "requiredBanner": "Please complete all required fields. Check the {{count}} fields marked in red.",
+      "locationUnavailable": "Your location could not be obtained. Enter the coordinates manually."
+    },
+    "sections": {
+      "data": "Site details",
+      "location": "Geographic location"
+    },
+    "placeholders": {
+      "name": "E.g.: Experimental Farm",
+      "area": "E.g.: 1200",
+      "address": "E.g.: Km 12 Neiva–Palermo road",
+      "commune": "None",
+      "latitude": "E.g.: 2.9386",
+      "longitude": "E.g.: -75.2905"
+    },
+    "actions": {
+      "useLocation": "Use my location"
     }
   },
   "catalogs": {
@@ -79,5 +129,33 @@
     "municipality": "municipalities",
     "group": "groups",
     "type": "headquarters types"
+  },
+  "breadcrumbs": {
+    "section": "Settings",
+    "locations": "Locations",
+    "current": "Sites"
+  },
+  "actions": {
+    "add": "Add site",
+    "tiposSede": "Site types"
+  },
+  "pagination": {
+    "rowsLabel": "sites"
+  },
+  "empty": {
+    "noData": "There are no sites yet",
+    "noResults": "No site matches the applied filters",
+    "clearFilters": "Clear filters",
+    "loadError": "The site list could not be loaded."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Inactivate the site “{{name}}”?",
+      "description": "It will no longer appear when creating blocks and spaces. Its blocks stay active and its inventory does not change."
+    },
+    "activate": {
+      "title": "Activate the site “{{name}}”?",
+      "description": "It will appear again when creating blocks and spaces."
+    }
   }
 }
