@@ -1,0 +1,122 @@
+{
+  "title": "Gestión de espacios",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "locations": "Ubicaciones",
+    "current": "Espacios"
+  },
+  "actions": {
+    "add": "Agregar espacio",
+    "tiposEspacio": "Tipos de espacio"
+  },
+  "filters": {
+    "title": "Filtrar espacios",
+    "description": "Elige uno o varios criterios.",
+    "sede": "Sede",
+    "allSedes": "Todas las sedes",
+    "bloque": "Bloque",
+    "allBloques": "Todos los bloques de esta sede",
+    "type": "Tipo de espacio",
+    "allTypes": "Todos los tipos",
+    "country": "País",
+    "department": "Departamento",
+    "municipality": "Municipio",
+    "status": "Estado",
+    "sections": {
+      "location": "Ubicación",
+      "geography": "Geografía (opcional): País, Departamento, Municipio",
+      "classification": "Tipo y estado"
+    },
+    "helpers": {
+      "location": "Empieza por la sede; el bloque se habilita después.",
+      "geography": "Ábrela si no recuerdas la sede; acota la lista de sedes."
+    }
+  },
+  "columns": {
+    "espacio": "Espacio",
+    "bloque": "Bloque",
+    "type": "Tipo de espacio",
+    "status": "Estado"
+  },
+  "pagination": {
+    "rowsLabel": "espacios"
+  },
+  "empty": {
+    "noData": "Aún no hay espacios",
+    "noResults": "Ningún espacio coincide con los filtros aplicados",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar la lista de espacios."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar el espacio «{{name}}»?",
+      "description": "Dejará de aparecer al crear almacenes. Puedes activarlo de nuevo cuando quieras."
+    },
+    "activate": {
+      "title": "¿Activar el espacio «{{name}}»?",
+      "description": "Volverá a aparecer al crear almacenes."
+    }
+  },
+  "messages": {
+    "loadError": "No se pudo cargar la información de espacios.",
+    "catalogLoadWarning": "No se pudieron cargar todas las sedes, bloques o tipos de espacio.",
+    "createSuccess": "Espacio creado.",
+    "updateSuccess": "Espacio actualizado.",
+    "saveError": "No se pudo guardar el espacio.",
+    "inactivated": "Se inactivó el espacio «{{name}}».",
+    "activated": "Se activó el espacio «{{name}}»."
+  },
+  "form": {
+    "createTitle": "Agregar espacio",
+    "editTitle": "Editar espacio",
+    "sections": {
+      "where": "¿Dónde queda?",
+      "data": "Datos del espacio",
+      "location": "Ubicación (opcional)"
+    },
+    "fields": {
+      "sede": "Sede",
+      "bloque": "Bloque",
+      "name": "Nombre",
+      "type": "Tipo de espacio",
+      "address": "Dirección",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "description": "Descripción"
+    },
+    "placeholders": {
+      "sede": "Buscar sede...",
+      "name": "Ej.: Aula 102",
+      "address": "Ej.: Bloque A, piso 1, al fondo del pasillo",
+      "latitude": "Ej.: 2.9386",
+      "longitude": "Ej.: -75.2905"
+    },
+    "helpers": {
+      "where": "Sede → Bloque. Al cambiar la sede se vacía el bloque.",
+      "noSedes": "Ninguna sede coincide",
+      "bloque": "Elige primero la sede",
+      "name": "Acepta letras y números",
+      "location": "Sirve para encontrar el espacio en campo.",
+      "coordinates": "Coordenadas en grados decimales (latitud, longitud). Ej.: 2.9386, -75.2905",
+      "optional": "Opcional"
+    },
+    "actions": {
+      "useLocation": "Usar mi ubicación"
+    },
+    "validation": {
+      "sedeRequired": "Elige la sede.",
+      "bloqueRequired": "Elige el bloque.",
+      "nameRequired": "Escribe el nombre del espacio.",
+      "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+      "typeRequired": "Elige un tipo de espacio.",
+      "addressMax": "La dirección no debe superar los {{max}} caracteres.",
+      "coordinatesBoth": "Escribe la latitud y la longitud, o deja las dos vacías.",
+      "latitudeRange": "La latitud debe estar entre -90° y 90°.",
+      "longitudeRange": "La longitud debe estar entre -180° y 180°.",
+      "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+      "invalidChars": "El texto tiene caracteres no permitidos.",
+      "requiredBanner": "Debe completar todos los campos requeridos. Revisa los {{count}} campos marcados en rojo.",
+      "locationUnavailable": "No se pudo obtener tu ubicación. Escribe las coordenadas a mano."
+    }
+  }
+}

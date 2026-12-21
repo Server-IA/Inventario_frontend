@@ -20,6 +20,7 @@
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Traducciones del modulo Grupo.                |
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Tipo de bloque.       |
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Bloque.               |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones de Espacio y Tipo de espacio.    |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -74,6 +75,14 @@ const translationGroupLoaders = {
   tipoSede: {
     es: () => import("../locales/es/tipoSede.json"),
     en: () => import("../locales/en/tipoSede.json"),
+  },
+  espacio: {
+    es: () => import("../locales/es/espacio.json"),
+    en: () => import("../locales/en/espacio.json"),
+  },
+  tipoEspacio: {
+    es: () => import("../locales/es/tipoEspacio.json"),
+    en: () => import("../locales/en/tipoEspacio.json"),
   },
   bloque: {
     es: () => import("../locales/es/bloque.json"),
