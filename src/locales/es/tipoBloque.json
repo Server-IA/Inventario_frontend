@@ -1,0 +1,63 @@
+{
+  "title": "Gestión de tipos de bloque",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "bloques": "Bloques",
+    "current": "Tipos de bloque"
+  },
+  "columns": {
+    "name": "Tipo de bloque",
+    "description": "Descripción",
+    "status": "Estado",
+    "bloques": "Bloques que lo usan",
+    "bloquesCount_one": "{{count}} bloque",
+    "bloquesCount_other": "{{count}} bloques"
+  },
+  "search": {
+    "placeholder": "Buscar tipo de bloque"
+  },
+  "actions": {
+    "add": "Agregar tipo"
+  },
+  "pagination": {
+    "rowsLabel": "tipos"
+  },
+  "form": {
+    "createTitle": "Agregar tipo de bloque",
+    "editTitle": "Editar tipo de bloque",
+    "name": "Nombre",
+    "description": "Descripción",
+    "optional": "Opcional"
+  },
+  "validation": {
+    "nameRequired": "Escribe el nombre del tipo.",
+    "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+    "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+    "requiredBanner": "Debe completar todos los campos requeridos.",
+    "invalidChars": "El texto tiene caracteres no permitidos."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar el tipo «{{name}}»?",
+      "description": "Dejará de aparecer al crear o editar bloques. Los bloques que ya lo usan no cambian."
+    },
+    "activate": {
+      "title": "¿Activar el tipo «{{name}}»?",
+      "description": "Volverá a aparecer en el selector de tipo al crear o editar bloques."
+    }
+  },
+  "empty": {
+    "noData": "Aún no hay tipos de bloque",
+    "noResults": "Ningún tipo coincide con «{{term}}»",
+    "noResultsStatus": "No hay tipos con ese estado",
+    "clearSearch": "Limpiar búsqueda",
+    "loadError": "No se pudo cargar la lista de tipos de bloque."
+  },
+  "messages": {
+    "created": "Tipo de bloque creado.",
+    "updated": "Tipo de bloque actualizado.",
+    "inactivated": "Se inactivó el tipo «{{name}}».",
+    "activated": "Se activó el tipo «{{name}}».",
+    "genericError": "No se pudo completar la acción."
+  }
+}
