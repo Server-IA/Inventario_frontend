@@ -60,7 +60,8 @@
     "operationSuccess": "Operación exitosa",
     "operationError": "Error en la operación",
     "filtersComingSoon": "Filtros disponibles próximamente",
-    "selectRow": "Selecciona una fila"
+    "selectRow": "Selecciona una fila",
+    "connectionLost": "Se perdió la conexión. Revisa tu red e inténtalo de nuevo; tus datos siguen aquí."
   },
   "grid": {
     "toolbar": {
