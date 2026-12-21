@@ -18,6 +18,7 @@ CONTROL DE CAMBIOS
 | 2026-08-25 | 0.4.0   | Jeisson Sanchez      | Agregar prop showDelete     |
 | 2026-12-20 | 0.4.0   | Laura Nossa          | Barra de acciones de Figma. |
 | 2026-12-20 | 0.4.0   | Laura Nossa          | Buscador y filtro de estado.|
+| 2026-12-20 | 0.4.0   | Laura Nossa          | Usa SegmentedControl.       |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -26,7 +27,7 @@ CONTROL DE CAMBIOS
  */
 import React from "react";
 import PropTypes from "prop-types";
-import { Box, Button, InputAdornment, Stack, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Box, Button, InputAdornment, Stack, TextField } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -37,6 +38,7 @@ import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import { useTranslation } from "react-i18next";
+import SegmentedControl from "./SegmentedControl";
 
 /**
  * Barra de acciones reusable para módulos CRUD.
@@ -136,40 +138,16 @@ export default function GridActionBar({
         />
       )}
       {onStatusFilterChange && (
-        <ToggleButtonGroup
-          exclusive
+        <SegmentedControl
           value={statusFilter}
-          onChange={(event, value) => {
-            if (value) onStatusFilterChange(value);
-          }}
-          aria-label={t("common.statusFilter.label")}
-          sx={{
-            p: 0.5,
-            gap: 0.5,
-            bgcolor: tk.bgSurfaceSubtle,
-            borderRadius: `${tk.radius.lg}px`,
-            "& .MuiToggleButtonGroup-grouped": {
-              height: 28,
-              px: 1.5,
-              border: 0,
-              borderRadius: `${tk.radius.md}px !important`,
-              textTransform: "none",
-              fontSize: 13,
-              fontWeight: 500,
-              lineHeight: "18px",
-              color: tk.textSecondary,
-            },
-            "& .MuiToggleButtonGroup-grouped.Mui-selected, & .MuiToggleButtonGroup-grouped.Mui-selected:hover": {
-              bgcolor: tk.bgSurface,
-              color: tk.textPrimary,
-              boxShadow: tk.shadows.xs,
-            },
-          }}
-        >
-          <ToggleButton value="all">{t("common.statusFilter.all")}</ToggleButton>
-          <ToggleButton value="active">{t("common.statusFilter.active")}</ToggleButton>
-          <ToggleButton value="inactive">{t("common.statusFilter.inactive")}</ToggleButton>
-        </ToggleButtonGroup>
+          onChange={onStatusFilterChange}
+          ariaLabel={t("common.statusFilter.label")}
+          options={[
+            { value: "all", label: t("common.statusFilter.all") },
+            { value: "active", label: t("common.statusFilter.active") },
+            { value: "inactive", label: t("common.statusFilter.inactive") },
+          ]}
+        />
       )}
       {onFilters && (
         <Button variant="soft" onClick={onFilters} startIcon={<FilterAltOutlinedIcon />}>
