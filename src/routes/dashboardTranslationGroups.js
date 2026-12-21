@@ -12,6 +12,9 @@
  |            |         |                      | traducciones de Produccion. |
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Grupo propio de Tipo de sede.|
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Grupo propio de Grupo.      |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupo propio de Tipo de     |
+ |            |         |                      | bloque.                     |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupo propio de Bloque.     |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import { defaultTranslationGroups, translationGroups } from "@/i18n.js";
@@ -33,8 +36,8 @@ const dashboardModuleTranslationGroups = {
   almacen: ["almacen"],
   espacio: ["almacen", "sede"],
   tipo_espacio: ["almacen", "sede"],
-  bloque: ["almacen", "sede"],
-  tipo_bloque: ["almacen", "sede"],
+  bloque: ["bloque"],
+  tipo_bloque: ["tipoBloque"],
   tipo_sede: ["tipoSede"],
   grupo: ["grupo"],
   sede: ["sede"],
