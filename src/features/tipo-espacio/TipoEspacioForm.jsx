@@ -3,261 +3,154 @@
  Descripcion        : Formulario modal del modulo de tipo de espacio.
 ===============================================================================
  CONTROL DE CAMBIOS
- +------------+---------+----------------------+----------------------------------------------+
- |   Fecha    | Versión |      Autor           | Descripción del cambio                       |
- +------------+---------+----------------------+----------------------------------------------+
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario del        |
  |            |         |                      | modulo.                                      |
- +------------+---------+----------------------+----------------------------------------------+
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Usa FormModal; sin campo de estado (RF-048).  |
+ +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
-import * as React from "react";
+/**
+ * Formulario de creación y edición de tipos de espacio.
+ * @module TipoEspacioForm
+ */
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
+import { Box, TextField } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormHelperText,
-} from "@mui/material";
-import StackButtons from "@/components/StackButtons";
-import { validateCamposBase } from "@/components/utils/validations";
+import FormModal from "@/components/common/FormModal";
+import { resolveErrorText, resolveFieldErrors } from "@/components/utils/apiErrors";
+import { DESCRIPCION_MAX, ESTADO_ACTIVO, INVALID_CHARS, NOMBRE_MAX } from "./tipoEspacioUtils";
 
-export default function TipoEspacioForm({
-  selectedRow,
-  setSelectedRow,
-  setMessage,
-  reloadData,
-}) {
-  const [open, setOpen] = React.useState(false);
-  const [methodName, setMethodName] = React.useState("");
+const initialData = { nombre: "", descripcion: "" };
 
-  const initialData = {
-    nombre: "",
-    descripcion: "",
-    estado: "",
-  };
+/**
+ * Modal para agregar o editar un tipo de espacio.
+ * Al crear envía `estadoId: 1`; al editar reenvía el estado actual.
+ * @param {Object} props Propiedades del componente.
+ * @param {boolean} props.open Controla si el modal está abierto.
+ * @param {"create"|"edit"} props.mode Modo del formulario.
+ * @param {Object|null} props.tipoEspacio Tipo a editar.
+ * @param {function} props.onClose Cierra el modal sin guardar.
+ * @param {function} props.onSaved Recibe el mensaje de éxito después de guardar.
+ * @returns {JSX.Element}
+ */
+export default function TipoEspacioForm({ open, mode, tipoEspacio, onClose, onSaved }) {
+  const { t } = useTranslation();
+  const [formData, setFormData] = useState(initialData);
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const isEdit = mode === "edit";
 
-  const [formData, setFormData] = React.useState(initialData);
-  const [errors, setErrors] = React.useState({}); // <<-- FALTABA ESTO
-
-  const create = () => {
-    setFormData(initialData);
+  useEffect(() => {
+    if (!open) return;
+    setFormData(
+      isEdit && tipoEspacio
+        ? { nombre: tipoEspacio.nombre ?? "", descripcion: tipoEspacio.descripcion ?? "" }
+        : initialData
+    );
     setErrors({});
-    setMethodName("Add");
-    setOpen(true);
-  };
+    setServerError("");
+  }, [open, isEdit, tipoEspacio]);
 
-  const update = () => {
-    if (!selectedRow?.id) {
-      setMessage({
-        open: true,
-        severity: "error",
-        text: "Selecciona un tipo de espacio para editar.",
-      });
-      return;
-    }
-
-    setFormData({
-      nombre: selectedRow.nombre || "",
-      descripcion: selectedRow.descripcion || "",
-      estado: selectedRow.estadoId?.toString() || "",
-    });
-
-    setErrors({});
-    setMethodName("Update");
-    setOpen(true);
-  };
-
-  const deleteRow = () => {
-    if (!selectedRow?.id) {
-      setMessage({
-        open: true,
-        severity: "error",
-        text: "Selecciona un tipo de espacio para eliminar.",
-      });
-      return;
-    }
-
-    axios
-      .delete(`/v1/tipo_espacio/${selectedRow.id}`)
-      .then(() => {
-        setMessage({
-          open: true,
-          severity: "success",
-          text: "Tipo de espacio eliminado correctamente.",
-        });
-        setSelectedRow({ id: 0 });
-        reloadData();
-      })
-      .catch((err) => {
-        setMessage({
-          open: true,
-          severity: "error",
-          text: `Error al eliminar: ${err.message}`,
-        });
-      });
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-    setErrors({});
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   const validate = () => {
-    const e = {};
-
-    // Validación central (nombre/descripcion/estado)
-    const baseErrors = validateCamposBase({
-      nombre: formData.nombre,
-      descripcion: formData.descripcion || "",
-      estado: formData.estado,
-    });
-
-    if (baseErrors.nombre) e.nombre = baseErrors.nombre;
-    if (baseErrors.estado) e.estado = baseErrors.estado;
-    // Solo mostramos error de descripción si el usuario escribió algo (no la hacemos obligatoria)
-    if (formData.descripcion?.trim() && baseErrors.descripcion) {
-      e.descripcion = baseErrors.descripcion;
+    const next = {};
+    const nombre = formData.nombre.trim();
+    if (!nombre) next.nombre = t("tipoEspacio.validation.nameRequired");
+    else if (nombre.length > NOMBRE_MAX) next.nombre = t("tipoEspacio.validation.nameMax", { max: NOMBRE_MAX });
+    else if (INVALID_CHARS.test(nombre)) next.nombre = t("tipoEspacio.validation.invalidChars");
+    if (formData.descripcion.trim().length > DESCRIPCION_MAX) {
+      next.descripcion = t("tipoEspacio.validation.descriptionMax", { max: DESCRIPCION_MAX });
+    } else if (INVALID_CHARS.test(formData.descripcion)) {
+      next.descripcion = t("tipoEspacio.validation.invalidChars");
     }
-    if (baseErrors._security) e._security = baseErrors._security;
-
-    // Rango de estado permitido (refuerzo)
-    if (!["1", "2"].includes(formData.estado)) {
-      e.estado = e.estado || "Debe seleccionar un estado válido.";
-    }
-
-    setErrors(e);
-
-    // Si quieres, puedes mostrar errores de seguridad en un snackbar:
-    // if (e._security) {
-    //   setMessage({ open: true, severity: "error", text: e._security });
-    // }
-
-    return Object.keys(e).length === 0;
+    setErrors(next);
+    setServerError(next.nombre && !nombre ? t("tipoEspacio.validation.requiredBanner") : "");
+    return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
+  const handleSubmit = async () => {
     if (!validate()) return;
-
+    setSaving(true);
+    setServerError("");
     const payload = {
-      nombre: formData.nombre,
-      descripcion: formData.descripcion,
-      estadoId: parseInt(formData.estado, 10),
+      nombre: formData.nombre.trim(),
+      descripcion: formData.descripcion.trim() || null,
+      estadoId: isEdit ? tipoEspacio?.estadoId ?? ESTADO_ACTIVO : ESTADO_ACTIVO,
     };
-
-    const method = methodName === "Add" ? axios.post : axios.put;
-    const url =
-      methodName === "Add"
-        ? "/v1/tipo_espacio"
-        : `/v1/tipo_espacio/${selectedRow.id}`;
-
-    method(url, payload)
-      .then(() => {
-        setMessage({
-          open: true,
-          severity: "success",
-          text:
-            methodName === "Add"
-              ? "Tipo de espacio creado!"
-              : "Tipo de espacio actualizado!",
-        });
-        setOpen(false);
-        setSelectedRow({ id: 0 });
-        setErrors({});
-        reloadData();
-      })
-      .catch((err) => {
-        setMessage({
-          open: true,
-          severity: "error",
-          text: `Error: ${err.message || "Network Error"}`,
-        });
-      });
+    try {
+      if (isEdit) {
+        await axios.put(`/v1/tipo_espacio/${tipoEspacio.id}`, payload);
+      } else {
+        await axios.post("/v1/tipo_espacio", payload);
+      }
+      onSaved(t(isEdit ? "tipoEspacio.messages.updated" : "tipoEspacio.messages.created"));
+    } catch (error) {
+      const fieldErrors = resolveFieldErrors(error);
+      setErrors({ nombre: fieldErrors.nombre, descripcion: fieldErrors.descripcion });
+      setServerError(resolveErrorText(error, t, "tipoEspacio.messages.genericError"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <>
-      <StackButtons methods={{ create, update, deleteRow }} />
-      <Dialog open={open} onClose={handleClose}>
-        <form onSubmit={handleSubmit} noValidate>
-          <DialogTitle>{methodName} Tipo de Espacio</DialogTitle>
-          <DialogContent>
-            <DialogContentText>
-              Formulario para tipo de espacio
-            </DialogContentText>
-
-            <TextField
-              fullWidth
-              margin="dense"
-              required
-              name="nombre"
-              label="Nombre"
-              value={formData.nombre}
-              onChange={handleChange}
-              error={!!errors.nombre}
-              helperText={errors.nombre}
-            />
-
-            <TextField
-              fullWidth
-              margin="dense"
-              name="descripcion"
-              label="Descripción"
-              value={formData.descripcion}
-              onChange={handleChange}
-              error={!!errors.descripcion}
-              helperText={errors.descripcion}
-            />
-
-            <FormControl
-              fullWidth
-              margin="normal"
-              required
-              error={!!errors.estado}
-            >
-              <InputLabel>Estado</InputLabel>
-              <Select
-                name="estado"
-                value={formData.estado}
-                onChange={handleChange}
-                label="Estado"
-              >
-                <MenuItem value="">Seleccione...</MenuItem>
-                <MenuItem value="1">Activo</MenuItem>
-                <MenuItem value="2">Inactivo</MenuItem>
-              </Select>
-              {errors.estado && (
-                <FormHelperText>{errors.estado}</FormHelperText>
-              )}
-            </FormControl>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Cancelar</Button>
-            <Button type="submit">{methodName}</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
-    </>
+    <FormModal
+      open={open}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      title={t(isEdit ? "tipoEspacio.form.editTitle" : "tipoEspacio.form.createTitle")}
+      saving={saving}
+      errorMessage={serverError}
+    >
+      <TextField
+        name="nombre"
+        label={t("tipoEspacio.form.name")}
+        value={formData.nombre}
+        onChange={handleChange}
+        required
+        autoFocus
+        fullWidth
+        size="small"
+        error={Boolean(errors.nombre)}
+        helperText={errors.nombre}
+        inputProps={{ maxLength: NOMBRE_MAX }}
+      />
+      <TextField
+        name="descripcion"
+        label={t("tipoEspacio.form.description")}
+        value={formData.descripcion}
+        onChange={handleChange}
+        fullWidth
+        multiline
+        minRows={4}
+        error={Boolean(errors.descripcion)}
+        inputProps={{ maxLength: DESCRIPCION_MAX }}
+        helperText={
+          <Box component="span" sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+            <span>{errors.descripcion || t("tipoEspacio.form.optional")}</span>
+            <span>{`${formData.descripcion.length}/${DESCRIPCION_MAX}`}</span>
+          </Box>
+        }
+        FormHelperTextProps={{ sx: { mx: 0 } }}
+      />
+    </FormModal>
   );
 }
 
 TipoEspacioForm.propTypes = {
-  selectedRow: PropTypes.object.isRequired,
-  setSelectedRow: PropTypes.func.isRequired,
-  setMessage: PropTypes.func.isRequired,
-  reloadData: PropTypes.func.isRequired,
+  open: PropTypes.bool.isRequired,
+  mode: PropTypes.oneOf(["create", "edit"]).isRequired,
+  tipoEspacio: PropTypes.object,
+  onClose: PropTypes.func.isRequired,
+  onSaved: PropTypes.func.isRequired,
 };

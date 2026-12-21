@@ -1,0 +1,63 @@
+{
+  "title": "Gestión de tipos de espacio",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "espacios": "Espacios",
+    "current": "Tipos de espacio"
+  },
+  "columns": {
+    "name": "Tipo de espacio",
+    "description": "Descripción",
+    "status": "Estado",
+    "espacios": "Espacios que lo usan",
+    "espaciosCount_one": "{{count}} espacio",
+    "espaciosCount_other": "{{count}} espacios"
+  },
+  "search": {
+    "placeholder": "Buscar tipo de espacio"
+  },
+  "actions": {
+    "add": "Agregar tipo"
+  },
+  "pagination": {
+    "rowsLabel": "tipos"
+  },
+  "form": {
+    "createTitle": "Agregar tipo de espacio",
+    "editTitle": "Editar tipo de espacio",
+    "name": "Nombre",
+    "description": "Descripción",
+    "optional": "Opcional"
+  },
+  "validation": {
+    "nameRequired": "Escribe el nombre del tipo.",
+    "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+    "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+    "requiredBanner": "Debe completar todos los campos requeridos.",
+    "invalidChars": "El texto tiene caracteres no permitidos."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar el tipo «{{name}}»?",
+      "description": "Dejará de aparecer al crear o editar espacios. Los espacios que ya lo usan no cambian."
+    },
+    "activate": {
+      "title": "¿Activar el tipo «{{name}}»?",
+      "description": "Volverá a aparecer en el selector de tipo al crear o editar espacios."
+    }
+  },
+  "empty": {
+    "noData": "Aún no hay tipos de espacio",
+    "noResults": "Ningún tipo coincide con «{{term}}»",
+    "noResultsStatus": "No hay tipos con ese estado",
+    "clearSearch": "Limpiar búsqueda",
+    "loadError": "No se pudo cargar la lista de tipos de espacio."
+  },
+  "messages": {
+    "created": "Tipo de espacio creado.",
+    "updated": "Tipo de espacio actualizado.",
+    "inactivated": "Se inactivó el tipo «{{name}}».",
+    "activated": "Se activó el tipo «{{name}}».",
+    "genericError": "No se pudo completar la acción."
+  }
+}

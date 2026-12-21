@@ -1,0 +1,63 @@
+{
+  "title": "Space type management",
+  "breadcrumbs": {
+    "section": "Settings",
+    "espacios": "Spaces",
+    "current": "Space types"
+  },
+  "columns": {
+    "name": "Space type",
+    "description": "Description",
+    "status": "Status",
+    "espacios": "Spaces using it",
+    "espaciosCount_one": "{{count}} space",
+    "espaciosCount_other": "{{count}} spaces"
+  },
+  "search": {
+    "placeholder": "Search space type"
+  },
+  "actions": {
+    "add": "Add type"
+  },
+  "pagination": {
+    "rowsLabel": "types"
+  },
+  "form": {
+    "createTitle": "Add space type",
+    "editTitle": "Edit space type",
+    "name": "Name",
+    "description": "Description",
+    "optional": "Optional"
+  },
+  "validation": {
+    "nameRequired": "Enter the type name.",
+    "nameMax": "The name must not exceed {{max}} characters.",
+    "descriptionMax": "The description must not exceed {{max}} characters.",
+    "requiredBanner": "Please complete all required fields.",
+    "invalidChars": "The text contains characters that are not allowed."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Inactivate the type “{{name}}”?",
+      "description": "It will no longer appear when creating or editing spaces. Spaces that already use it do not change."
+    },
+    "activate": {
+      "title": "Activate the type “{{name}}”?",
+      "description": "It will appear again in the type selector when creating or editing spaces."
+    }
+  },
+  "empty": {
+    "noData": "There are no space types yet",
+    "noResults": "No type matches “{{term}}”",
+    "noResultsStatus": "There are no types with that status",
+    "clearSearch": "Clear search",
+    "loadError": "The space type list could not be loaded."
+  },
+  "messages": {
+    "created": "Space type created.",
+    "updated": "Space type updated.",
+    "inactivated": "The type “{{name}}” was inactivated.",
+    "activated": "The type “{{name}}” was activated.",
+    "genericError": "The action could not be completed."
+  }
+}
