@@ -356,7 +356,7 @@ test.describe('Empresa-Rol - cobertura E2E issues #276, #277 y #278', () => {
     await openModuleScreen(page, request, 'EmpresaRol', /Roles de Empresa/i);
     const row = await getRowByRoleName(page, role.nombre);
     await row.click();
-    await clickActionButton(page, 'ACTUALIZAR');
+    await clickActionButton(page, 'EDITAR');
     const dialog = await getActiveDialog(page);
 
     await expect(dialog.getByText(/Editar Rol y Permisos/i)).toBeVisible();

@@ -97,7 +97,7 @@ async function selectRowAndOpenUpdateDialog(page, roleName, maxAttempts = 3) {
     await row.click();
     await page.waitForTimeout(300);
 
-    const updateButton = page.getByRole('button', { name: /^ACTUALIZAR$/i }).first();
+    const updateButton = page.getByRole('button', { name: /^EDITAR$/i }).first();
     if (!(await updateButton.isEnabled().catch(() => false))) {
       continue;
     }
