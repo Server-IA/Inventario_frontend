@@ -8,103 +8,164 @@
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de tipo de      |
  |            |         |                      | sede.                                         |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Usa AppDataGrid y estados vacíos de Figma.    |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
+/**
+ * Grilla de tipos de sede.
+ * @module TipoSedeGrid
+ */
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
-import { DataGrid } from "@mui/x-data-grid";
-import { Box } from "@mui/material";
+import { Box, Button, Typography, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
+import AddIcon from "@mui/icons-material/Add";
+import { useTranslation } from "react-i18next";
+import AppDataGrid from "@/components/common/AppDataGrid";
 
+/**
+ * Lista de tipos de sede con sus estados vacíos.
+ * @param {Object} props Propiedades del componente.
+ * @param {Array<Object>} props.rows Filas ya filtradas.
+ * @param {boolean} props.loading Indica carga en curso.
+ * @param {Object|null} props.selectedRow Fila seleccionada.
+ * @param {function} props.setSelectedRow Cambia la fila seleccionada.
+ * @param {number} props.totalRows Cantidad de tipos sin filtrar.
+ * @param {boolean} props.loadError Indica que la lista no se pudo cargar.
+ * @param {string} props.search Texto del buscador.
+ * @param {function} props.onRetry Vuelve a cargar la lista.
+ * @param {function} props.onAdd Abre el formulario de creación.
+ * @param {function} props.onClearSearch Limpia el buscador y el filtro.
+ * @returns {JSX.Element}
+ */
 export default function TipoSedeGrid({
-  // Datos
-  tiposSede = [],
-
-  // Selección
-  selectedRow = null,
+  rows,
+  loading,
+  selectedRow,
   setSelectedRow,
-
-  // Paginación (opcional: server-side)
-  paginationModel,
-  setPaginationModel,
-  rowCount,
-  loading = false,
+  totalRows,
+  loadError,
+  search,
+  onRetry,
+  onAdd,
+  onClearSearch,
 }) {
-  const columns = useMemo(() => ([
-    { field: "id", headerName: "ID", width: 90 },
-    { field: "nombre", headerName: "Nombre", width: 200 },
-    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
-    {
-      field: "estadoId",
-      headerName: "Estado",
-      width: 140,
-      valueGetter: (p) => {
-        const val =
-          p?.row?.estado?.nombre ??
-          p?.row?.estado?.name ??
-          p?.row?.estadoId;
-        if (val === 1 || val === "1") return "Activo";
-        if (val === 2 || val === "2" || val === 0 || val === "0") return "Inactivo";
-        return String(val ?? "Desconocido");
-      },
-    },
-  ]), []);
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const isXs = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const serverPagination = Boolean(
-    paginationModel && setPaginationModel && typeof rowCount === "number"
+  const columns = useMemo(
+    () => [
+      {
+        field: "nombre",
+        headerKey: "tipoSede.columns.name",
+        type: "title",
+        icon: <SellOutlinedIcon />,
+        flex: 1,
+        minWidth: 200,
+      },
+      {
+        field: "descripcion",
+        headerKey: "tipoSede.columns.description",
+        width: 240,
+        sortable: false,
+        renderCell: (params) => (
+          <Typography
+            sx={{
+              fontSize: 13,
+              lineHeight: "20px",
+              whiteSpace: "normal",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {params.value}
+          </Typography>
+        ),
+      },
+      {
+        field: "sedesCount",
+        headerKey: "tipoSede.columns.sedes",
+        width: 180,
+        valueFormatter: (params) =>
+          params.value == null ? "—" : t("tipoSede.columns.sedesCount", { count: params.value }),
+      },
+      { field: "estadoId", headerKey: "tipoSede.columns.status", type: "status", width: 120 },
+    ],
+    [t]
+  );
+
+  const emptyState = (() => {
+    if (loadError) {
+      return {
+        text: t("tipoSede.empty.loadError"),
+        action: <Button variant="outlined" onClick={onRetry}>{t("common.actions.retry")}</Button>,
+      };
+    }
+    if (totalRows === 0) {
+      return {
+        text: t("tipoSede.empty.noData"),
+        action: (
+          <Button variant="contained" startIcon={<AddIcon />} onClick={onAdd}>
+            {t("tipoSede.actions.add")}
+          </Button>
+        ),
+      };
+    }
+    return {
+      text: search.trim()
+        ? t("tipoSede.empty.noResults", { term: search.trim() })
+        : t("tipoSede.empty.noResultsStatus"),
+      action: <Button variant="outlined" onClick={onClearSearch}>{t("tipoSede.empty.clearSearch")}</Button>,
+    };
+  })();
+
+  const NoRowsOverlay = () => (
+    <Box
+      sx={{
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 2,
+        p: 3,
+        textAlign: "center",
+      }}
+    >
+      <Typography sx={{ fontSize: 14, color: theme.tokens.textSecondary }}>{emptyState.text}</Typography>
+      {emptyState.action}
+    </Box>
   );
 
   return (
-    <Box sx={{ width: "100%" }}>
-      <DataGrid
-        rows={Array.isArray(tiposSede) ? tiposSede : []}
-        columns={columns}
-        getRowId={(row) => row.id}
-
-        // Selección
-        onRowClick={(params) => setSelectedRow?.(params.row)}
-        rowSelectionModel={selectedRow?.id ? [selectedRow.id] : []}
-        disableRowSelectionOnClick
-
-        // Paginación
-        paginationMode={serverPagination ? "server" : "client"}
-        loading={loading}
-        {...(serverPagination
-          ? {
-              paginationModel: {
-                page: paginationModel.page ?? 0,
-                pageSize: paginationModel.pageSize ?? paginationModel.size ?? 10,
-              },
-              onPaginationModelChange: (model) => {
-                const next = {
-                  page: model.page ?? 0,
-                  size: model.pageSize ?? model.size ?? 10,
-                };
-                setPaginationModel?.(next);
-              },
-              rowCount,
-            }
-          : {
-              pageSizeOptions: [5, 10, 15, 20, 50],
-              initialState: {
-                pagination: { paginationModel: { page: 0, pageSize: 5 } },
-              },
-            })}
-        autoHeight
-      />
-    </Box>
+    <AppDataGrid
+      rows={rows}
+      columns={columns}
+      loading={loading}
+      selectedRow={selectedRow}
+      setSelectedRow={setSelectedRow}
+      pageSizeOptions={[10, 20, 50]}
+      rowsLabel={t("tipoSede.pagination.rowsLabel")}
+      columnVisibilityModel={{ descripcion: !isXs, sedesCount: !isXs }}
+      slots={{ noRowsOverlay: NoRowsOverlay, noResultsOverlay: NoRowsOverlay }}
+      sx={{ "--DataGrid-overlayHeight": "220px" }}
+    />
   );
 }
 
 TipoSedeGrid.propTypes = {
-  tiposSede: PropTypes.array,
+  rows: PropTypes.array.isRequired,
+  loading: PropTypes.bool.isRequired,
   selectedRow: PropTypes.object,
-  setSelectedRow: PropTypes.func,
-  paginationModel: PropTypes.shape({
-    page: PropTypes.number,
-    pageSize: PropTypes.number,
-    size: PropTypes.number,
-  }),
-  setPaginationModel: PropTypes.func,
-  rowCount: PropTypes.number,
-  loading: PropTypes.bool,
+  setSelectedRow: PropTypes.func.isRequired,
+  totalRows: PropTypes.number.isRequired,
+  loadError: PropTypes.bool.isRequired,
+  search: PropTypes.string.isRequired,
+  onRetry: PropTypes.func.isRequired,
+  onAdd: PropTypes.func.isRequired,
+  onClearSearch: PropTypes.func.isRequired,
 };

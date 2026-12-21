@@ -16,6 +16,8 @@
  |            |         |                      | según la ruta o modulo activo.                |
  | 2026-12-10 | 0.5.0   | Cesar Medina         | Agrega traducciones del modulo de             |
  |            |         |                      | producciones al registro lazy.                |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Traducciones del modulo Tipo de sede.         |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Traducciones del modulo Grupo.                |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -66,6 +68,14 @@ const translationGroupLoaders = {
   sede: {
     es: () => import("../locales/es/sede.json"),
     en: () => import("../locales/en/sede.json"),
+  },
+  tipoSede: {
+    es: () => import("../locales/es/tipoSede.json"),
+    en: () => import("../locales/en/tipoSede.json"),
+  },
+  grupo: {
+    es: () => import("../locales/es/grupo.json"),
+    en: () => import("../locales/en/grupo.json"),
   },
   vencimiento: {
     es: () => import("../locales/es/vencimiento.json"),

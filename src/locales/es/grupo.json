@@ -1,0 +1,63 @@
+{
+  "title": "Gestión de grupos empresariales",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "empresas": "Empresas",
+    "current": "Grupos empresariales"
+  },
+  "columns": {
+    "name": "Grupo empresarial",
+    "description": "Descripción",
+    "empresas": "Empresas",
+    "empresasCount_one": "{{count}} empresa",
+    "empresasCount_other": "{{count}} empresas",
+    "status": "Estado"
+  },
+  "search": {
+    "placeholder": "Buscar grupo empresarial"
+  },
+  "actions": {
+    "add": "Agregar grupo empresarial"
+  },
+  "pagination": {
+    "rowsLabel": "grupos empresariales"
+  },
+  "form": {
+    "createTitle": "Agregar grupo empresarial",
+    "editTitle": "Editar grupo empresarial",
+    "name": "Nombre",
+    "description": "Descripción",
+    "optional": "Opcional"
+  },
+  "validation": {
+    "nameRequired": "Escribe el nombre del grupo empresarial.",
+    "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+    "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+    "requiredBanner": "Debe completar todos los campos requeridos.",
+    "invalidChars": "El texto tiene caracteres no permitidos."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar el grupo empresarial «{{name}}»?",
+      "description": "Dejará de aparecer al crear o editar empresas. Las empresas que ya lo tienen no cambian."
+    },
+    "activate": {
+      "title": "¿Activar el grupo empresarial «{{name}}»?",
+      "description": "Volverá a aparecer en el formulario de Empresa."
+    }
+  },
+  "empty": {
+    "noData": "Aún no hay grupos empresariales",
+    "noResults": "Ningún grupo empresarial coincide con «{{term}}»",
+    "noResultsStatus": "No hay grupos empresariales con ese estado",
+    "clearSearch": "Limpiar búsqueda",
+    "loadError": "No se pudo cargar la lista de grupos empresariales."
+  },
+  "messages": {
+    "created": "Grupo empresarial creado.",
+    "updated": "Grupo empresarial actualizado.",
+    "inactivated": "Se inactivó el grupo empresarial «{{name}}».",
+    "activated": "Se activó el grupo empresarial «{{name}}».",
+    "genericError": "No se pudo completar la acción."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Business group management",
+  "breadcrumbs": {
+    "section": "Settings",
+    "empresas": "Companies",
+    "current": "Business groups"
+  },
+  "columns": {
+    "name": "Business group",
+    "description": "Description",
+    "empresas": "Companies",
+    "empresasCount_one": "{{count}} company",
+    "empresasCount_other": "{{count}} companies",
+    "status": "Status"
+  },
+  "search": {
+    "placeholder": "Search business group"
+  },
+  "actions": {
+    "add": "Add business group"
+  },
+  "pagination": {
+    "rowsLabel": "business groups"
+  },
+  "form": {
+    "createTitle": "Add business group",
+    "editTitle": "Edit business group",
+    "name": "Name",
+    "description": "Description",
+    "optional": "Optional"
+  },
+  "validation": {
+    "nameRequired": "Enter the business group name.",
+    "nameMax": "The name must not exceed {{max}} characters.",
+    "descriptionMax": "The description must not exceed {{max}} characters.",
+    "requiredBanner": "Please complete all required fields.",
+    "invalidChars": "The text contains characters that are not allowed."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Inactivate the business group “{{name}}”?",
+      "description": "It will no longer appear when creating or editing companies. Companies that already have it do not change."
+    },
+    "activate": {
+      "title": "Activate the business group “{{name}}”?",
+      "description": "It will appear again in the Company form."
+    }
+  },
+  "empty": {
+    "noData": "There are no business groups yet",
+    "noResults": "No business group matches “{{term}}”",
+    "noResultsStatus": "There are no business groups with that status",
+    "clearSearch": "Clear search",
+    "loadError": "The business group list could not be loaded."
+  },
+  "messages": {
+    "created": "Business group created.",
+    "updated": "Business group updated.",
+    "inactivated": "The business group “{{name}}” was inactivated.",
+    "activated": "The business group “{{name}}” was activated.",
+    "genericError": "The action could not be completed."
+  }
+}
