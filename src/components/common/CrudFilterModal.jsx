@@ -19,6 +19,7 @@
  | 2026-12-20 | 0.4.0   | Laura Nossa          | Diseño de Figma por grupos, |
  |            |         |                      | borrador hasta aplicar y    |
  |            |         |                      | campo segmentado.           |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupos plegables.           |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -47,6 +48,8 @@ import { useTranslation } from "react-i18next";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import FilterAltOffOutlinedIcon from "@mui/icons-material/FilterAltOffOutlined";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import SearchableSelect from "./SearchableSelect.jsx";
 import SegmentedControl from "./SegmentedControl.jsx";
 
@@ -69,7 +72,7 @@ const buildEmptyValues = (fields) =>
  * @param {Array} fields -> { name, label, labelKey, type, placeholder,
  * placeholderKey, getOptions, options, dependsOn, disabled, clearChildren,
  * fullRow, section, emptyValue }
- * @param {Array} [sections] -> { id, labelKey, helperKey, columns }
+ * @param {Array} [sections] -> { id, labelKey, helperKey, columns, collapsible }
  * @param {string} [descriptionKey] Clave i18n del texto bajo el título.
  */
 export default function CrudFilterModal({
@@ -103,6 +106,7 @@ export default function CrudFilterModal({
   const [options, setOptions] = useState({});
   const isSections = Array.isArray(sections) && sections.length > 0;
   const [draft, setDraft] = useState(values);
+  const [expanded, setExpanded] = useState({});
   const formValues = isSections ? draft : values;
   const resolvedTitle = titleKey ? t(titleKey) : title;
 
@@ -298,6 +302,48 @@ export default function CrudFilterModal({
             {sections.map((section) => {
               const sectionFields = fields.filter((field) => field.section === section.id);
               if (sectionFields.length === 0) return null;
+              if (section.collapsible) {
+                const isOpen = Boolean(expanded[section.id]);
+                return (
+                  <Box
+                    key={section.id}
+                    sx={{ bgcolor: tk.bgSurfaceSubtle, borderRadius: `${tk.radius.md}px`, overflow: "hidden" }}
+                  >
+                    <Button
+                      fullWidth
+                      color="inherit"
+                      onClick={() => setExpanded((current) => ({ ...current, [section.id]: !isOpen }))}
+                      aria-expanded={isOpen}
+                      sx={{ justifyContent: "flex-start", textAlign: "left", px: 2, py: 1.5, gap: 1.5 }}
+                    >
+                      <MapOutlinedIcon sx={{ fontSize: 20, color: tk.brandPrimary }} />
+                      <Box sx={{ flex: 1 }}>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600, color: tk.textPrimary }}>
+                          {t(section.labelKey)}
+                        </Typography>
+                        {section.helperKey ? <Typography sx={helperSx}>{t(section.helperKey)}</Typography> : null}
+                      </Box>
+                      <ChevronRightIcon
+                        sx={{ color: tk.textSecondary, transform: isOpen ? "rotate(90deg)" : "none", transition: "transform 0.2s" }}
+                      />
+                    </Button>
+                    {isOpen ? (
+                      <Box
+                        sx={{
+                          display: "grid",
+                          gridTemplateColumns: { xs: "1fr", sm: `repeat(${section.columns ?? 1}, 1fr)` },
+                          gap: 1.25,
+                          px: 2,
+                          pb: 2,
+                          pt: 0.5,
+                        }}
+                      >
+                        {sectionFields.map(renderField)}
+                      </Box>
+                    ) : null}
+                  </Box>
+                );
+              }
               return (
                 <Stack key={section.id} spacing={1.5}>
                   <Typography sx={sectionTitleSx}>{t(section.labelKey)}</Typography>
@@ -436,6 +482,7 @@ CrudFilterModal.propTypes = {
       labelKey: PropTypes.string.isRequired,
       helperKey: PropTypes.string,
       columns: PropTypes.number,
+      collapsible: PropTypes.bool,
     })
   ),
   fields: PropTypes.arrayOf(
