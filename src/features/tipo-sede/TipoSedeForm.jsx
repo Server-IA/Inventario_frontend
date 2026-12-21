@@ -8,209 +8,149 @@
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-03 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de tipo de  |
  |            |         |                      | sede.                                         |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Usa FormModal; sin campo de estado (RF-048).  |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
-import * as React from "react";
+/**
+ * Formulario de creación y edición de tipos de sede.
+ * @module TipoSedeForm
+ */
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
+import { Box, TextField } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import axios from "@/lib/http.js";
-import {
-  Button, Dialog, DialogActions, DialogContent,
-  DialogContentText, DialogTitle, TextField, FormControl,
-  InputLabel, Select, MenuItem, FormHelperText
-} from "@mui/material";
-import StackButtons from "@/components/StackButtons";
+import FormModal from "@/components/common/FormModal";
+import { resolveErrorText, resolveFieldErrors } from "@/components/utils/apiErrors";
+import { DESCRIPCION_MAX, ESTADO_ACTIVO, INVALID_CHARS, NOMBRE_MAX } from "./tipoSedeUtils";
 
-import { validateCamposBase } from "@/components/utils/validations";
+const initialData = { nombre: "", descripcion: "" };
 
-export default function TipoSedeForm({ selectedRow, setSelectedRow, setMessage, reloadData }) {
-  const [open, setOpen] = React.useState(false);
-  const [methodName, setMethodName] = React.useState("");
+/**
+ * Modal para agregar o editar un tipo de sede.
+ * Al crear envía `estadoId: 1`; al editar reenvía el estado actual.
+ * @param {Object} props Propiedades del componente.
+ * @param {boolean} props.open Controla si el modal está abierto.
+ * @param {"create"|"edit"} props.mode Modo del formulario.
+ * @param {Object|null} props.tipoSede Tipo a editar.
+ * @param {function} props.onClose Cierra el modal sin guardar.
+ * @param {function} props.onSaved Recibe el mensaje de éxito después de guardar.
+ * @returns {JSX.Element}
+ */
+export default function TipoSedeForm({ open, mode, tipoSede, onClose, onSaved }) {
+  const { t } = useTranslation();
+  const [formData, setFormData] = useState(initialData);
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const isEdit = mode === "edit";
 
-  const initialData = {
-    nombre: "",
-    descripcion: "",
-    estado: ""
-  };
-
-  const [formData, setFormData] = React.useState(initialData);
-  const [errors, setErrors] = React.useState({});
-  const invalidCharsRegex = /[<>/"'`;(){}[\]\\]/;
-
-  const create = () => {
-    setFormData(initialData);
+  useEffect(() => {
+    if (!open) return;
+    setFormData(
+      isEdit && tipoSede
+        ? { nombre: tipoSede.nombre ?? "", descripcion: tipoSede.descripcion ?? "" }
+        : initialData
+    );
     setErrors({});
-    setMethodName("Agregar");
-    setOpen(true);
-  };
+    setServerError("");
+  }, [open, isEdit, tipoSede]);
 
-  const update = () => {
-    if (!selectedRow?.id) {
-      setMessage({ open: true, severity: "error", text: "Selecciona un tipo de sede para editar." });
-      return;
-    }
-
-    setFormData({
-      nombre: selectedRow.nombre || "",
-      descripcion: selectedRow.descripcion || "",
-      estado: selectedRow.estadoId?.toString() || ""
-    });
-
-    setErrors({});
-    setMethodName("Actualizar");
-    setOpen(true);
-  };
-
-  const deleteRow = () => {
-    if (!selectedRow?.id) {
-      setMessage({ open: true, severity: "error", text: "Selecciona un tipo de sede para eliminar." });
-      return;
-    }
-
-    axios.delete(`/v1/tipo_sede/${selectedRow.id}`)
-      .then(() => {
-        setMessage({ open: true, severity: "success", text: "Tipo de sede eliminado correctamente." });
-        setSelectedRow({});
-        reloadData();
-      })
-      .catch((err) => {
-        setMessage({
-          open: true,
-          severity: "error",
-          text: `Error al eliminar: ${err.message}`,
-        });
-      });
-  };
-
-  const handleClose = () => setOpen(false);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   const validate = () => {
-    const newErrors = {};
-
-    // 1) Validación CENTRAL (nombre/descripcion/estado)
-    //    Nota: no volvemos obligatoria 'descripcion'. Si viene vacía, ignoramos ese error.
-    const baseErrors = validateCamposBase({
-      nombre: formData.nombre,
-      descripcion: formData.descripcion || "",
-      estado: formData.estado
-    });
-
-    if (baseErrors.nombre) newErrors.nombre = baseErrors.nombre;
-    if (baseErrors.estado) newErrors.estado = baseErrors.estado;
-    if (formData.descripcion?.trim() && baseErrors.descripcion) {
-      newErrors.descripcion = baseErrors.descripcion; // sólo si hay texto
+    const next = {};
+    const nombre = formData.nombre.trim();
+    if (!nombre) next.nombre = t("tipoSede.validation.nameRequired");
+    else if (nombre.length > NOMBRE_MAX) next.nombre = t("tipoSede.validation.nameMax", { max: NOMBRE_MAX });
+    else if (INVALID_CHARS.test(nombre)) next.nombre = t("tipoSede.validation.invalidChars");
+    if (formData.descripcion.trim().length > DESCRIPCION_MAX) {
+      next.descripcion = t("tipoSede.validation.descriptionMax", { max: DESCRIPCION_MAX });
+    } else if (INVALID_CHARS.test(formData.descripcion)) {
+      next.descripcion = t("tipoSede.validation.invalidChars");
     }
-    if (baseErrors._security) newErrors._security = baseErrors._security;
-
-    // 2) Validaciones LOCALES (mantener tu lógica)
-    if (!formData.nombre.trim()) {
-      newErrors.nombre = newErrors.nombre || "El nombre es obligatorio.";
-    } else if (invalidCharsRegex.test(formData.nombre)) {
-      newErrors.nombre = "El nombre contiene caracteres no permitidos.";
-    }
-
-    if (formData.descripcion && invalidCharsRegex.test(formData.descripcion)) {
-      newErrors.descripcion = "La descripción contiene caracteres no permitidos.";
-    }
-
-    if (!["1", "2"].includes(formData.estado)) {
-      newErrors.estado = newErrors.estado || "Debe seleccionar un estado válido.";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setErrors(next);
+    setServerError(next.nombre && !nombre ? t("tipoSede.validation.requiredBanner") : "");
+    return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
+  const handleSubmit = async () => {
     if (!validate()) return;
-
+    setSaving(true);
+    setServerError("");
     const payload = {
       nombre: formData.nombre.trim(),
-      descripcion: formData.descripcion.trim(),
-      estadoId: parseInt(formData.estado)
+      descripcion: formData.descripcion.trim() || null,
+      estadoId: isEdit ? tipoSede?.estadoId ?? ESTADO_ACTIVO : ESTADO_ACTIVO,
     };
-
-    const method = methodName === "Agregar" ? axios.post : axios.put;
-    const url = methodName === "Agregar" ? "/v1/tipo_sede" : `/v1/tipo_sede/${selectedRow.id}`;
-
-    method(url, payload)
-      .then(() => {
-        setMessage({
-          open: true,
-          severity: "success",
-          text: methodName === "Agregar" ? "Tipo de sede creado!" : "Tipo de sede actualizado!"
-        });
-        setOpen(false);
-        setSelectedRow({});
-        reloadData();
-      })
-      .catch(err => {
-        setMessage({
-          open: true,
-          severity: "error",
-          text: `Error: ${err.message || "Network Error"}`
-        });
-      });
+    try {
+      if (isEdit) {
+        await axios.put(`/v1/tipo_sede/${tipoSede.id}`, payload);
+      } else {
+        await axios.post("/v1/tipo_sede", payload);
+      }
+      onSaved(t(isEdit ? "tipoSede.messages.updated" : "tipoSede.messages.created"));
+    } catch (error) {
+      const fieldErrors = resolveFieldErrors(error);
+      setErrors({ nombre: fieldErrors.nombre, descripcion: fieldErrors.descripcion });
+      setServerError(resolveErrorText(error, t, "tipoSede.messages.genericError"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <>
-      <StackButtons methods={{ create, update, deleteRow }} />
-      <Dialog open={open} onClose={handleClose}>
-        <form onSubmit={handleSubmit}>
-          <DialogTitle>{methodName} Tipo de Sede</DialogTitle>
-          <DialogContent>
-            <DialogContentText>Formulario para tipo de sede</DialogContentText>
-
-            <TextField
-              fullWidth margin="dense"
-              name="nombre" label="Nombre"
-              value={formData.nombre}
-              onChange={handleChange}
-              error={!!errors.nombre}
-              helperText={errors.nombre}
-            />
-            <TextField
-              fullWidth margin="dense"
-              name="descripcion" label="Descripción"
-              value={formData.descripcion}
-              onChange={handleChange}
-              error={!!errors.descripcion}
-              helperText={errors.descripcion}
-            />
-            <FormControl fullWidth margin="normal" error={!!errors.estado}>
-              <InputLabel>Estado</InputLabel>
-              <Select
-                name="estado"
-                value={formData.estado}
-                onChange={handleChange}
-                label="Estado"
-              >
-                <MenuItem value="">Seleccione...</MenuItem>
-                <MenuItem value="1">Activo</MenuItem>
-                <MenuItem value="2">Inactivo</MenuItem>
-              </Select>
-              {errors.estado && <FormHelperText>{errors.estado}</FormHelperText>}
-            </FormControl>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Cancelar</Button>
-            <Button type="submit">{methodName}</Button>
-          </DialogActions>
-        </form>
-      </Dialog>
-    </>
+    <FormModal
+      open={open}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      title={t(isEdit ? "tipoSede.form.editTitle" : "tipoSede.form.createTitle")}
+      saving={saving}
+      errorMessage={serverError}
+    >
+      <TextField
+        name="nombre"
+        label={t("tipoSede.form.name")}
+        value={formData.nombre}
+        onChange={handleChange}
+        required
+        autoFocus
+        fullWidth
+        size="small"
+        error={Boolean(errors.nombre)}
+        helperText={errors.nombre}
+        inputProps={{ maxLength: NOMBRE_MAX }}
+      />
+      <TextField
+        name="descripcion"
+        label={t("tipoSede.form.description")}
+        value={formData.descripcion}
+        onChange={handleChange}
+        fullWidth
+        multiline
+        minRows={4}
+        error={Boolean(errors.descripcion)}
+        inputProps={{ maxLength: DESCRIPCION_MAX }}
+        helperText={
+          <Box component="span" sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+            <span>{errors.descripcion || t("tipoSede.form.optional")}</span>
+            <span>{`${formData.descripcion.length}/${DESCRIPCION_MAX}`}</span>
+          </Box>
+        }
+        FormHelperTextProps={{ sx: { mx: 0 } }}
+      />
+    </FormModal>
   );
 }
 
 TipoSedeForm.propTypes = {
-  selectedRow: PropTypes.object.isRequired,
-  setSelectedRow: PropTypes.func.isRequired,
-  setMessage: PropTypes.func.isRequired,
-  reloadData: PropTypes.func.isRequired,
+  open: PropTypes.bool.isRequired,
+  mode: PropTypes.oneOf(["create", "edit"]).isRequired,
+  tipoSede: PropTypes.object,
+  onClose: PropTypes.func.isRequired,
+  onSaved: PropTypes.func.isRequired,
 };
