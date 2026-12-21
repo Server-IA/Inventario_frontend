@@ -102,5 +102,13 @@
     "switchCompanyRole": "Switch company/role",
     "changeLogo": "Change logo",
     "logout": "Log out"
+  },
+  "filters": {
+    "apply": "Apply filters",
+    "draftNote": "The table does not change until you press Apply filters. Cancel discards this draft."
+  },
+  "columns": {
+    "title": "Visible columns",
+    "reset": "Reset columns"
   }
 }

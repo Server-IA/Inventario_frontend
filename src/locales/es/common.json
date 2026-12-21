@@ -102,5 +102,13 @@
     "switchCompanyRole": "Cambiar empresa/rol",
     "changeLogo": "Cambiar logo",
     "logout": "Cerrar sesión"
+  },
+  "filters": {
+    "apply": "Aplicar filtros",
+    "draftNote": "La tabla no cambia hasta que pulses Aplicar filtros. Cancelar descarta este borrador."
+  },
+  "columns": {
+    "title": "Columnas visibles",
+    "reset": "Restablecer columnas"
   }
 }
