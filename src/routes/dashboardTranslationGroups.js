@@ -10,6 +10,8 @@
  |            |         |                      | para carga diferida.        |
  | 2026-12-10 | 0.5.0   | Cesar Medina         | Agrega el grupo de          |
  |            |         |                      | traducciones de Produccion. |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Grupo propio de Tipo de sede.|
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Grupo propio de Grupo.      |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import { defaultTranslationGroups, translationGroups } from "@/i18n.js";
@@ -33,7 +35,8 @@ const dashboardModuleTranslationGroups = {
   tipo_espacio: ["almacen", "sede"],
   bloque: ["almacen", "sede"],
   tipo_bloque: ["almacen", "sede"],
-  tipo_sede: ["sede"],
+  tipo_sede: ["tipoSede"],
+  grupo: ["grupo"],
   sede: ["sede"],
   localizacion_geografica: ["localizacionGeografica"],
   pais: ["localizacionGeografica"],
