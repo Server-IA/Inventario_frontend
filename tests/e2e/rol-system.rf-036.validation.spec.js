@@ -60,7 +60,7 @@ test.describe('RF-036 - Rol (admin sistema) validaciones', () => {
   });
 
   test('RSV-03: actualizar sin seleccionar fila mantiene botón deshabilitado', async ({ page }) => {
-    const updateBtn = page.getByRole('button', { name: /^ACTUALIZAR$/i });
+    const updateBtn = page.getByRole('button', { name: /^EDITAR$/i });
     await expect(updateBtn).toBeDisabled();
     await expect(page.locator('[role="dialog"]:visible')).toHaveCount(0);
   });
