@@ -18,117 +18,99 @@
 |            |         |                      | pais/departamento/municipio |
 |            |         |                      | y validaciones de coherencia|
 |            |         |                      | con i18n.                   |
+| 2026-12-20 | 0.4.0   | Laura Nossa          | Usa FormModal y el diseño   |
+|            |         |                      | de Figma; sin campo de      |
+|            |         |                      | estado; conserva dirección  |
+|            |         |                      | y geolocalización al editar.|
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
-
+/**
+ * Formulario de creación y edición de sedes.
+ * @module SedeForm
+ */
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Card,
-  CardContent,
   Box,
-  TextField,
   Button,
   FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   FormHelperText,
-  Stack,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
   Typography,
-  IconButton,
 } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
-import axios from "@/lib/http.js";
+import { useTheme } from "@mui/material/styles";
+import MyLocationOutlinedIcon from "@mui/icons-material/MyLocationOutlined";
 import { useTranslation } from "react-i18next";
-import { validateCamposBase } from "@/components/utils/validations";
-import CloseIcon from "@mui/icons-material/Close";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import axios from "@/lib/http.js";
+import FormModal from "@/components/common/FormModal";
+import { resolveErrorText, resolveFieldErrors } from "@/components/utils/apiErrors";
 
-const asArray = (payload) =>
-  Array.isArray(payload) ? payload : payload?.content ?? [];
+const ESTADO_ACTIVO = 1;
+const NOMBRE_MAX = 100;
+const DIRECCION_MAX = 100;
+const DESCRIPCION_MAX = 255;
+const COMUNAS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+const PAIS_POR_DEFECTO = "colombia";
+const INVALID_CHARS = /[<>"'`;{}[\]\\]/;
 
-const getDialogUi = (theme) => {
-  const isDark = theme.palette.mode === "dark";
-  const darkGreen = isDark ? "#E7F6F7" : "#173f39";
-  const green = isDark ? "#2b6b60" : "#173f39";
-  const surface = isDark ? "#10211f" : theme.palette.common.white;
-  const sectionSurface = isDark ? "#142b28" : theme.palette.common.white;
-  const subtleBorder = alpha(green, 0.14);
-  const softShadow = `0 10px 30px ${alpha(darkGreen, isDark ? 0.18 : 0.08)}`;
-  const sectionShadow = `0 4px 14px ${alpha(darkGreen, isDark ? 0.14 : 0.05)}`;
+const asArray = (payload) => (Array.isArray(payload) ? payload : payload?.content ?? []);
+const toId = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : "";
+};
+const toOptions = (payload) =>
+  asArray(payload).map((item) => ({ id: Number(item.id), nombre: item.name ?? item.nombre ?? String(item.id) }));
 
-  return {
-    darkGreen,
-    paperSx: {
-      borderRadius: 3,
-      overflow: "hidden",
-      backgroundColor: surface,
-      boxShadow: softShadow,
-    },
-    titleSx: {
-      px: { xs: 2.25, sm: 3 },
-      py: 2.15,
-      backgroundColor: surface,
-      borderTop: `3px solid ${darkGreen}`,
-      borderBottom: `1px solid ${subtleBorder}`,
-      fontSize: "1.12rem",
-      fontWeight: 700,
-      color: darkGreen,
-    },
-    contentSx: {
-      px: { xs: 2.25, sm: 3 },
-      pt: 3,
-      pb: 2.5,
-      backgroundColor: surface,
-    },
-    actionsSx: {
-      px: { xs: 2.25, sm: 4 },
-      py: 2,
-      backgroundColor: surface,
-      borderTop: `1px solid ${subtleBorder}`,
-    },
-    formCardSx: {
-      borderRadius: 2,
-      border: `1px solid ${subtleBorder}`,
-      backgroundColor: sectionSurface,
-      boxShadow: sectionShadow,
-    },
-    secondaryButtonSx: {
-      px: 2.5,
-      textTransform: "none",
-      fontWeight: 700,
-      borderRadius: 2,
-      color: darkGreen,
-      border: `1px solid ${subtleBorder}`,
-    },
-    primaryButtonSx: {
-      px: 2.5,
-      textTransform: "none",
-      fontWeight: 700,
-      borderRadius: 2,
-      backgroundColor: isDark ? "#173f39" : "#1d4d45",
-      boxShadow: "none",
-      "&:hover": {
-        backgroundColor: isDark ? "#21534b" : "#173f39",
-        boxShadow: "none",
-      },
-    },
-  };
+/**
+ * Separa el texto "lat, lon" que guarda el backend en dos campos.
+ * @param {string} value Coordenadas guardadas.
+ * @returns {{latitud: string, longitud: string}}
+ */
+const splitCoordinates = (value) => {
+  const parts = String(value ?? "").split(",").map((part) => part.trim()).filter(Boolean);
+  return parts.length === 2 ? { latitud: parts[0], longitud: parts[1] } : { latitud: "", longitud: "" };
 };
 
+const initialData = {
+  id: null,
+  nombre: "",
+  tipoSedeId: "",
+  grupoId: "",
+  area: "",
+  paisId: "",
+  deptoId: "",
+  municipioId: "",
+  direccion: "",
+  comuna: "",
+  latitud: "",
+  longitud: "",
+  descripcion: "",
+  geolocalizacion: null,
+  estadoId: ESTADO_ACTIVO,
+};
+
+/**
+ * Modal para agregar o editar una sede, con la cascada país, departamento y municipio.
+ * @param {Object} props Propiedades del componente.
+ * @param {boolean} props.open Controla si el modal está abierto.
+ * @param {function} props.setOpen Abre o cierra el modal.
+ * @param {"create"|"edit"} props.formMode Modo del formulario.
+ * @param {Object|null} props.selectedRow Sede de la lista a editar.
+ * @param {Array<Object>} props.grupos Grupos para el selector.
+ * @param {Array<Object>} props.tiposSede Tipos de sede para el selector.
+ * @param {function} props.reloadData Recarga la lista después de guardar.
+ * @param {function} props.setMessage Muestra el aviso de resultado.
+ * @param {Object} props.authHeaders Cabeceras de autenticación.
+ * @returns {JSX.Element}
+ */
 export default function SedeForm({
   open = false,
   setOpen = () => {},
   formMode = "create",
   selectedRow = null,
-  initialPaisId = "",
-  initialDeptoId = "",
-  initialMunicipioId = "",
   grupos = [],
   tiposSede = [],
   reloadData = () => {},
@@ -137,753 +119,411 @@ export default function SedeForm({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const dialogUi = getDialogUi(theme);
-  const initialData = {
-    id: null,
-    paisId: initialPaisId || "",
-    deptoId: initialDeptoId || "",
-    grupoId: "",
-    tipoSedeId: "",
-    nombre: "",
-    municipioId: initialMunicipioId || "",
-    geolocalizacion: "",
-    coordenadas: "",
-    area: "",
-    comuna: "",
-    descripcion: "",
-    estadoId: 1,
-  };
-
+  const isEdit = formMode === "edit";
   const [formData, setFormData] = useState(initialData);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [paisesOpts, setPaisesOpts] = useState([]);
   const [departamentosOpts, setDepartamentosOpts] = useState([]);
   const [municipiosOpts, setMunicipiosOpts] = useState([]);
 
-  const invalidCharsRegex = /[<>/"'`;(){}[\]\\]/g;
-  const sqliWordsRegex =
-    /\b(select|insert|update|delete|drop|union|exec|xp_|information_schema)\b|--|\/\*|\*\//i;
-
-  const cleanText = (v = "") => v.replace(invalidCharsRegex, "");
-
-  const toNum = (v) =>
-    v === null || v === undefined || v === "" ? "" : Number(v);
-
-  const getSafeId = (...values) => {
-    for (const v of values) {
-      const n = Number(v);
-      if (!isNaN(n) && n > 0) return n;
-    }
-    return "";
-  };
-
-  const resolveInitialLocation = (row) => ({
-    paisId: getSafeId(
-      row?.paisId,
-      row?.pais?.id,
-      initialPaisId
-    ),
-    deptoId: getSafeId(
-      row?.deptoId,
-      row?.departamentoId,
-      row?.departamento?.id,
-      initialDeptoId
-    ),
-    municipioId: getSafeId(
-      row?.municipioId,
-      row?.municipio?.id,
-      initialMunicipioId
-    ),
-  });
-
   useEffect(() => {
-    if (!open) return;
-
+    if (!open) return undefined;
     let active = true;
 
-    const loadPaises = async () => {
+    const loadInitialData = async () => {
+      setErrors({});
+      setServerError("");
       try {
-        const response = await axios.get("/v1/items/pais/0", authHeaders);
+        const [paisesRes, detalleRes] = await Promise.all([
+          axios.get("/v1/items/pais/0", authHeaders),
+          isEdit && selectedRow?.id ? axios.get(`/v1/sede/${selectedRow.id}`, authHeaders) : Promise.resolve(null),
+        ]);
         if (!active) return;
 
-        const paises = asArray(response.data).map((pais) => ({
-          id: Number(pais.id),
-          nombre: pais.name ?? pais.nombre ?? String(pais.id),
-        }));
-        const location = resolveInitialLocation(formMode === "edit" ? selectedRow : null);
-
+        const paises = toOptions(paisesRes.data);
         setPaisesOpts(paises);
         setDepartamentosOpts([]);
         setMunicipiosOpts([]);
-        setFormData({
-          id:
-            formMode === "edit" && selectedRow
-              ? toNum(selectedRow.id)
-              : initialData.id,
-          paisId: location.paisId,
-          deptoId: location.deptoId,
-          grupoId:
-            formMode === "edit" && selectedRow
-              ? getSafeId(selectedRow.grupoId, selectedRow?.grupo?.id)
-              : initialData.grupoId,
-          tipoSedeId:
-            formMode === "edit" && selectedRow
-              ? getSafeId(selectedRow.tipoSedeId, selectedRow?.tipoSede?.id)
-              : initialData.tipoSedeId,
-          nombre:
-            formMode === "edit" && selectedRow ? selectedRow.nombre ?? "" : "",
-          municipioId: location.municipioId,
-          geolocalizacion:
-            formMode === "edit" && selectedRow
-              ? selectedRow.geolocalizacion ?? ""
-              : "",
-          coordenadas:
-            formMode === "edit" && selectedRow ? selectedRow.coordenadas ?? "" : "",
-          area: formMode === "edit" && selectedRow ? selectedRow.area ?? "" : "",
-          comuna:
-            formMode === "edit" && selectedRow ? selectedRow.comuna ?? "" : "",
-          descripcion:
-            formMode === "edit" && selectedRow ? selectedRow.descripcion ?? "" : "",
-          estadoId:
-            formMode === "edit" && selectedRow
-              ? toNum(selectedRow.estadoId) || 1
-              : 1,
-        });
-        setErrors({});
-      } catch {
+
+        if (isEdit && selectedRow) {
+          const detalle = detalleRes?.data ?? {};
+          const coords = splitCoordinates(detalle.coordenadas ?? selectedRow.coordenadas);
+          setFormData({
+            id: toId(selectedRow.id),
+            nombre: detalle.nombre ?? selectedRow.nombre ?? "",
+            tipoSedeId: toId(detalle.tipoSedeId ?? selectedRow.tipoSedeId),
+            grupoId: toId(detalle.grupoId ?? selectedRow.grupoId),
+            area: detalle.area ?? selectedRow.area ?? "",
+            paisId: toId(selectedRow.paisId),
+            deptoId: toId(selectedRow.deptoId ?? selectedRow.departamentoId),
+            municipioId: toId(detalle.municipioId ?? selectedRow.municipioId),
+            direccion: detalle.direccion ?? "",
+            comuna: COMUNAS.includes(String(detalle.comuna ?? "")) ? String(detalle.comuna) : "",
+            latitud: coords.latitud,
+            longitud: coords.longitud,
+            descripcion: detalle.descripcion ?? selectedRow.descripcion ?? "",
+            geolocalizacion: detalle.geolocalizacion ?? selectedRow.geolocalizacion ?? null,
+            estadoId: toId(detalle.estadoId ?? selectedRow.estadoId) || ESTADO_ACTIVO,
+          });
+          return;
+        }
+
+        const paisPorDefecto = paises.find((pais) => pais.nombre.trim().toLowerCase() === PAIS_POR_DEFECTO);
+        setFormData({ ...initialData, paisId: paisPorDefecto?.id ?? "" });
+      } catch (error) {
         if (!active) return;
-        setPaisesOpts([]);
-        setDepartamentosOpts([]);
-        setMunicipiosOpts([]);
+        setServerError(resolveErrorText(error, t, "sede.messages.loadError"));
       }
     };
 
-    loadPaises();
-
+    loadInitialData();
     return () => {
       active = false;
     };
-  }, [
-    authHeaders,
-    open,
-    formMode,
-    selectedRow,
-    initialPaisId,
-    initialDeptoId,
-    initialMunicipioId,
-  ]);
+  }, [authHeaders, isEdit, open, selectedRow]);
 
   useEffect(() => {
-    if (!open) return;
-
-    if (!formData.paisId) {
+    if (!open || !formData.paisId) {
       setDepartamentosOpts([]);
-      setMunicipiosOpts([]);
-      return;
+      return undefined;
     }
-
     let active = true;
-
-    const loadDepartamentosByPais = async () => {
-      try {
-        const response = await axios.get(
-          `/v1/items/departamento/${Number(formData.paisId)}`,
-          authHeaders
-        );
-        if (!active) return;
-
-        const departamentos = asArray(response.data).map((departamento) => ({
-          id: Number(departamento.id),
-          paisId: Number(formData.paisId),
-          nombre: departamento.name ?? departamento.nombre ?? String(departamento.id),
-        }));
-        setDepartamentosOpts(departamentos);
-
-        if (
-          formData.deptoId &&
-          !departamentos.some(
-            (departamento) => Number(departamento.id) === Number(formData.deptoId)
-          )
-        ) {
-          setFormData((current) => ({ ...current, deptoId: "", municipioId: "" }));
-        }
-      } catch {
-        if (!active) return;
-        setDepartamentosOpts([]);
-        setMunicipiosOpts([]);
-      }
-    };
-
-    loadDepartamentosByPais();
-
+    axios
+      .get(`/v1/items/departamento/${Number(formData.paisId)}`, authHeaders)
+      .then((response) => {
+        if (active) setDepartamentosOpts(toOptions(response.data));
+      })
+      .catch(() => {
+        if (active) setDepartamentosOpts([]);
+      });
     return () => {
       active = false;
     };
-  }, [
-    formData.deptoId,
-    formData.paisId,
-    open,
-    authHeaders,
-  ]);
+  }, [authHeaders, formData.paisId, open]);
 
   useEffect(() => {
-    if (!open) return;
-
-    if (!formData.deptoId) {
+    if (!open || !formData.deptoId) {
       setMunicipiosOpts([]);
-      return;
+      return undefined;
     }
-
     let active = true;
-
-    const loadMunicipiosByDepartment = async () => {
-      try {
-        const response = await axios.get(
-          `/v1/items/municipio/${Number(formData.deptoId)}`,
-          authHeaders
-        );
-        if (!active) return;
-
-        const municipios = asArray(response.data).map((municipio) => ({
-          id: Number(municipio.id),
-          departamentoId: Number(formData.deptoId),
-          nombre: municipio.name ?? municipio.nombre ?? String(municipio.id),
-        }));
-        setMunicipiosOpts(municipios);
-
-        if (
-          formData.municipioId &&
-          !municipios.some(
-            (municipio) => Number(municipio.id) === Number(formData.municipioId)
-          )
-        ) {
-          setFormData((current) => ({ ...current, municipioId: "" }));
-        }
-      } catch {
-        if (!active) return;
-        setMunicipiosOpts([]);
-      }
-    };
-
-    loadMunicipiosByDepartment();
-
+    axios
+      .get(`/v1/items/municipio/${Number(formData.deptoId)}`, authHeaders)
+      .then((response) => {
+        if (active) setMunicipiosOpts(toOptions(response.data));
+      })
+      .catch(() => {
+        if (active) setMunicipiosOpts([]);
+      });
     return () => {
       active = false;
     };
-  }, [
-    authHeaders,
-    formData.deptoId,
-    formData.municipioId,
-    open,
-  ]);
+  }, [authHeaders, formData.deptoId, open]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    let v = value;
-
-    // Limpiar textos de caracteres especiales peligrosos
-    if (["nombre", "descripcion"].includes(name)) {
-      v = cleanText(v);
-      if (sqliWordsRegex.test(v)) {
-        // Por si quieres marcar algún error de seguridad:
-        // aquí solo limpiamos, no seteamos error directo
-      }
-    }
-
-    // Geolocalización: SOLO NÚMEROS (no negativos, sin signos)
-    if (name === "geolocalizacion") {
-      v = value.replace(/[^0-9]/g, "");
-    }
-
-    // Coordenadas: permitir dígitos, punto, coma, espacios y signo -
-    if (name === "coordenadas") {
-      v = value.replace(/[^0-9.,\s-]/g, "");
-    }
-
-    // Área: números y punto, sin signos
-    if (name === "area") {
-      v = value.replace(/[^0-9.]/g, "");
-    }
-
-    // COMUNA como select numérico (1-10)
-    if (name === "comuna") {
-      v = Number(v);
-    }
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
 
     if (name === "paisId") {
-      setFormData((prev) => ({
-        ...prev,
-        paisId: toNum(v),
-        deptoId: "",
-        municipioId: "",
-      }));
+      setFormData((prev) => ({ ...prev, paisId: toId(value), deptoId: "", municipioId: "" }));
       return;
     }
-
     if (name === "deptoId") {
-      setFormData((prev) => ({
-        ...prev,
-        deptoId: toNum(v),
-        municipioId: "",
-      }));
+      setFormData((prev) => ({ ...prev, deptoId: toId(value), municipioId: "" }));
       return;
     }
-
-    const newVal =
-      [
-        "estadoId",
-        "grupoId",
-        "tipoSedeId",
-        "municipioId",
-        "paisId",
-        "deptoId",
-      ].includes(name)
-        ? toNum(v)
-        : v;
-
-    setFormData((prev) => ({ ...prev, [name]: newVal }));
+    if (["tipoSedeId", "grupoId", "municipioId"].includes(name)) {
+      setFormData((prev) => ({ ...prev, [name]: toId(value) }));
+      return;
+    }
+    if (name === "area") {
+      setFormData((prev) => ({ ...prev, area: value.replace(/[^0-9.]/g, "") }));
+      return;
+    }
+    if (name === "latitud" || name === "longitud") {
+      setFormData((prev) => ({ ...prev, [name]: value.replace(/[^0-9.-]/g, "") }));
+      return;
+    }
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const parseCoordinates = (value = "") => {
-    if (!value.trim()) return null;
-    // Separamos por coma o espacio
-    const parts = value.split(/[,\s]+/).filter(Boolean);
-    if (parts.length !== 2) return null;
-
-    const lat = Number(parts[0].replace(",", "."));
-    const lon = Number(parts[1].replace(",", "."));
-
-    if (Number.isNaN(lat) || Number.isNaN(lon)) return null;
-    return { lat, lon };
+  const handleUseLocation = () => {
+    if (!navigator.geolocation) {
+      setServerError(t("sede.form.validation.locationUnavailable"));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setFormData((prev) => ({
+          ...prev,
+          latitud: coords.latitude.toFixed(5),
+          longitud: coords.longitude.toFixed(5),
+        }));
+        setErrors((prev) => ({ ...prev, latitud: undefined, longitud: undefined }));
+        setLocating(false);
+      },
+      () => {
+        setServerError(t("sede.form.validation.locationUnavailable"));
+        setLocating(false);
+      }
+    );
   };
 
   const validate = () => {
-    const e = {};
+    const next = {};
+    const nombre = formData.nombre.trim();
+    if (!nombre) next.nombre = t("sede.form.validation.nameRequired");
+    else if (nombre.length > NOMBRE_MAX) next.nombre = t("sede.form.validation.nameMax", { max: NOMBRE_MAX });
+    else if (INVALID_CHARS.test(nombre)) next.nombre = t("sede.form.validation.invalidChars");
 
-    const baseErrors = validateCamposBase({
-      nombre: formData.nombre,
-      descripcion: formData.descripcion,
-      estado: formData.estadoId,
-    });
+    if (!formData.tipoSedeId) next.tipoSedeId = t("sede.form.validation.typeRequired");
+    if (!formData.grupoId) next.grupoId = t("sede.form.validation.groupRequired");
+    if (formData.area !== "" && !(Number(formData.area) > 0)) {
+      next.area = t("sede.form.validation.areaPositive");
+    }
+    if (!formData.paisId) next.paisId = t("sede.form.validation.countryRequired");
+    if (!formData.deptoId) next.deptoId = t("sede.form.validation.departmentRequired");
+    if (!formData.municipioId) next.municipioId = t("sede.form.validation.municipalityRequired");
 
-    if (baseErrors.nombre) e.nombre = baseErrors.nombre;
-    if (baseErrors.descripcion) e.descripcion = baseErrors.descripcion;
-    if (baseErrors.estado) e.estadoId = baseErrors.estado;
-    if (baseErrors._security) e._security = baseErrors._security;
+    const direccion = formData.direccion.trim();
+    if (!direccion) next.direccion = t("sede.form.validation.addressRequired");
+    else if (direccion.length > DIRECCION_MAX) {
+      next.direccion = t("sede.form.validation.addressMax", { max: DIRECCION_MAX });
+    } else if (INVALID_CHARS.test(direccion)) next.direccion = t("sede.form.validation.invalidChars");
 
-    // Nombre: obligatorio + NO solo números
-    if (!formData.nombre.trim()) {
-      e.nombre = t("sede.form.validation.nameRequired");
-    } else if (/^\d+$/.test(formData.nombre.trim())) {
-      e.nombre = t("sede.form.validation.nameOnlyNumbers");
+    const hasLat = formData.latitud !== "";
+    const hasLon = formData.longitud !== "";
+    if (hasLat !== hasLon) {
+      next[hasLat ? "longitud" : "latitud"] = t("sede.form.validation.coordinatesBoth");
+    } else if (hasLat) {
+      const lat = Number(formData.latitud);
+      const lon = Number(formData.longitud);
+      if (!Number.isFinite(lat) || lat < -90 || lat > 90) next.latitud = t("sede.form.validation.latitudeRange");
+      if (!Number.isFinite(lon) || lon < -180 || lon > 180) next.longitud = t("sede.form.validation.longitudeRange");
     }
 
-    // Grupo / Tipo Sede / Municipio obligatorios
-    if (!Number(formData.grupoId))
-      e.grupoId = t("sede.form.validation.groupRequired");
-    if (!Number(formData.tipoSedeId))
-      e.tipoSedeId = t("sede.form.validation.typeRequired");
-    if (!Number(formData.paisId))
-      e.paisId = t("sede.form.validation.countryRequired");
-    if (!Number(formData.deptoId))
-      e.deptoId = t("sede.form.validation.departmentRequired");
-    if (!Number(formData.municipioId))
-      e.municipioId = t("sede.form.validation.municipalityRequired");
-
-    const selectedDepartamento = departamentosOpts.find(
-      (departamento) => Number(departamento.id) === Number(formData.deptoId)
-    );
-    const selectedMunicipio = municipiosOpts.find(
-      (municipio) => Number(municipio.id) === Number(formData.municipioId)
-    );
-    const municipioMatchesCurrentDepartment =
-      !Number(formData.municipioId) ||
-      !Number(formData.deptoId) ||
-      Boolean(selectedMunicipio);
-
-    if (
-      Number(formData.municipioId) &&
-      !municipioMatchesCurrentDepartment
-    ) {
-      e.municipioId = t("sede.form.validation.municipalityMismatch");
+    if (formData.descripcion.trim().length > DESCRIPCION_MAX) {
+      next.descripcion = t("sede.form.validation.descriptionMax", { max: DESCRIPCION_MAX });
+    } else if (INVALID_CHARS.test(formData.descripcion)) {
+      next.descripcion = t("sede.form.validation.invalidChars");
     }
 
-    if (
-      Number(formData.deptoId) &&
-      (!selectedDepartamento ||
-        Number(selectedDepartamento.paisId) !== Number(formData.paisId))
-    ) {
-      e.deptoId = t("sede.form.validation.departmentMismatch");
-    }
-
-    // Área: numérica y no negativa
-    if (formData.area !== "") {
-      const n = Number(formData.area);
-      if (isNaN(n)) e.area = t("sede.form.validation.areaNumeric");
-      else if (n < 0) e.area = t("sede.form.validation.areaNonNegative");
-    }
-
-    // Geolocalización: solo números (ya limpiada en handleChange)
-    if (formData.geolocalizacion && !/^[0-9]+$/.test(formData.geolocalizacion)) {
-      e.geolocalizacion = t("sede.form.validation.geolocationNumeric");
-    }
-
-    // Coordenadas: formato numérico y rangos de lat/long
-    if (formData.coordenadas) {
-      const coords = parseCoordinates(formData.coordenadas);
-      if (!coords) {
-        e.coordenadas = t("sede.form.validation.coordinatesFormat");
-      } else {
-        const { lat, lon } = coords;
-        if (lat < -90 || lat > 90) {
-          e.coordenadas = t("sede.form.validation.latitudeRange");
-        } else if (lon < -180 || lon > 180) {
-          e.coordenadas = t("sede.form.validation.longitudeRange");
-        }
-      }
-    }
-
-    // COMUNA → OBLIGATORIA + SOLO 1–10
-    if (!formData.comuna) {
-      e.comuna = t("sede.form.validation.communeRequired");
-    } else if (formData.comuna < 1 || formData.comuna > 10) {
-      e.comuna = t("sede.form.validation.communeRange");
-    }
-
-    // Descripción: no solo números
-    if (formData.descripcion && /^\d+$/.test(formData.descripcion.trim())) {
-      e.descripcion = t("sede.form.validation.descriptionOnlyNumbers");
-    }
-
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    setErrors(next);
+    const count = Object.keys(next).length;
+    setServerError(count > 0 ? t("sede.form.validation.requiredBanner", { count }) : "");
+    return count === 0;
   };
 
   const handleSubmit = async () => {
     if (!validate()) return;
+    setSaving(true);
+    setServerError("");
 
     const payload = {
       grupoId: Number(formData.grupoId),
       tipoSedeId: Number(formData.tipoSedeId),
       nombre: formData.nombre.trim(),
       municipioId: Number(formData.municipioId),
-      geolocalizacion: formData.geolocalizacion?.trim() || null,
-      coordenadas: formData.coordenadas?.trim() || null,
+      direccion: formData.direccion.trim(),
+      geolocalizacion: formData.geolocalizacion || null,
+      coordenadas: formData.latitud !== "" ? `${formData.latitud}, ${formData.longitud}` : null,
       area: formData.area === "" ? null : Number(formData.area),
-      comuna: Number(formData.comuna),
-      descripcion: formData.descripcion?.trim() || null,
-      estadoId: Number(formData.estadoId),
+      comuna: formData.comuna || null,
+      descripcion: formData.descripcion.trim() || null,
+      estadoId: isEdit ? Number(formData.estadoId) : ESTADO_ACTIVO,
     };
 
     try {
-      if (formMode === "edit" && formData.id) {
-        await axios.put(
-          `/v1/sede/${formData.id}`,
-          { id: Number(formData.id), ...payload },
-          authHeaders
-        );
-        setMessage({
-          open: true,
-          severity: "success",
-          text: t("sede.messages.updateSuccess"),
-        });
+      if (isEdit && formData.id) {
+        await axios.put(`/v1/sede/${formData.id}`, { id: Number(formData.id), ...payload }, authHeaders);
       } else {
         await axios.post("/v1/sede", payload, authHeaders);
-        setMessage({
-          open: true,
-          severity: "success",
-          text: t("sede.messages.createSuccess"),
-        });
       }
+      setMessage({
+        open: true,
+        severity: "success",
+        text: t(isEdit ? "sede.messages.updateSuccess" : "sede.messages.createSuccess"),
+      });
       setOpen(false);
       reloadData();
-    } catch (err) {
-      const api = err.response?.data || {};
-      const txt =
-        api.message ||
-        api.error ||
-        (err.response?.status === 409
-          ? t("sede.messages.saveConflict")
-          : t("sede.messages.saveError"));
-      setMessage({ open: true, severity: "error", text: txt });
+    } catch (error) {
+      setErrors(resolveFieldErrors(error));
+      setServerError(resolveErrorText(error, t, "sede.messages.saveError"));
+    } finally {
+      setSaving(false);
     }
   };
 
+  const sectionTitleSx = {
+    fontSize: 12,
+    fontWeight: 600,
+    lineHeight: "16px",
+    letterSpacing: "0.04em",
+    textTransform: "uppercase",
+    color: theme.tokens.textSecondary,
+  };
+  const rowSx = { display: "grid", gap: 2, alignItems: "start" };
+
+  const renderSelect = (name, label, options, { required = false, disabled = false, helper, emptyLabel } = {}) => (
+    <FormControl fullWidth size="small" error={Boolean(errors[name])} disabled={disabled} required={required}>
+      <InputLabel id={`sede-${name}-label`}>{label}</InputLabel>
+      <Select labelId={`sede-${name}-label`} name={name} value={formData[name] ?? ""} label={label} onChange={handleChange}>
+        {emptyLabel ? <MenuItem value="">{emptyLabel}</MenuItem> : null}
+        {options.map((option) => (
+          <MenuItem key={option.id} value={option.id}>
+            {option.nombre}
+          </MenuItem>
+        ))}
+      </Select>
+      {errors[name] || helper ? <FormHelperText>{errors[name] || helper}</FormHelperText> : null}
+    </FormControl>
+  );
+
   return (
-    <Dialog
+    <FormModal
       open={open}
       onClose={() => setOpen(false)}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{ sx: dialogUi.paperSx }}
+      onSubmit={handleSubmit}
+      title={t(isEdit ? "sede.form.editTitle" : "sede.form.createTitle")}
+      saving={saving}
+      errorMessage={serverError}
+      maxWidth="md"
     >
-      <DialogTitle sx={dialogUi.titleSx}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: 1.5,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: dialogUi.darkGreen,
-                backgroundColor:
-                  theme.palette.mode === "dark" ? alpha("#2b6b60", 0.24) : "#dfeae6",
-              }}
-            >
-              <BusinessOutlinedIcon fontSize="small" />
-            </Box>
-            <Typography
-              variant="h5"
-              sx={{ fontSize: "1.15rem", fontWeight: 700, color: dialogUi.darkGreen }}
-            >
-              {formMode === "edit"
-                ? t("sede.form.editTitle")
-                : t("sede.form.createTitle")}
-            </Typography>
-          </Stack>
-          <IconButton
-            onClick={() => setOpen(false)}
-            size="small"
-            aria-label={t("common.actions.close")}
-            sx={{ color: dialogUi.darkGreen }}
-          >
-            <CloseIcon sx={{ color: dialogUi.darkGreen }} />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
+      <Typography sx={sectionTitleSx}>{t("sede.form.sections.data")}</Typography>
+      <TextField
+        name="nombre"
+        label={t("sede.form.fields.name")}
+        placeholder={t("sede.form.placeholders.name")}
+        value={formData.nombre}
+        onChange={handleChange}
+        required
+        autoFocus
+        fullWidth
+        size="small"
+        error={Boolean(errors.nombre)}
+        helperText={errors.nombre}
+        inputProps={{ maxLength: NOMBRE_MAX }}
+      />
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr" } }}>
+        {renderSelect("tipoSedeId", t("sede.form.fields.type"), tiposSede, { required: true })}
+        <TextField
+          name="area"
+          label={t("sede.form.fields.area")}
+          placeholder={t("sede.form.placeholders.area")}
+          value={formData.area}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.area)}
+          helperText={errors.area || t("sede.form.helpers.area")}
+          inputProps={{ inputMode: "decimal" }}
+        />
+      </Box>
+      {renderSelect("grupoId", t("sede.form.fields.group"), grupos, { required: true })}
 
-      <DialogContent sx={dialogUi.contentSx}>
-        <Card sx={dialogUi.formCardSx}>
-          <CardContent sx={{ p: { xs: 2.75, sm: 3.25 } }}>
-          {/* Nombre */}
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("sede.form.fields.name")}
-            name="nombre"
-            value={formData.nombre}
-            onChange={handleChange}
-            error={!!errors.nombre}
-            helperText={errors.nombre}
-          />
+      <Box>
+        <Typography sx={sectionTitleSx}>{t("sede.form.sections.location")}</Typography>
+        <Typography sx={{ fontSize: 12, lineHeight: "16px", color: theme.tokens.textSecondary, mt: 0.5 }}>
+          {t("sede.form.helpers.cascade")}
+        </Typography>
+      </Box>
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" } }}>
+        {renderSelect("paisId", t("sede.form.fields.country"), paisesOpts, { required: true })}
+        {renderSelect("deptoId", t("sede.form.fields.department"), departamentosOpts, {
+          required: true,
+          disabled: !formData.paisId,
+        })}
+        {renderSelect("municipioId", t("sede.form.fields.municipality"), municipiosOpts, {
+          required: true,
+          disabled: !formData.deptoId,
+          helper: !formData.deptoId ? t("sede.form.helpers.municipality") : undefined,
+        })}
+      </Box>
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr" } }}>
+        <TextField
+          name="direccion"
+          label={t("sede.form.fields.address")}
+          placeholder={t("sede.form.placeholders.address")}
+          value={formData.direccion}
+          onChange={handleChange}
+          required
+          fullWidth
+          size="small"
+          error={Boolean(errors.direccion)}
+          helperText={errors.direccion}
+          inputProps={{ maxLength: DIRECCION_MAX }}
+        />
+        {renderSelect(
+          "comuna",
+          t("sede.form.fields.commune"),
+          COMUNAS.map((comuna) => ({ id: comuna, nombre: comuna })),
+          { helper: t("sede.form.helpers.commune"), emptyLabel: t("sede.form.placeholders.commune") }
+        )}
+      </Box>
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr auto" } }}>
+        <TextField
+          name="latitud"
+          label={t("sede.form.fields.latitude")}
+          placeholder={t("sede.form.placeholders.latitude")}
+          value={formData.latitud}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.latitud)}
+          helperText={errors.latitud}
+          inputProps={{ inputMode: "decimal" }}
+        />
+        <TextField
+          name="longitud"
+          label={t("sede.form.fields.longitude")}
+          placeholder={t("sede.form.placeholders.longitude")}
+          value={formData.longitud}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.longitud)}
+          helperText={errors.longitud}
+          inputProps={{ inputMode: "decimal" }}
+        />
+        <Button variant="outlined" startIcon={<MyLocationOutlinedIcon />} onClick={handleUseLocation} disabled={locating}>
+          {t("sede.form.actions.useLocation")}
+        </Button>
+      </Box>
+      <Typography sx={{ fontSize: 12, lineHeight: "16px", color: theme.tokens.textSecondary, mt: -1 }}>
+        {t("sede.form.helpers.coordinates")}
+      </Typography>
 
-          <FormControl fullWidth margin="normal" error={!!errors.paisId}>
-            <InputLabel>{t("sede.form.fields.country")}</InputLabel>
-            <Select
-              name="paisId"
-              value={formData.paisId}
-              onChange={handleChange}
-              label={t("sede.form.fields.country")}
-            >
-              {paisesOpts.map((pais) => (
-                <MenuItem key={pais.id} value={pais.id}>
-                  {pais.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{errors.paisId}</FormHelperText>
-          </FormControl>
-
-          <FormControl
-            fullWidth
-            margin="normal"
-            error={!!errors.deptoId}
-            disabled={!formData.paisId}
-          >
-            <InputLabel>{t("sede.form.fields.department")}</InputLabel>
-            <Select
-              name="deptoId"
-              value={formData.deptoId}
-              onChange={handleChange}
-              label={t("sede.form.fields.department")}
-            >
-              {departamentosOpts.map((departamento) => (
-                <MenuItem key={departamento.id} value={departamento.id}>
-                  {departamento.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{errors.deptoId}</FormHelperText>
-          </FormControl>
-
-          {/* Grupo */}
-          <FormControl fullWidth margin="normal" error={!!errors.grupoId}>
-            <InputLabel>{t("sede.form.fields.group")}</InputLabel>
-            <Select
-              name="grupoId"
-              value={formData.grupoId}
-              onChange={handleChange}
-              label={t("sede.form.fields.group")}
-            >
-              {grupos.map((g) => (
-                <MenuItem key={g.id} value={g.id}>
-                  {g.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{errors.grupoId}</FormHelperText>
-          </FormControl>
-
-          {/* Tipo de sede */}
-          <FormControl fullWidth margin="normal" error={!!errors.tipoSedeId}>
-            <InputLabel>{t("sede.form.fields.type")}</InputLabel>
-            <Select
-              name="tipoSedeId"
-              value={formData.tipoSedeId}
-              onChange={handleChange}
-              label={t("sede.form.fields.type")}
-            >
-              {tiposSede.map((t) => (
-                <MenuItem key={t.id} value={t.id}>
-                  {t.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{errors.tipoSedeId}</FormHelperText>
-          </FormControl>
-
-          {/* Municipio */}
-          <FormControl
-            fullWidth
-            margin="normal"
-            error={!!errors.municipioId}
-            disabled={!formData.deptoId}
-          >
-            <InputLabel>{t("sede.form.fields.municipality")}</InputLabel>
-            <Select
-              name="municipioId"
-              value={formData.municipioId}
-              onChange={handleChange}
-              label={t("sede.form.fields.municipality")}
-            >
-              {municipiosOpts.map((m) => (
-                <MenuItem key={m.id} value={m.id}>
-                  {m.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{errors.municipioId}</FormHelperText>
-          </FormControl>
-
-          {/* Geolocalización */}
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("sede.form.fields.geolocation")}
-            name="geolocalizacion"
-            value={formData.geolocalizacion}
-            onChange={handleChange}
-            error={!!errors.geolocalizacion}
-            helperText={errors.geolocalizacion}
-          />
-
-          {/* Coordenadas */}
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("sede.form.fields.coordinates")}
-            name="coordenadas"
-            value={formData.coordenadas}
-            onChange={handleChange}
-            error={!!errors.coordenadas}
-            helperText={
-              errors.coordenadas ||
-              t("sede.form.helpers.coordinatesExample")
-            }
-          />
-
-          {/* Área */}
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("sede.form.fields.area")}
-            name="area"
-            value={formData.area}
-            onChange={handleChange}
-            error={!!errors.area}
-            helperText={errors.area}
-          />
-
-          {/* Comuna */}
-          <FormControl fullWidth margin="normal" error={!!errors.comuna}>
-            <InputLabel>{t("sede.form.fields.commune")}</InputLabel>
-            <Select
-              name="comuna"
-              value={formData.comuna}
-              onChange={handleChange}
-              label={t("sede.form.fields.commune")}
-            >
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((c) => (
-                <MenuItem key={c} value={c}>
-                  {c}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{errors.comuna}</FormHelperText>
-          </FormControl>
-
-          {/* Descripción */}
-          <TextField
-            fullWidth
-            margin="normal"
-            label={t("sede.form.fields.description")}
-            name="descripcion"
-            value={formData.descripcion}
-            onChange={handleChange}
-            error={!!errors.descripcion}
-            helperText={errors.descripcion}
-            multiline
-            minRows={2}
-          />
-
-          {/* Estado */}
-          <FormControl fullWidth margin="normal" error={!!errors.estadoId}>
-            <InputLabel>{t("sede.form.fields.status")}</InputLabel>
-            <Select
-              name="estadoId"
-              value={formData.estadoId}
-              onChange={handleChange}
-              label={t("sede.form.fields.status")}
-            >
-              <MenuItem value={1}>{t("common.labels.active")}</MenuItem>
-              <MenuItem value={2}>{t("common.labels.inactive")}</MenuItem>
-            </Select>
-            <FormHelperText>{errors.estadoId}</FormHelperText>
-          </FormControl>
-          </CardContent>
-        </Card>
-      </DialogContent>
-
-      <DialogActions sx={dialogUi.actionsSx}>
-        <Stack
-          direction="row"
-          spacing={1.5}
-          justifyContent="flex-end"
-          sx={{ width: "100%" }}
-        >
-          <Button onClick={() => setOpen(false)} sx={dialogUi.secondaryButtonSx}>
-            {t("common.actions.cancel")}
-          </Button>
-          <Button variant="contained" onClick={handleSubmit} sx={dialogUi.primaryButtonSx}>
-            {t("common.actions.save")}
-          </Button>
-        </Stack>
-      </DialogActions>
-    </Dialog>
+      <TextField
+        name="descripcion"
+        label={t("sede.form.fields.description")}
+        value={formData.descripcion}
+        onChange={handleChange}
+        fullWidth
+        multiline
+        minRows={3}
+        error={Boolean(errors.descripcion)}
+        inputProps={{ maxLength: DESCRIPCION_MAX }}
+        helperText={
+          <Box component="span" sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+            <span>{errors.descripcion || t("sede.form.helpers.optional")}</span>
+            <span>{`${formData.descripcion.length}/${DESCRIPCION_MAX}`}</span>
+          </Box>
+        }
+        FormHelperTextProps={{ sx: { mx: 0 } }}
+      />
+    </FormModal>
   );
 }
 
 SedeForm.propTypes = {
   open: PropTypes.bool,
   setOpen: PropTypes.func,
-  formMode: PropTypes.string,
+  formMode: PropTypes.oneOf(["create", "edit"]),
   selectedRow: PropTypes.object,
-  initialPaisId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  initialDeptoId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  initialMunicipioId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   grupos: PropTypes.array,
   tiposSede: PropTypes.array,
   reloadData: PropTypes.func,

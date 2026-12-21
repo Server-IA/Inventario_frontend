@@ -16,6 +16,9 @@
  |            |         |                      | búsqueda reutilizables.     |
  | 2026-09-21 | 0.4.0   | Cesar Medina         | Permite personalizar el     |
  |            |         |                      | estilo visual del modal.    |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Diseño de Figma por grupos, |
+ |            |         |                      | borrador hasta aplicar y    |
+ |            |         |                      | campo segmentado.           |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -39,24 +42,45 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import CloseIcon from "@mui/icons-material/Close";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import FilterAltOffOutlinedIcon from "@mui/icons-material/FilterAltOffOutlined";
 import SearchableSelect from "./SearchableSelect.jsx";
+import SegmentedControl from "./SegmentedControl.jsx";
+
+/**
+ * Valores vacíos de todos los campos, usados por Limpiar en el modo por grupos.
+ * @param {Array<Object>} fields Campos del modal.
+ * @returns {Object}
+ */
+const buildEmptyValues = (fields) =>
+  fields.reduce((acc, field) => ({ ...acc, [field.name]: field.emptyValue ?? "" }), {});
 
 /**
  * Modal genérico de filtros con limpieza automática de campos dependientes.
- * Soporta selects estándar, texto libre y selects con búsqueda local.
+ * Soporta selects estándar, texto libre, selects con búsqueda local y campo segmentado.
+ *
+ * Con `sections` usa el diseño de Figma: grupos con título, descripción bajo el título,
+ * y los cambios quedan en un borrador que solo se entrega con `onApply(borrador)`.
+ * Sin `sections` conserva el comportamiento anterior.
+ *
  * @param {Array} fields -> { name, label, labelKey, type, placeholder,
  * placeholderKey, getOptions, options, dependsOn, disabled, clearChildren,
- * fullRow }
+ * fullRow, section, emptyValue }
+ * @param {Array} [sections] -> { id, labelKey, helperKey, columns }
+ * @param {string} [descriptionKey] Clave i18n del texto bajo el título.
  */
 export default function CrudFilterModal({
   open,
   onClose,
   title,
   titleKey,
+  descriptionKey,
+  sections,
   fields = [],
-  values = {},
+  values,
   onChange,
   onApply,
   onClear,
@@ -75,11 +99,30 @@ export default function CrudFilterModal({
   closeButtonSx = {},
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const [options, setOptions] = useState({});
+  const isSections = Array.isArray(sections) && sections.length > 0;
+  const [draft, setDraft] = useState(values);
+  const formValues = isSections ? draft : values;
   const resolvedTitle = titleKey ? t(titleKey) : title;
+
+  useEffect(() => {
+    if (open && isSections) setDraft(values);
+  }, [open]);
 
   const handleFieldChange = (fieldName, value) => {
     const field = fields.find((fieldItem) => fieldItem.name === fieldName);
+
+    if (isSections) {
+      setDraft((current) => {
+        const next = { ...current, [fieldName]: value };
+        (field?.clearChildren ?? []).forEach((childName) => {
+          next[childName] = "";
+        });
+        return next;
+      });
+      return;
+    }
 
     onChange?.({ name: fieldName, value });
 
@@ -100,13 +143,13 @@ export default function CrudFilterModal({
         if (!field.getOptions) continue;
 
         try {
-          const fieldOptions = await field.getOptions(values);
+          const fieldOptions = await field.getOptions(formValues);
           if (!active) return;
 
           const safeOptions = Array.isArray(fieldOptions) ? fieldOptions : [];
           setOptions((previous) => ({ ...previous, [field.name]: safeOptions }));
 
-          if (safeOptions.length === 1 && !values[field.name] && !field.disabled?.(values)) {
+          if (safeOptions.length === 1 && !formValues[field.name] && !field.disabled?.(formValues)) {
             handleFieldChange(field.name, safeOptions[0].value ?? safeOptions[0].id);
           }
         } catch {
@@ -121,11 +164,178 @@ export default function CrudFilterModal({
     return () => {
       active = false;
     };
-  }, [fields, open, values]);
+  }, [fields, open, formValues]);
 
   useEffect(() => {
     if (!open) setOptions({});
   }, [open]);
+
+  const renderField = (field) => {
+    const isDisabled = Boolean(field.disabled?.(formValues));
+    const gridSx = field.fullRow ? { gridColumn: "1 / -1" } : {};
+    const fieldLabel = field.labelKey ? t(field.labelKey) : field.label;
+    const placeholder = field.placeholderKey ? t(field.placeholderKey) : field.placeholder || "";
+    const fieldOptions = field.options || options[field.name] || [];
+    const allLabel = field.allLabelKey ? t(field.allLabelKey) : t("common.labels.all", "Todos");
+
+    if (field.type === "segmented") {
+      return (
+        <Box key={field.name} sx={gridSx}>
+          <SegmentedControl
+            value={String(formValues[field.name] ?? "")}
+            onChange={(value) => handleFieldChange(field.name, value)}
+            ariaLabel={fieldLabel}
+            options={fieldOptions.map((option) => ({ value: String(option.value), label: option.label }))}
+          />
+        </Box>
+      );
+    }
+
+    if (field.type === "text" || field.type === "date") {
+      return (
+        <Box key={field.name} sx={gridSx}>
+          <TextField
+            fullWidth
+            size="small"
+            id={`${field.name}-filter-input`}
+            label={fieldLabel}
+            placeholder={placeholder}
+            type={field.type === "date" ? "date" : "text"}
+            value={formValues[field.name] || ""}
+            disabled={isDisabled}
+            onChange={(event) => handleFieldChange(field.name, event.target.value)}
+            InputLabelProps={{ shrink: true }}
+          />
+        </Box>
+      );
+    }
+
+    if (field.type === "searchableSelect") {
+      return (
+        <Box key={field.name} sx={gridSx}>
+          <SearchableSelect
+            fullWidth
+            size="small"
+            name={field.name}
+            label={fieldLabel}
+            placeholder={placeholder || t("common.actions.search", "Buscar...")}
+            emptyOptionLabel={allLabel}
+            noOptionsText={t("common.labels.noOptions", "Sin resultados")}
+            value={formValues[field.name] || ""}
+            disabled={isDisabled}
+            options={fieldOptions}
+            onChange={(event) => handleFieldChange(field.name, event.target.value)}
+            InputLabelProps={{ shrink: true }}
+          />
+        </Box>
+      );
+    }
+
+    return (
+      <Box key={field.name} sx={gridSx}>
+        <FormControl fullWidth size="small" disabled={isDisabled}>
+          <InputLabel id={`${field.name}-filter-label`} shrink={isSections ? true : undefined}>
+            {fieldLabel}
+          </InputLabel>
+          <Select
+            labelId={`${field.name}-filter-label`}
+            label={fieldLabel}
+            value={formValues[field.name] || ""}
+            displayEmpty={isSections}
+            notched={isSections ? true : undefined}
+            onChange={(event) => handleFieldChange(field.name, event.target.value)}
+          >
+            <MenuItem value="">{allLabel}</MenuItem>
+            {fieldOptions.map((option) => (
+              <MenuItem key={option.value ?? option.id} value={option.value ?? option.id}>
+                {option.label ?? option.nombre ?? option.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Box>
+    );
+  };
+
+  if (isSections) {
+    const tk = theme.tokens;
+    const sectionTitleSx = {
+      fontSize: 12,
+      fontWeight: 600,
+      lineHeight: "16px",
+      letterSpacing: "0.04em",
+      textTransform: "uppercase",
+      color: tk.textMuted,
+    };
+    const helperSx = { fontSize: 12, lineHeight: "16px", color: tk.textSecondary };
+
+    return (
+      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+        <DialogTitle component="div">
+          <Stack direction="row" alignItems="flex-start" spacing={2}>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography component="h2" sx={{ font: "inherit", color: "inherit" }}>
+                {resolvedTitle}
+              </Typography>
+              {descriptionKey ? (
+                <Typography sx={{ mt: 0.5, fontSize: 13, lineHeight: "18px", color: tk.textSecondary }}>
+                  {t(descriptionKey)}
+                </Typography>
+              ) : null}
+            </Box>
+            <IconButton
+              onClick={onClose}
+              aria-label={t("common.actions.close")}
+              sx={{ width: 40, height: 40, mt: -1, mr: -1, color: tk.textSecondary }}
+            >
+              <CloseIcon sx={{ fontSize: 20 }} />
+            </IconButton>
+          </Stack>
+        </DialogTitle>
+
+        <DialogContent>
+          <Stack spacing={2.5}>
+            {sections.map((section) => {
+              const sectionFields = fields.filter((field) => field.section === section.id);
+              if (sectionFields.length === 0) return null;
+              return (
+                <Stack key={section.id} spacing={1.5}>
+                  <Typography sx={sectionTitleSx}>{t(section.labelKey)}</Typography>
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: { xs: "1fr", sm: `repeat(${section.columns ?? 1}, 1fr)` },
+                      gap: 1.25,
+                    }}
+                  >
+                    {sectionFields.map(renderField)}
+                  </Box>
+                  {section.helperKey ? <Typography sx={helperSx}>{t(section.helperKey)}</Typography> : null}
+                </Stack>
+              );
+            })}
+            <Stack direction="row" spacing={1} alignItems="center">
+              <InfoOutlinedIcon sx={{ fontSize: 16, color: tk.statusInfoSolid }} />
+              <Typography sx={helperSx}>{t("common.filters.draftNote")}</Typography>
+            </Stack>
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <Button variant="text" startIcon={<FilterAltOffOutlinedIcon />} onClick={() => setDraft(buildEmptyValues(fields))}>
+            {t("common.actions.clear", "Limpiar")}
+          </Button>
+          <Box sx={{ flex: 1 }} />
+          <Button variant="outlined" onClick={onClose}>
+            {t("common.actions.cancel", "Cancelar")}
+          </Button>
+          <Button variant="contained" onClick={() => onApply(draft)}>
+            {t("common.filters.apply")}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog
@@ -182,76 +392,7 @@ export default function CrudFilterModal({
                   ...bodySx,
                 }}
               >
-                {fields.map((field) => {
-                  const isDisabled = Boolean(field.disabled?.(values));
-                  const gridSx = field.fullRow ? { gridColumn: "1 / -1" } : {};
-                  const fieldLabel = field.labelKey ? t(field.labelKey) : field.label;
-                  const placeholder = field.placeholderKey
-                    ? t(field.placeholderKey)
-                    : field.placeholder || "";
-                  const fieldOptions = field.options || options[field.name] || [];
-
-                  if (field.type === "text" || field.type === "date") {
-                    return (
-                      <Box key={field.name} sx={gridSx}>
-                        <TextField
-                          fullWidth
-                          size="small"
-                          id={`${field.name}-filter-input`}
-                          label={fieldLabel}
-                          placeholder={placeholder}
-                          type={field.type === "date" ? "date" : "text"}
-                          value={values[field.name] || ""}
-                          disabled={isDisabled}
-                          onChange={(event) => handleFieldChange(field.name, event.target.value)}
-                          InputLabelProps={{ shrink: true }}
-                        />
-                      </Box>
-                    );
-                  }
-
-                  if (field.type === "searchableSelect") {
-                    return (
-                      <Box key={field.name} sx={gridSx}>
-                        <SearchableSelect
-                          fullWidth
-                          size="small"
-                          name={field.name}
-                          label={fieldLabel}
-                          placeholder={placeholder || t("common.actions.search", "Buscar...")}
-                          emptyOptionLabel={t("common.labels.all", "Todos")}
-                          noOptionsText={t("common.labels.noOptions", "Sin resultados")}
-                          value={values[field.name] || ""}
-                          disabled={isDisabled}
-                          options={fieldOptions}
-                          onChange={(event) => handleFieldChange(field.name, event.target.value)}
-                          InputLabelProps={{ shrink: true }}
-                        />
-                      </Box>
-                    );
-                  }
-
-                  return (
-                    <Box key={field.name} sx={gridSx}>
-                      <FormControl fullWidth size="small" disabled={isDisabled}>
-                        <InputLabel id={`${field.name}-filter-label`}>{fieldLabel}</InputLabel>
-                        <Select
-                          labelId={`${field.name}-filter-label`}
-                          label={fieldLabel}
-                          value={values[field.name] || ""}
-                          onChange={(event) => handleFieldChange(field.name, event.target.value)}
-                        >
-                          <MenuItem value="">{t("common.labels.all", "Todos")}</MenuItem>
-                          {fieldOptions.map((option) => (
-                            <MenuItem key={option.value ?? option.id} value={option.value ?? option.id}>
-                              {option.label ?? option.nombre ?? option.name}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </Box>
-                  );
-                })}
+                {fields.map(renderField)}
               </Box>
             </CardContent>
           </Card>
@@ -288,26 +429,38 @@ CrudFilterModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   title: PropTypes.string,
   titleKey: PropTypes.string,
+  descriptionKey: PropTypes.string,
+  sections: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      labelKey: PropTypes.string.isRequired,
+      helperKey: PropTypes.string,
+      columns: PropTypes.number,
+    })
+  ),
   fields: PropTypes.arrayOf(
     PropTypes.shape({
       name: PropTypes.string.isRequired,
       label: PropTypes.string,
       labelKey: PropTypes.string,
-      type: PropTypes.oneOf(["select", "text", "searchableSelect"]),
+      type: PropTypes.oneOf(["select", "text", "date", "searchableSelect", "segmented"]),
       placeholder: PropTypes.string,
       placeholderKey: PropTypes.string,
+      allLabelKey: PropTypes.string,
       getOptions: PropTypes.func,
       options: PropTypes.array,
       dependsOn: PropTypes.array,
       disabled: PropTypes.func,
       clearChildren: PropTypes.array,
       fullRow: PropTypes.bool,
+      section: PropTypes.string,
+      emptyValue: PropTypes.string,
     })
   ).isRequired,
   values: PropTypes.object.isRequired,
-  onChange: PropTypes.func.isRequired,
+  onChange: PropTypes.func,
   onApply: PropTypes.func.isRequired,
-  onClear: PropTypes.func.isRequired,
+  onClear: PropTypes.func,
   dialogMaxWidth: PropTypes.oneOfType([PropTypes.string, PropTypes.oneOf([false])]),
   contentMaxWidth: PropTypes.number,
   titleIcon: PropTypes.node,

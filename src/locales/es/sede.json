@@ -1,10 +1,22 @@
 {
-  "title": "Gestión de Sedes",
+  "title": "Gestión de sedes",
   "filters": {
-    "title": "Filtros de Sede",
+    "title": "Filtrar sedes",
     "country": "País",
     "department": "Departamento",
-    "municipality": "Municipio"
+    "municipality": "Municipio",
+    "type": "Tipo de sede",
+    "status": "Estado",
+    "description": "Elige uno o varios criterios.",
+    "allTypes": "Todos los tipos",
+    "sections": {
+      "location": "Ubicación",
+      "classification": "Clasificación",
+      "status": "Estado"
+    },
+    "helpers": {
+      "location": "Elige en orden. Si cambias el departamento se vacía el municipio."
+    }
   },
   "columns": {
     "id": "ID",
@@ -19,7 +31,10 @@
     "area": "Área",
     "commune": "Comuna",
     "description": "Descripción",
-    "status": "Estado"
+    "status": "Estado",
+    "sede": "Sede",
+    "location": "Ubicación",
+    "areaValue": "{{value}} m²"
   },
   "messages": {
     "loadError": "Error al cargar sedes.",
@@ -27,14 +42,16 @@
     "confirmDelete": "¿Eliminar la sede \"{{name}}\"?",
     "deleteSuccess": "Sede eliminada correctamente.",
     "deleteError": "Error al eliminar sede.",
-    "createSuccess": "Sede creada correctamente.",
-    "updateSuccess": "Sede actualizada correctamente.",
-    "saveError": "Error al guardar sede.",
-    "saveConflict": "Datos duplicados o restricción en base de datos."
+    "createSuccess": "Sede creada.",
+    "updateSuccess": "Sede actualizada.",
+    "saveError": "No se pudo guardar la sede.",
+    "saveConflict": "Datos duplicados o restricción en base de datos.",
+    "inactivated": "Se inactivó la sede «{{name}}».",
+    "activated": "Se activó la sede «{{name}}»."
   },
   "form": {
-    "createTitle": "Nueva Sede",
-    "editTitle": "Editar Sede",
+    "createTitle": "Agregar sede",
+    "editTitle": "Editar sede",
     "fields": {
       "name": "Nombre",
       "country": "País",
@@ -44,22 +61,31 @@
       "type": "Tipo de sede",
       "geolocation": "Geolocalización",
       "coordinates": "Coordenadas (lat, lon)",
-      "area": "Área",
+      "area": "Área (m²)",
       "commune": "Comuna",
       "description": "Descripción",
-      "status": "Estado"
+      "status": "Estado",
+      "address": "Dirección",
+      "latitude": "Latitud",
+      "longitude": "Longitud"
     },
     "helpers": {
-      "coordinatesExample": "Ejemplo: 2.927, -75.281 (latitud, longitud)"
+      "coordinatesExample": "Ejemplo: 2.927, -75.281 (latitud, longitud)",
+      "area": "En metros cuadrados, mayor que 0",
+      "cascade": "Elige en orden: al cambiar el país se vacían departamento y municipio.",
+      "municipality": "Elige primero el departamento",
+      "commune": "Solo para sedes urbanas",
+      "coordinates": "Coordenadas en grados decimales (latitud, longitud). Ej.: 2.9386, -75.2905",
+      "optional": "Opcional"
     },
     "validation": {
-      "nameRequired": "El nombre es obligatorio.",
+      "nameRequired": "Escribe el nombre de la sede.",
       "nameOnlyNumbers": "El nombre no puede ser solo números.",
-      "groupRequired": "Debe seleccionar un grupo.",
-      "typeRequired": "Debe seleccionar un tipo de sede.",
-      "countryRequired": "Debe seleccionar un país.",
-      "departmentRequired": "Debe seleccionar un departamento.",
-      "municipalityRequired": "Debe seleccionar un municipio.",
+      "groupRequired": "Elige el grupo.",
+      "typeRequired": "Elige el tipo de sede.",
+      "countryRequired": "Elige el país.",
+      "departmentRequired": "Elige el departamento.",
+      "municipalityRequired": "Elige el municipio.",
       "departmentMismatch": "El departamento no pertenece al país seleccionado.",
       "municipalityMismatch": "El municipio no pertenece al departamento seleccionado.",
       "areaNumeric": "El área debe ser numérica.",
@@ -70,7 +96,31 @@
       "longitudeRange": "La longitud debe estar entre -180° y 180°.",
       "communeRequired": "Debe seleccionar la comuna.",
       "communeRange": "La comuna debe estar entre 1 y 10.",
-      "descriptionOnlyNumbers": "La descripción no puede ser solo números."
+      "descriptionOnlyNumbers": "La descripción no puede ser solo números.",
+      "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+      "areaPositive": "El área debe ser mayor que 0.",
+      "addressRequired": "Escribe la dirección.",
+      "addressMax": "La dirección no debe superar los {{max}} caracteres.",
+      "coordinatesBoth": "Escribe la latitud y la longitud, o deja las dos vacías.",
+      "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+      "invalidChars": "El texto tiene caracteres no permitidos.",
+      "requiredBanner": "Debe completar todos los campos requeridos. Revisa los {{count}} campos marcados en rojo.",
+      "locationUnavailable": "No se pudo obtener tu ubicación. Escribe las coordenadas a mano."
+    },
+    "sections": {
+      "data": "Datos de la sede",
+      "location": "Ubicación geográfica"
+    },
+    "placeholders": {
+      "name": "Ej.: Granja Experimental",
+      "area": "Ej.: 1200",
+      "address": "Ej.: Km 12 vía Neiva–Palermo",
+      "commune": "Ninguna",
+      "latitude": "Ej.: 2.9386",
+      "longitude": "Ej.: -75.2905"
+    },
+    "actions": {
+      "useLocation": "Usar mi ubicación"
     }
   },
   "catalogs": {
@@ -79,5 +129,33 @@
     "municipality": "municipios",
     "group": "grupos",
     "type": "tipos de sede"
+  },
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "locations": "Ubicaciones",
+    "current": "Sedes"
+  },
+  "actions": {
+    "add": "Agregar sede",
+    "tiposSede": "Tipos de sede"
+  },
+  "pagination": {
+    "rowsLabel": "sedes"
+  },
+  "empty": {
+    "noData": "Aún no hay sedes",
+    "noResults": "Ninguna sede coincide con los filtros aplicados",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar la lista de sedes."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar la sede «{{name}}»?",
+      "description": "Dejará de aparecer al crear bloques y espacios. Sus bloques siguen activos y su inventario no cambia."
+    },
+    "activate": {
+      "title": "¿Activar la sede «{{name}}»?",
+      "description": "Volverá a aparecer al crear bloques y espacios."
+    }
   }
 }

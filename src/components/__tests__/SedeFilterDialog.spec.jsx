@@ -2,7 +2,9 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
+import { MemoryRouter } from "react-router-dom";
+import { buildTheme } from "@/theme/ThemeToggleProvider.jsx";
 import axios from "@/lib/http.js";
 
 vi.mock("@/lib/http.js", () => ({
@@ -35,7 +37,7 @@ vi.mock("@/features/sede/SedeGrid.jsx", () => ({ default: () => null }));
 
 import Sede from "@/features/sede/Sede.jsx";
 
-const theme = createTheme({ palette: { mode: "light" } });
+const theme = buildTheme("light");
 
 describe("Sede - modal de filtros", () => {
   beforeEach(() => {
@@ -47,9 +49,11 @@ describe("Sede - modal de filtros", () => {
     const user = userEvent.setup();
 
     render(
-      <ThemeProvider theme={theme}>
-        <Sede />
-      </ThemeProvider>
+      <MemoryRouter>
+        <ThemeProvider theme={theme}>
+          <Sede />
+        </ThemeProvider>
+      </MemoryRouter>
     );
 
     await waitFor(() => {
