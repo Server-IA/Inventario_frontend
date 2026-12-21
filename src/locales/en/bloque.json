@@ -1,0 +1,121 @@
+{
+  "title": "Block management",
+  "breadcrumbs": {
+    "section": "Settings",
+    "locations": "Locations",
+    "current": "Blocks"
+  },
+  "actions": {
+    "add": "Add block",
+    "tiposBloque": "Block types"
+  },
+  "filters": {
+    "title": "Filter blocks",
+    "description": "Choose one or more criteria.",
+    "sede": "Site",
+    "allSedes": "All sites",
+    "type": "Block type",
+    "allTypes": "All types",
+    "country": "Country",
+    "department": "Department",
+    "municipality": "Municipality",
+    "status": "Status",
+    "sections": {
+      "location": "Location",
+      "geography": "Geography (optional)",
+      "status": "Status"
+    },
+    "helpers": {
+      "location": "Start with the site; changing it clears the levels below.",
+      "geography": "Use it to narrow the sites if you do not remember the name."
+    }
+  },
+  "columns": {
+    "bloque": "Block",
+    "sede": "Site",
+    "type": "Block type",
+    "address": "Address",
+    "floors": "Floors",
+    "coordinates": "Coordinates",
+    "id": "ID",
+    "status": "Status"
+  },
+  "pagination": {
+    "rowsLabel": "blocks"
+  },
+  "empty": {
+    "noData": "There are no blocks yet",
+    "noResults": "No block matches the applied filters",
+    "clearFilters": "Clear filters",
+    "loadError": "The block list could not be loaded."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Inactivate the block “{{name}}”?",
+      "description": "It will no longer appear when creating spaces. Its spaces stay active and you can activate it again at any time."
+    },
+    "activate": {
+      "title": "Activate the block “{{name}}”?",
+      "description": "It will appear again when creating spaces."
+    }
+  },
+  "messages": {
+    "loadError": "The block information could not be loaded.",
+    "catalogLoadWarning": "Not all sites or block types could be loaded.",
+    "createSuccess": "Block created.",
+    "updateSuccess": "Block updated.",
+    "saveError": "The block could not be saved.",
+    "inactivated": "The block “{{name}}” was inactivated.",
+    "activated": "The block “{{name}}” was activated."
+  },
+  "form": {
+    "createTitle": "Add block",
+    "editTitle": "Edit block",
+    "sections": {
+      "where": "Where is it?",
+      "data": "Block details"
+    },
+    "fields": {
+      "sede": "Site",
+      "name": "Name",
+      "type": "Block type",
+      "floors": "Floors",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "description": "Description"
+    },
+    "placeholders": {
+      "sede": "Search site...",
+      "name": "E.g.: Shed 2",
+      "address": "E.g.: Km 12 Neiva–Palermo road",
+      "latitude": "E.g.: 2.9386",
+      "longitude": "E.g.: -75.2905"
+    },
+    "helpers": {
+      "where": "Start with the site. Each option shows where it belongs.",
+      "noSedes": "No site matches",
+      "floors": "Levels",
+      "coordinates": "Coordinates in decimal degrees (latitude, longitude). E.g.: 2.9386, -75.2905",
+      "optional": "Optional"
+    },
+    "actions": {
+      "useLocation": "Use my location"
+    },
+    "validation": {
+      "sedeRequired": "Choose the site.",
+      "nameRequired": "Enter the block name.",
+      "nameMax": "The name must not exceed {{max}} characters.",
+      "typeRequired": "Choose a block type.",
+      "floorsMin": "Enter 1 or more floors.",
+      "addressMax": "The address must not exceed {{max}} characters.",
+      "coordinatesBoth": "Enter both latitude and longitude, or leave both empty.",
+      "latitudeRange": "Latitude must be between -90° and 90°.",
+      "longitudeRange": "Longitude must be between -180° and 180°.",
+      "descriptionMax": "The description must not exceed {{max}} characters.",
+      "invalidChars": "The text contains characters that are not allowed.",
+      "requiredBanner": "Please complete all required fields. Check the {{count}} fields marked in red.",
+      "locationUnavailable": "Your location could not be obtained. Enter the coordinates manually."
+    }
+  }
+}
