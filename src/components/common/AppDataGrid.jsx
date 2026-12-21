@@ -11,6 +11,7 @@ CONTROL DE CAMBIOS
 | 2026-10-06 | 0.4.0   | Jeisson Sanchez      | [Issue #320] Limpieza de ESLint: retirar supresión global y corregir variables/slots sin uso. |
 | 2026-10-23 | 0.4.1   | Oscar Julian Andrade | Propagar pageSize y size al cambiar filas por página en paginación server-side (HU-044.4). |
 | 2026-12-20 | 0.4.0   | Laura Nossa          | Tabla de Figma: tokens, StatusBadge y columna title. |
+| 2026-12-20 | 0.4.0   | Laura Nossa          | Alto de fila automático y colores al cambiar de modo. |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -49,7 +50,7 @@ const loadStoredVisibilityModel = (storageKey) => {
  * `headerKey`, mientras la grilla resuelve formato, alineación y render visual
  * consistente para tipos como `number`, `date`, `boolean`, `status`, `title` y `actions`.
  * La columna `title` muestra un ícono, el nombre y una segunda línea opcional
- * (`icon`, `secondaryField` o `getSecondary`).
+ * (`icon`, `secondaryField` o `getSecondary`); con `wrapSecondary` esa línea se muestra completa.
  *
  * @param {Object} props Propiedades del componente.
  * @param {Array<Object>} [props.rows=[]] Filas a renderizar.
@@ -80,6 +81,7 @@ const loadStoredVisibilityModel = (storageKey) => {
  * @param {function} [props.onEscape] Callback ejecutado al presionar Escape.
  * @param {string} [props.rowsLabel] Nombre de los registros para el rango de la paginación, ya traducido.
  * @param {number} [props.rowHeight=64] Alto de cada fila.
+ * @param {boolean} [props.autoRowHeight=false] La fila crece para mostrar el texto completo; 64 px como mínimo.
  * @param {number} [props.columnHeaderHeight=44] Alto del encabezado.
  * @returns {JSX.Element}
  */
@@ -117,6 +119,7 @@ export default function AppDataGrid({
   rowsLabel,
   rowHeight = 64,
   columnHeaderHeight = 44,
+  autoRowHeight = false,
 }) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -242,7 +245,7 @@ export default function AppDataGrid({
             {params.value}
           </Typography>
           {secondary ? (
-            <Typography noWrap sx={{ fontSize: 12, lineHeight: "16px", color: tk.textSecondary }}>
+            <Typography noWrap={!column.wrapSecondary} sx={{ fontSize: 12, lineHeight: "16px", color: tk.textSecondary }}>
               {secondary}
             </Typography>
           ) : null}
@@ -354,7 +357,7 @@ export default function AppDataGrid({
 
         return baseColumn;
       }),
-    [columns, i18n.language, t]
+    [columns, i18n.language, t, tk]
   );
 
   const Toolbar = quickFilter
@@ -388,6 +391,7 @@ export default function AppDataGrid({
       px: 2,
       display: "flex",
       alignItems: "center",
+      ...(autoRowHeight ? { py: 1.5, minHeight: `${rowHeight}px` } : {}),
     },
     "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
       outline: "none",
@@ -502,6 +506,7 @@ export default function AppDataGrid({
         loading={loading}
         autoHeight={autoHeight}
         rowHeight={rowHeight}
+        getRowHeight={autoRowHeight ? () => "auto" : undefined}
         columnHeaderHeight={columnHeaderHeight}
         pageSizeOptions={pageSizeOptions}
         hideFooterSelectedRowCount={hideFooterSelectedRowCount}
@@ -592,5 +597,6 @@ AppDataGrid.propTypes = {
   hideFooterSelectedRowCount: PropTypes.bool,
   rowsLabel: PropTypes.string,
   rowHeight: PropTypes.number,
+  autoRowHeight: PropTypes.bool,
   columnHeaderHeight: PropTypes.number,
 };
