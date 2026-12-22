@@ -1,13 +1,27 @@
 {
-  "title": "Warehouse Management",
+  "title": "Warehouse management",
   "filters": {
-    "title": "Warehouse Filters",
+    "title": "Filter warehouses",
     "country": "Country",
     "department": "Department",
     "municipality": "Municipality",
-    "headquarters": "Headquarters",
-    "block": "Block",
-    "space": "Space"
+    "headquarters": "Site",
+    "block": "Building",
+    "space": "Space",
+    "description": "Choose one or more criteria.",
+    "allSedes": "All sites",
+    "allBloques": "All buildings on this site",
+    "allEspacios": "All spaces in this building",
+    "status": "Status",
+    "sections": {
+      "location": "Location",
+      "geography": "Geography (optional): Country, Department, Municipality",
+      "status": "Status"
+    },
+    "helpers": {
+      "location": "Start with the site; building and space unlock in order.",
+      "geography": "Open it if you don't remember the site; it narrows the site list."
+    }
   },
   "columns": {
     "id": "ID",
@@ -17,20 +31,24 @@
     "address": "Address",
     "geolocation": "Geolocation",
     "coordinates": "Coordinates",
-    "status": "Status"
+    "status": "Status",
+    "almacen": "Warehouse"
   },
   "messages": {
-    "loadError": "Error loading warehouses.",
+    "loadError": "Warehouse information could not be loaded.",
     "confirmDelete": "Delete warehouse \"{{name}}\"?",
     "deleteSuccess": "Warehouse deleted successfully.",
     "deleteError": "Error deleting warehouse.",
-    "createSuccess": "Warehouse created successfully.",
-    "updateSuccess": "Warehouse updated successfully.",
-    "saveError": "Error saving warehouse."
+    "createSuccess": "Warehouse created.",
+    "updateSuccess": "Warehouse updated.",
+    "saveError": "The warehouse could not be saved.",
+    "catalogLoadWarning": "Not all sites, buildings or spaces could be loaded.",
+    "inactivated": "Warehouse «{{name}}» was deactivated.",
+    "activated": "Warehouse «{{name}}» was activated."
   },
   "form": {
-    "createTitle": "New Warehouse",
-    "editTitle": "Edit Warehouse",
+    "createTitle": "Add warehouse",
+    "editTitle": "Edit warehouse",
     "fields": {
       "space": "Space",
       "name": "Name",
@@ -38,10 +56,14 @@
       "address": "Address",
       "geolocation": "Geolocation",
       "coordinates": "Coordinates",
-      "status": "Status"
+      "status": "Status",
+      "sede": "Site",
+      "bloque": "Building",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
     },
     "validation": {
-      "nameRequired": "Name is required.",
+      "nameRequired": "Enter the warehouse name.",
       "nameInvalid": "Name contains invalid characters.",
       "descriptionRequired": "Description is required.",
       "descriptionInvalid": "Description contains invalid characters.",
@@ -52,7 +74,71 @@
       "coordinatesRequired": "Coordinates are required.",
       "coordinatesInvalid": "Coordinates contain invalid characters.",
       "statusInvalid": "You must select a valid status.",
-      "spaceRequired": "You must select a space."
+      "spaceRequired": "You must select a space.",
+      "sedeRequired": "Choose the site.",
+      "bloqueRequired": "Choose the building.",
+      "espacioRequired": "Choose the space.",
+      "nameMax": "The name must not exceed {{max}} characters.",
+      "addressMax": "The address must not exceed {{max}} characters.",
+      "coordinatesBoth": "Enter both latitude and longitude, or leave both empty.",
+      "latitudeRange": "Latitude must be between -90° and 90°.",
+      "longitudeRange": "Longitude must be between -180° and 180°.",
+      "descriptionMax": "The description must not exceed {{max}} characters.",
+      "invalidChars": "The text has characters that are not allowed.",
+      "requiredBanner": "Complete all required fields. Check the {{count}} fields marked in red.",
+      "locationUnavailable": "Your location could not be read. Type the coordinates by hand."
+    },
+    "sections": {
+      "where": "Where is it?",
+      "data": "Warehouse details",
+      "location": "Location (optional)"
+    },
+    "placeholders": {
+      "sede": "Search site...",
+      "name": "E.g. Seed warehouse",
+      "address": "E.g. Stable, side door",
+      "latitude": "E.g. 2.9386",
+      "longitude": "E.g. -75.2905",
+      "espacio": "Choose a space"
+    },
+    "helpers": {
+      "where": "Site → Building → Space. Changing a level clears the ones below.",
+      "noSedes": "No site matches",
+      "bloque": "Choose the site first",
+      "space": "Choose the building first",
+      "name": "Letters and numbers are allowed",
+      "location": "Helps find the warehouse on site.",
+      "coordinates": "Decimal degrees (latitude, longitude). E.g. 2.9386, -75.2905",
+      "optional": "Optional"
+    },
+    "actions": {
+      "useLocation": "Use my location"
+    }
+  },
+  "breadcrumbs": {
+    "section": "Inventory",
+    "current": "Warehouses"
+  },
+  "actions": {
+    "add": "Add warehouse"
+  },
+  "pagination": {
+    "rowsLabel": "warehouses"
+  },
+  "empty": {
+    "noData": "No warehouses yet",
+    "noResults": "No warehouse matches the applied filters",
+    "clearFilters": "Clear filters",
+    "loadError": "The warehouse list could not be loaded."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Deactivate warehouse «{{name}}»?",
+      "description": "It will no longer show up when recording inventory entries or transfers. Its stock stays the same and you can activate it again at any time."
+    },
+    "activate": {
+      "title": "Activate warehouse «{{name}}»?",
+      "description": "It will show up again when recording inventory entries and transfers."
     }
   }
 }
