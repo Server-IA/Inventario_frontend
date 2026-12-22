@@ -1,13 +1,27 @@
 {
-  "title": "Gestión de Almacenes",
+  "title": "Gestión de almacenes",
   "filters": {
-    "title": "Filtros de Almacén",
+    "title": "Filtrar almacenes",
     "country": "País",
     "department": "Departamento",
     "municipality": "Municipio",
     "headquarters": "Sede",
     "block": "Bloque",
-    "space": "Espacio"
+    "space": "Espacio",
+    "description": "Elige uno o varios criterios.",
+    "allSedes": "Todas las sedes",
+    "allBloques": "Todos los bloques de esta sede",
+    "allEspacios": "Todos los espacios de este bloque",
+    "status": "Estado",
+    "sections": {
+      "location": "Ubicación",
+      "geography": "Geografía (opcional): País, Departamento, Municipio",
+      "status": "Estado"
+    },
+    "helpers": {
+      "location": "Empieza por la sede; el bloque y el espacio se habilitan en orden.",
+      "geography": "Ábrela si no recuerdas la sede; acota la lista de sedes."
+    }
   },
   "columns": {
     "id": "ID",
@@ -17,20 +31,24 @@
     "address": "Dirección",
     "geolocation": "Geolocalización",
     "coordinates": "Coordenadas",
-    "status": "Estado"
+    "status": "Estado",
+    "almacen": "Almacén"
   },
   "messages": {
-    "loadError": "Error al cargar almacenes.",
+    "loadError": "No se pudo cargar la información de almacenes.",
     "confirmDelete": "¿Eliminar el almacén \"{{name}}\"?",
     "deleteSuccess": "Almacén eliminado correctamente.",
     "deleteError": "Error al eliminar almacén.",
-    "createSuccess": "Almacén creado correctamente.",
-    "updateSuccess": "Almacén actualizado correctamente.",
-    "saveError": "Error al guardar almacén."
+    "createSuccess": "Almacén creado.",
+    "updateSuccess": "Almacén actualizado.",
+    "saveError": "No se pudo guardar el almacén.",
+    "catalogLoadWarning": "No se pudieron cargar todas las sedes, bloques o espacios.",
+    "inactivated": "Se inactivó el almacén «{{name}}».",
+    "activated": "Se activó el almacén «{{name}}»."
   },
   "form": {
-    "createTitle": "Nuevo Almacén",
-    "editTitle": "Editar Almacén",
+    "createTitle": "Agregar almacén",
+    "editTitle": "Editar almacén",
     "fields": {
       "space": "Espacio",
       "name": "Nombre",
@@ -38,10 +56,14 @@
       "address": "Dirección",
       "geolocation": "Geolocalización",
       "coordinates": "Coordenadas",
-      "status": "Estado"
+      "status": "Estado",
+      "sede": "Sede",
+      "bloque": "Bloque",
+      "latitude": "Latitud",
+      "longitude": "Longitud"
     },
     "validation": {
-      "nameRequired": "El nombre es obligatorio.",
+      "nameRequired": "Escribe el nombre del almacén.",
       "nameInvalid": "El nombre contiene caracteres no permitidos.",
       "descriptionRequired": "La descripción es obligatoria.",
       "descriptionInvalid": "La descripción contiene caracteres no permitidos.",
@@ -52,7 +74,71 @@
       "coordinatesRequired": "Las coordenadas son obligatorias.",
       "coordinatesInvalid": "Las coordenadas contienen caracteres no permitidos.",
       "statusInvalid": "Debe seleccionar un estado válido.",
-      "spaceRequired": "Debe seleccionar un espacio."
+      "spaceRequired": "Debe seleccionar un espacio.",
+      "sedeRequired": "Elige la sede.",
+      "bloqueRequired": "Elige el bloque.",
+      "espacioRequired": "Elige el espacio.",
+      "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+      "addressMax": "La dirección no debe superar los {{max}} caracteres.",
+      "coordinatesBoth": "Escribe la latitud y la longitud, o deja las dos vacías.",
+      "latitudeRange": "La latitud debe estar entre -90° y 90°.",
+      "longitudeRange": "La longitud debe estar entre -180° y 180°.",
+      "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+      "invalidChars": "El texto tiene caracteres no permitidos.",
+      "requiredBanner": "Debe completar todos los campos requeridos. Revisa los {{count}} campos marcados en rojo.",
+      "locationUnavailable": "No se pudo obtener tu ubicación. Escribe las coordenadas a mano."
+    },
+    "sections": {
+      "where": "¿Dónde queda?",
+      "data": "Datos del almacén",
+      "location": "Ubicación (opcional)"
+    },
+    "placeholders": {
+      "sede": "Buscar sede...",
+      "name": "Ej.: Almacén de semillas",
+      "address": "Ej.: Establo, puerta lateral",
+      "latitude": "Ej.: 2.9386",
+      "longitude": "Ej.: -75.2905",
+      "espacio": "Selecciona un espacio"
+    },
+    "helpers": {
+      "where": "Sede → Bloque → Espacio. Al cambiar un nivel se vacían los siguientes.",
+      "noSedes": "Ninguna sede coincide",
+      "bloque": "Elige primero la sede",
+      "space": "Elige primero el bloque",
+      "name": "Acepta letras y números",
+      "location": "Sirve para encontrar el almacén en campo.",
+      "coordinates": "Coordenadas en grados decimales (latitud, longitud). Ej.: 2.9386, -75.2905",
+      "optional": "Opcional"
+    },
+    "actions": {
+      "useLocation": "Usar mi ubicación"
+    }
+  },
+  "breadcrumbs": {
+    "section": "Inventario",
+    "current": "Almacenes"
+  },
+  "actions": {
+    "add": "Agregar almacén"
+  },
+  "pagination": {
+    "rowsLabel": "almacenes"
+  },
+  "empty": {
+    "noData": "Aún no hay almacenes",
+    "noResults": "Ningún almacén coincide con los filtros aplicados",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar la lista de almacenes."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar el almacén «{{name}}»?",
+      "description": "Dejará de aparecer al registrar entradas de inventario o traslados. Su stock no cambia y puedes activarlo de nuevo cuando quieras."
+    },
+    "activate": {
+      "title": "¿Activar el almacén «{{name}}»?",
+      "description": "Volverá a aparecer al registrar entradas de inventario y traslados."
     }
   }
 }

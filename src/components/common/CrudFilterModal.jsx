@@ -20,6 +20,9 @@
  |            |         |                      | borrador hasta aplicar y    |
  |            |         |                      | campo segmentado.           |
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupos plegables.           |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Ícono y ayuda opcionales por|
+ |            |         |                      | campo; ayuda del grupo bajo |
+ |            |         |                      | el título y título simple.  |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -71,8 +74,8 @@ const buildEmptyValues = (fields) =>
  *
  * @param {Array} fields -> { name, label, labelKey, type, placeholder,
  * placeholderKey, getOptions, options, dependsOn, disabled, clearChildren,
- * fullRow, section, emptyValue }
- * @param {Array} [sections] -> { id, labelKey, helperKey, columns, collapsible }
+ * fullRow, section, emptyValue, icon, helper(valores) }
+ * @param {Array} [sections] -> { id, labelKey, helperKey, columns, collapsible, helperOnTop, plainLabel }
  * @param {string} [descriptionKey] Clave i18n del texto bajo el título.
  */
 export default function CrudFilterModal({
@@ -235,29 +238,68 @@ export default function CrudFilterModal({
       );
     }
 
+    const selectControl = (
+    <FormControl fullWidth size="small" disabled={isDisabled}>
+        <InputLabel id={`${field.name}-filter-label`} shrink={isSections ? true : undefined}>
+          {fieldLabel}
+        </InputLabel>
+        <Select
+          labelId={`${field.name}-filter-label`}
+          label={fieldLabel}
+          value={formValues[field.name] || ""}
+          displayEmpty={isSections}
+          notched={isSections ? true : undefined}
+          onChange={(event) => handleFieldChange(field.name, event.target.value)}
+        >
+          <MenuItem value="">{allLabel}</MenuItem>
+          {fieldOptions.map((option) => (
+            <MenuItem key={option.value ?? option.id} value={option.value ?? option.id}>
+              {option.label ?? option.nombre ?? option.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    );
+    const helperText = field.helper?.(formValues);
+
+    if (!field.icon && !helperText) {
+      return (
+        <Box key={field.name} sx={gridSx}>
+          {selectControl}
+        </Box>
+      );
+    }
+
     return (
-      <Box key={field.name} sx={gridSx}>
-        <FormControl fullWidth size="small" disabled={isDisabled}>
-          <InputLabel id={`${field.name}-filter-label`} shrink={isSections ? true : undefined}>
-            {fieldLabel}
-          </InputLabel>
-          <Select
-            labelId={`${field.name}-filter-label`}
-            label={fieldLabel}
-            value={formValues[field.name] || ""}
-            displayEmpty={isSections}
-            notched={isSections ? true : undefined}
-            onChange={(event) => handleFieldChange(field.name, event.target.value)}
+      <Stack key={field.name} direction="row" spacing={1.5} alignItems="flex-start" sx={gridSx}>
+        {field.icon ? (
+          <Box
+            aria-hidden
+            sx={{
+              width: 32,
+              height: 32,
+              mt: 0.5,
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: `${theme.tokens.radius.sm}px`,
+              bgcolor: theme.tokens.brandSoft,
+              color: theme.tokens.brandPrimary,
+              "& svg": { fontSize: 18 },
+            }}
           >
-            <MenuItem value="">{allLabel}</MenuItem>
-            {fieldOptions.map((option) => (
-              <MenuItem key={option.value ?? option.id} value={option.value ?? option.id}>
-                {option.label ?? option.nombre ?? option.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Box>
+            {field.icon}
+          </Box>
+        ) : null}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {selectControl}
+          {helperText ? (
+            <Typography sx={{ mt: 0.5, fontSize: 12, lineHeight: "16px", color: theme.tokens.textSecondary }}>
+              {helperText}
+            </Typography>
+          ) : null}
+        </Box>
+      </Stack>
     );
   };
 
@@ -344,9 +386,23 @@ export default function CrudFilterModal({
                   </Box>
                 );
               }
+              const sectionHelper = section.helperKey ? (
+                <Typography sx={helperSx}>{t(section.helperKey)}</Typography>
+              ) : null;
               return (
                 <Stack key={section.id} spacing={1.5}>
-                  <Typography sx={sectionTitleSx}>{t(section.labelKey)}</Typography>
+                  <Box>
+                    <Typography
+                      sx={
+                        section.plainLabel
+                          ? { fontSize: 13, fontWeight: 500, lineHeight: "18px", color: tk.textPrimary }
+                          : sectionTitleSx
+                      }
+                    >
+                      {t(section.labelKey)}
+                    </Typography>
+                    {section.helperOnTop ? <Box sx={{ mt: 0.25 }}>{sectionHelper}</Box> : null}
+                  </Box>
                   <Box
                     sx={{
                       display: "grid",
@@ -356,7 +412,7 @@ export default function CrudFilterModal({
                   >
                     {sectionFields.map(renderField)}
                   </Box>
-                  {section.helperKey ? <Typography sx={helperSx}>{t(section.helperKey)}</Typography> : null}
+                  {section.helperOnTop ? null : sectionHelper}
                 </Stack>
               );
             })}
