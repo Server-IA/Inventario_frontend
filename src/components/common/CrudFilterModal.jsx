@@ -23,6 +23,7 @@
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Ícono y ayuda opcionales por|
  |            |         |                      | campo; ayuda del grupo bajo |
  |            |         |                      | el título y título simple.  |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupo sin título.           |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -391,18 +392,20 @@ export default function CrudFilterModal({
               ) : null;
               return (
                 <Stack key={section.id} spacing={1.5}>
-                  <Box>
-                    <Typography
-                      sx={
-                        section.plainLabel
-                          ? { fontSize: 13, fontWeight: 500, lineHeight: "18px", color: tk.textPrimary }
-                          : sectionTitleSx
-                      }
-                    >
-                      {t(section.labelKey)}
-                    </Typography>
-                    {section.helperOnTop ? <Box sx={{ mt: 0.25 }}>{sectionHelper}</Box> : null}
-                  </Box>
+                  {section.labelKey ? (
+                    <Box>
+                      <Typography
+                        sx={
+                          section.plainLabel
+                            ? { fontSize: 13, fontWeight: 500, lineHeight: "18px", color: tk.textPrimary }
+                            : sectionTitleSx
+                        }
+                      >
+                        {t(section.labelKey)}
+                      </Typography>
+                      {section.helperOnTop ? <Box sx={{ mt: 0.25 }}>{sectionHelper}</Box> : null}
+                    </Box>
+                  ) : null}
                   <Box
                     sx={{
                       display: "grid",
