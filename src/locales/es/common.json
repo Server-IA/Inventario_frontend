@@ -1,5 +1,7 @@
 {
   "actions": {
+    "edit": "Editar",
+    "columns": "Columnas",
     "add": "Agregar",
     "update": "Actualizar",
     "delete": "Eliminar",
@@ -20,7 +22,17 @@
     "activate": "Activar",
     "inactivate": "Inactivar"
   },
+  "statusFilter": {
+    "label": "Filtrar por estado",
+    "all": "Todos",
+    "active": "Activos",
+    "inactive": "Inactivos"
+  },
+  "form": {
+    "requiredNotice": "Los campos con * son obligatorios."
+  },
   "labels": {
+    "breadcrumbs": "Miga de pan",
     "status": "Estado",
     "active": "Activo",
     "inactive": "Inactivo",
@@ -65,7 +77,8 @@
     "noResultsOverlayLabel": "Sin resultados",
     "toolbarQuickFilterPlaceholder": "Buscar...",
     "MuiTablePagination": {
-      "labelRowsPerPage": "Filas por página"
+      "labelRowsPerPage": "Filas por página",
+      "labelDisplayedRows": "{{from}}–{{to}} de {{count}}"
     }
   },
   "theme": {

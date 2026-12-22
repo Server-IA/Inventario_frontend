@@ -205,9 +205,10 @@ Cuando un modulo lo permita, debe seguir esta estructura:
   <GridActionBar
     onAdd={handleCreate}
     onUpdate={handleEdit}
-    onDelete={handleDelete}
+    onToggleState={handleToggleState}
     canUpdate={Boolean(selectedRow)}
-    canDelete={Boolean(selectedRow)}
+    canToggleState={Boolean(selectedRow)}
+    toggleStateMode={selectedRow?.estadoId === 2 ? "activate" : "inactivate"}
     extraActions={extraActions}
     onFilters={() => setOpenFilters(true)}
     onClearFilters={handleFiltersClear}
@@ -256,9 +257,12 @@ Archivo:
 
 Uso esperado:
 
-- para titulos y subtitulos de modulo;
-- con `titleKey` y `subtitleKey` cuando el texto sea visible al usuario;
+- para el titulo del modulo, con miga de pan opcional;
+- con `titleKey` cuando el texto sea visible al usuario;
+- con `breadcrumbs` para la miga: un arreglo de niveles con `labelKey` (o `label`) y `to` u `onClick`; el ultimo nivel es la pagina actual y no es enlace;
 - con `rightNode` si se necesita una accion auxiliar arriba de la grilla.
+
+El encabezado no lleva subtitulo ni contador, por decision de la lider (ver el componente `LocPageHeader` en Figma).
 
 Evitar:
 
@@ -273,30 +277,40 @@ Archivo:
 
 Uso esperado:
 
-- acciones CRUD principales;
-- boton de filtros;
-- limpiar filtros;
-- acciones secundarias a la derecha.
+- a la izquierda: buscador y filtro rapido de estado (solo catalogos sencillos), o boton de filtros, limpiar filtros y selector de columnas;
+- a la derecha: accesos extra, Agregar y las acciones sobre la fila seleccionada (Editar e Inactivar o Activar).
 
 Props mas usadas:
 
 - `onAdd`
 - `onUpdate`
-- `onDelete`
+- `onToggleState`
 - `canUpdate`
-- `canDelete`
+- `canToggleState`
+- `toggleStateMode` (`"inactivate"` o `"activate"`, segun el estado de la fila)
 - `extraActions`
 - `onFilters`
 - `onClearFilters`
 - `hasActiveFilters`
+- `onColumns`
 - `rightActions`
+- `onSearchChange`, `searchValue` y `searchPlaceholder`
+- `onStatusFilterChange` y `statusFilter` (`"all"`, `"active"` o `"inactive"`)
+
+Buscador y filtro rapido:
+
+- solo se usan en los catalogos sencillos (tipo de sede, tipo de bloque y tipo de espacio), que no tienen modal de filtros;
+- los demas modulos filtran con `onFilters` y el modal, sin chips;
+- el modulo guarda el texto y la opcion, y filtra la lista en el navegador.
+
+`onDelete`, `canDelete` y `showDelete` solo se mantienen para modulos que todavia no se han redisenado. Los modulos nuevos no tienen Eliminar: el estado se cambia con Inactivar o Activar.
 
 Regla:
 
-- la habilitacion de editar y eliminar debe depender del estado real de `selectedRow`.
+- la habilitacion de editar e inactivar o activar debe depender del estado real de `selectedRow`.
 - si el modulo requiere botones adicionales, deben integrarse primero mediante `extraActions` o `rightActions` antes de crear una barra paralela.
-- `extraActions` se usa para botones adicionales del bloque principal CRUD.
-- `rightActions` se usa para acciones secundarias alineadas con filtros y utilidades del lado derecho.
+- `extraActions` se usa para botones adicionales del bloque principal CRUD; se muestran antes de Agregar, como botones con borde (por ejemplo, "Tipos de sede").
+- `rightActions` se usa para acciones secundarias que van junto a los filtros.
 
 Ejemplo de botones extra:
 
@@ -316,9 +330,10 @@ const rightActions = (
 <GridActionBar
   onAdd={handleCreate}
   onUpdate={handleEdit}
-  onDelete={handleDelete}
+  onToggleState={handleToggleState}
   canUpdate={Boolean(selectedRow)}
-  canDelete={Boolean(selectedRow)}
+  canToggleState={Boolean(selectedRow)}
+  toggleStateMode={selectedRow?.estadoId === 2 ? "activate" : "inactivate"}
   extraActions={extraActions}
   onFilters={() => setOpenFilters(true)}
   onClearFilters={handleFiltersClear}
@@ -331,7 +346,7 @@ Reglas de uso para botones adicionales:
 
 - deben reutilizar los estilos heredados del propio `GridActionBar`;
 - deben seguir i18n igual que el resto de acciones;
-- no deben duplicar acciones ya existentes en `onAdd`, `onUpdate`, `onDelete` u `onFilters`;
+- no deben duplicar acciones ya existentes en `onAdd`, `onUpdate`, `onToggleState` u `onFilters`;
 - si una necesidad de botones extra se repite entre modulos, conviene documentarla y evaluar si debe convertirse en una extension comun del componente.
 
 ### 7.3 `AppDataGrid`
@@ -344,16 +359,24 @@ Capacidades importantes:
 
 - i18n interno de toolbar y labels;
 - columnas declarativas por `type`;
-- soporte para `status`, `boolean`, `number`, `date`, `datetime`;
+- soporte para `status`, `title`, `boolean`, `number`, `date`, `datetime`;
 - soporte server-side con `paginationModel`, `setPaginationModel` y `rowCount`;
-- persistencia opcional de visibilidad de columnas.
+- persistencia opcional de visibilidad de columnas;
+- estilo de la tabla de Figma (`LocTable`): filas de 64 px, fila seleccionada con borde verde y paginacion con el rango a la izquierda.
+
+Tipos de columna nuevos o cambiados:
+
+- `status` usa `StatusBadge`: Activo en verde y Inactivo en gris. En `statusMap` el `color` puede ser `success`, `warning`, `error`, `info`; cualquier otro valor se muestra en gris;
+- `title` muestra un icono, el nombre y una segunda linea opcional en gris. Se configura con `icon` (nodo o funcion que recibe la fila) y con `secondaryField` o `getSecondary(row)`.
+
+Para que el rango de la paginacion diga el nombre del registro ("1–7 de 7 tipos") se pasa `rowsLabel` ya traducido.
 
 Patron recomendado de columnas:
 
 ```jsx
 const columns = [
   { field: "id", headerKey: "modulo.columns.id", type: "number", width: 80 },
-  { field: "nombre", headerKey: "modulo.columns.name", type: "text", flex: 1 },
+  { field: "nombre", headerKey: "modulo.columns.name", type: "title", icon: <SellOutlined />, flex: 1 },
   { field: "estadoId", headerKey: "modulo.columns.status", type: "status", width: 120 },
 ];
 ```
@@ -428,6 +451,38 @@ Cuando el formulario sea modal, la base esperada es:
     </Button>
   </DialogActions>
 </Dialog>
+```
+
+El tema ya le da a todo `Dialog` el aspecto de Figma: titulo con linea inferior y pie gris con borde superior. No se ponen colores ni bordes a mano en el modal.
+
+En los modulos redisenados el formulario se arma con `FormModal` (`src/components/common/FormModal.jsx`), que trae el titulo, el aviso "Los campos con * son obligatorios.", la X para cerrar, el error del servidor y los botones Cancelar y Guardar:
+
+```jsx
+<FormModal
+  open={open}
+  onClose={handleClose}
+  onSubmit={handleSubmit}
+  title={formMode === "edit" ? t("modulo.form.editTitle") : t("modulo.form.createTitle")}
+  saving={saving}
+  errorMessage={serverError}
+>
+  {/* campos */}
+</FormModal>
+```
+
+Para confirmar Inactivar o Activar se usa `ConfirmDialog` (`src/components/common/ConfirmDialog.jsx`). Inactivar va con `tone="danger"` (boton rojo) y Activar con `tone="primary"`:
+
+```jsx
+<ConfirmDialog
+  open={openConfirm}
+  onClose={() => setOpenConfirm(false)}
+  onConfirm={handleToggleState}
+  title={t("modulo.confirm.inactivateTitle", { name: selectedRow?.nombre })}
+  description={t("modulo.confirm.inactivateDescription")}
+  confirmLabel={t("common.actions.inactivate")}
+  tone="danger"
+  loading={saving}
+/>
 ```
 
 #### Props frecuentes esperadas

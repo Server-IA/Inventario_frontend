@@ -1,13 +1,14 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
+import { buildTheme } from "@/theme/ThemeToggleProvider.jsx";
 import RolGrid from "@/features/rol/RolGrid.jsx";
 import RolForm from "@/features/rol/RolForm.jsx";
 
 describe("Issue #320 - Gestión de Rol diseño, contraste y formularios", () => {
-  const lightTheme = createTheme({ palette: { mode: "light" } });
-  const darkTheme = createTheme({ palette: { mode: "dark" } });
+  const lightTheme = buildTheme("light");
+  const darkTheme = buildTheme("dark");
 
   const mockRows = [
     { id: 1, nombre: "ROLE_ADMIN", descripcion: "Administrador del sistema", estadoId: 1, estadoNombre: "Activo" },
@@ -30,7 +31,7 @@ describe("Issue #320 - Gestión de Rol diseño, contraste y formularios", () => 
     expect(dataGridRoot).toBeInTheDocument();
     
     // El estilo en mergedSx no debe forzar bgcolor #fff en dark mode
-    // En dark mode bodyBg = "#0f1b1a"
+    // En dark mode el fondo sale del token bgSurface
     expect(dataGridRoot).not.toHaveStyle("background-color: rgb(255, 255, 255)");
     expect(screen.getByText("ROLE_ADMIN")).toBeInTheDocument();
   });

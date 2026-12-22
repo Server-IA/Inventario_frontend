@@ -179,7 +179,7 @@ test.describe('RF-036 - Empresa Rol (admin empresa) casos positivos', () => {
 
     const row = await getRowByRolNombre(page, uniqueRoleName);
     await row.click();
-    await clickActionButton(page, 'ACTUALIZAR');
+    await clickActionButton(page, 'EDITAR');
 
     const dialog = await getActiveDialog(page);
     await expect(dialog.getByText(/Editar Rol y Permisos/i)).toBeVisible();

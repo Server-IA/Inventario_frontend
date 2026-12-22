@@ -8,6 +8,7 @@
  +------------+---------+----------------------+-----------------------------+
  | 2026-08-16 | 0.5.0   | Jeisson Sanchez      | HU-043.2 Listado empresas   |
  | 2026-08-16 | 0.5.1   | Jeisson Sanchez      | QA: filtros flat + page 0-based |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Estado con StatusBadge.     |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -80,7 +81,7 @@ export default function EmpresaGrid({ refreshKey = 0, selectedRow, setSelectedRo
       field: "estadoNombre",
       headerName: t("empresa.grid.estado", "Estado"),
       width: 120,
-      type: "string",
+      type: "status",
     },
   ];
 

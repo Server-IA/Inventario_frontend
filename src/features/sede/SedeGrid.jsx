@@ -10,6 +10,7 @@
  |            |         |                      | grilla de sede.             |
  | 2026-09-21 | 0.4.0   | Cesar Medina         | Migra la grilla a           |
  |            |         |                      | AppDataGrid con i18n.       |
+ | 2026-12-20 | 0.4.0   | Laura Nossa          | Se quita el radio propio.   |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 
@@ -132,7 +133,6 @@ export default function SedeGrid({
       setSelectedRow={setSelectedRow}
       columnVisibilityKey="gridSede:columnVisibility:v2"
       quickFilter={false}
-      containerSx={{ borderRadius: 4 }}
       loading={loading}
     />
   );

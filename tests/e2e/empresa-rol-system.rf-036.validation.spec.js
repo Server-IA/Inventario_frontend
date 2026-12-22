@@ -32,7 +32,7 @@ test.describe('RF-036 - Empresa Rol (admin sistema) validaciones', () => {
   });
 
   test('ERSV-03: actualizar sin seleccionar fila no abre modal', async ({ page }) => {
-    const updateBtn = page.getByRole('button', { name: /^ACTUALIZAR$/i });
+    const updateBtn = page.getByRole('button', { name: /^EDITAR$/i });
     await expect(updateBtn).toBeDisabled();
     await expect(page.locator('[role="dialog"]:visible')).toHaveCount(0);
   });
