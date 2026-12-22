@@ -1,0 +1,105 @@
+{
+  "title": "Section management",
+  "breadcrumbs": {
+    "section": "Settings",
+    "locations": "Locations",
+    "current": "Sections"
+  },
+  "actions": {
+    "add": "Add section",
+    "subsecciones": "Subsections"
+  },
+  "filters": {
+    "title": "Filter sections",
+    "description": "Choose one or more criteria.",
+    "headquarters": "Site",
+    "allSedes": "All sites",
+    "block": "Building",
+    "allBloques": "All buildings on this site",
+    "space": "Space",
+    "allEspacios": "All spaces in this building",
+    "country": "Country",
+    "department": "Department",
+    "municipality": "Municipality",
+    "status": "Status",
+    "sections": {
+      "location": "Location",
+      "geography": "Geography (optional): Country, Department, Municipality",
+      "status": "Status"
+    },
+    "helpers": {
+      "location": "Site → Building → Space. Each level unlocks once you pick the one before.",
+      "geography": "Open it if you don't remember the site; it narrows the site list."
+    }
+  },
+  "columns": {
+    "seccion": "Section",
+    "space": "Space",
+    "status": "Status"
+  },
+  "pagination": {
+    "rowsLabel": "sections"
+  },
+  "empty": {
+    "noData": "No sections yet",
+    "noResults": "No section matches the applied filters",
+    "clearFilters": "Clear filters",
+    "loadError": "The section list could not be loaded."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Deactivate section «{{name}}»?",
+      "description": "It will no longer show up when creating subsections. Its subsections stay active and you can activate it again at any time."
+    },
+    "activate": {
+      "title": "Activate section «{{name}}»?",
+      "description": "It will show up again when creating subsections."
+    }
+  },
+  "messages": {
+    "loadError": "Section information could not be loaded.",
+    "catalogLoadWarning": "Not all sites, buildings or spaces could be loaded.",
+    "createSuccess": "Section created.",
+    "updateSuccess": "Section updated.",
+    "saveError": "The section could not be saved.",
+    "inactivated": "Section «{{name}}» was deactivated.",
+    "activated": "Section «{{name}}» was activated."
+  },
+  "form": {
+    "createTitle": "Add section",
+    "editTitle": "Edit section",
+    "sections": {
+      "where": "Where is it?",
+      "data": "Section details"
+    },
+    "fields": {
+      "sede": "Site",
+      "bloque": "Building",
+      "space": "Space",
+      "name": "Name",
+      "description": "Description"
+    },
+    "placeholders": {
+      "sede": "Search site...",
+      "espacio": "Choose a space",
+      "name": "E.g. Shelf C"
+    },
+    "helpers": {
+      "where": "Site → Building → Space. Each level unlocks once you pick the one before; the space is required.",
+      "noSedes": "No site matches",
+      "bloque": "Choose the site first",
+      "space": "Choose the building first",
+      "optional": "Optional"
+    },
+    "validation": {
+      "sedeRequired": "Choose the site.",
+      "bloqueRequired": "Choose the building.",
+      "espacioRequired": "Choose the space.",
+      "nameRequired": "Enter the section name.",
+      "nameMax": "The name must not exceed {{max}} characters.",
+      "descriptionMax": "The description must not exceed {{max}} characters.",
+      "invalidChars": "The text has characters that are not allowed.",
+      "requiredBanner": "Complete all required fields. Check the {{count}} fields marked in red."
+    }
+  }
+}

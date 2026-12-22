@@ -1,0 +1,109 @@
+{
+  "title": "Subsection management",
+  "breadcrumbs": {
+    "section": "Settings",
+    "locations": "Locations",
+    "current": "Subsections"
+  },
+  "actions": {
+    "add": "Add subsection"
+  },
+  "filters": {
+    "title": "Filter subsections",
+    "description": "Choose one or more criteria.",
+    "headquarters": "Site",
+    "allSedes": "All sites",
+    "block": "Building",
+    "allBloques": "All buildings on this site",
+    "space": "Space",
+    "allEspacios": "All spaces in this building",
+    "section": "Section",
+    "allSecciones": "All sections in this space",
+    "country": "Country",
+    "department": "Department",
+    "municipality": "Municipality",
+    "status": "Status",
+    "sections": {
+      "location": "Location",
+      "geography": "Geography (optional): Country, Department, Municipality",
+      "status": "Status"
+    },
+    "helpers": {
+      "location": "Site → Building → Space → Section. Each level unlocks once you pick the one before.",
+      "geography": "Open it if you don't remember the site; it narrows the site list."
+    }
+  },
+  "columns": {
+    "subseccion": "Subsection",
+    "section": "Section",
+    "status": "Status"
+  },
+  "pagination": {
+    "rowsLabel": "subsections"
+  },
+  "empty": {
+    "noData": "No subsections yet",
+    "noResults": "No subsection matches the applied filters",
+    "clearFilters": "Clear filters",
+    "loadError": "The subsection list could not be loaded."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "Deactivate subsection «{{name}}»?",
+      "description": "It will no longer show up when choosing a location. You can activate it again at any time."
+    },
+    "activate": {
+      "title": "Activate subsection «{{name}}»?",
+      "description": "It will show up again when choosing a location."
+    }
+  },
+  "messages": {
+    "loadError": "Subsection information could not be loaded.",
+    "catalogLoadWarning": "Not all sites, buildings, spaces or sections could be loaded.",
+    "createSuccess": "Subsection created.",
+    "updateSuccess": "Subsection updated.",
+    "saveError": "The subsection could not be saved.",
+    "inactivated": "Subsection «{{name}}» was deactivated.",
+    "activated": "Subsection «{{name}}» was activated."
+  },
+  "form": {
+    "createTitle": "Add subsection",
+    "editTitle": "Edit subsection",
+    "sections": {
+      "where": "Where is it?",
+      "data": "Subsection details"
+    },
+    "fields": {
+      "sede": "Site",
+      "bloque": "Building",
+      "space": "Space",
+      "section": "Section",
+      "name": "Name",
+      "description": "Description"
+    },
+    "placeholders": {
+      "sede": "Search site...",
+      "seccion": "Choose a section",
+      "name": "E.g. Level 3"
+    },
+    "helpers": {
+      "where": "Site → Building → Space → Section. Each level unlocks once you pick the one before.",
+      "noSedes": "No site matches",
+      "bloque": "Choose the site first",
+      "space": "Choose the building first",
+      "section": "Choose the space first",
+      "optional": "Optional"
+    },
+    "validation": {
+      "sedeRequired": "Choose the site.",
+      "bloqueRequired": "Choose the building.",
+      "espacioRequired": "Choose the space.",
+      "seccionRequired": "Choose the section.",
+      "nameRequired": "Enter the subsection name.",
+      "nameMax": "The name must not exceed {{max}} characters.",
+      "descriptionMax": "The description must not exceed {{max}} characters.",
+      "invalidChars": "The text has characters that are not allowed.",
+      "requiredBanner": "Complete all required fields. Check the {{count}} fields marked in red."
+    }
+  }
+}

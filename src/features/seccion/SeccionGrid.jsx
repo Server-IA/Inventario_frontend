@@ -7,87 +7,141 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de seccion.     |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Rediseño con AppDataGrid y el design system.  |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
+/**
+ * Grilla de secciones.
+ * @module SeccionGrid
+ */
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
-import { DataGrid } from "@mui/x-data-grid";
+import { Box, Button, Typography, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { useTranslation } from "react-i18next";
+import AddIcon from "@mui/icons-material/Add";
+import GridViewOutlinedIcon from "@mui/icons-material/GridViewOutlined";
+import AppDataGrid from "@/components/common/AppDataGrid";
 
+/**
+ * Lista de secciones con sus estados vacíos.
+ * @param {Object} props Propiedades del componente.
+ * @param {Array<Object>} props.secciones Secciones ya filtradas, con nombre de espacio, bloque y sede.
+ * @param {Object|null} props.selectedRow Sección seleccionada.
+ * @param {function} props.setSelectedRow Cambia la sección seleccionada.
+ * @param {boolean} props.loading Indica carga en curso.
+ * @param {number} props.totalRows Cantidad de secciones sin filtrar.
+ * @param {boolean} props.loadError Indica que la lista no se pudo cargar.
+ * @param {boolean} props.hasActiveFilters Indica si hay filtros aplicados.
+ * @param {function} props.onRetry Vuelve a cargar la lista.
+ * @param {function} props.onAdd Abre el formulario de creación.
+ * @param {function} props.onClearFilters Limpia los filtros.
+ * @returns {JSX.Element}
+ */
 export default function SeccionGrid({
-  // Datos
   secciones = [],
-
-  // Selección
   selectedRow = null,
   setSelectedRow,
-
-  // Paginación (server-side opcional)
-  paginationModel,        // { page, pageSize } o { page, size }
-  setPaginationModel,     // (model) => void
-  rowCount,               // total en servidor
   loading = false,
+  totalRows = 0,
+  loadError = false,
+  hasActiveFilters = false,
+  onRetry,
+  onAdd,
+  onClearFilters,
 }) {
-  const columns = useMemo(() => ([
-    { field: "id", headerName: "ID", width: 80 },
-    { field: "nombre", headerName: "Nombre", width: 220 },
-    { field: "descripcion", headerName: "Descripción", flex: 1, minWidth: 260 },
-    {
-      field: "estadoId",
-      headerName: "Estado",
-      width: 140,
-      valueGetter: (p) =>
-        p?.row?.estado?.name ??
-        p?.row?.estado?.nombre ??
-        (String(p?.row?.estadoId) === "1" ? "Activo" : "Inactivo"),
-    },
-  ]), []);
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const tk = theme.tokens;
+  const isXs = useMediaQuery(theme.breakpoints.down("sm"));
 
-  // ¿Server o Cliente?
-  const serverPagination = Boolean(
-    paginationModel && setPaginationModel && typeof rowCount === "number"
+  const columns = useMemo(
+    () => [
+      {
+        field: "nombre",
+        headerKey: "seccion.columns.seccion",
+        type: "title",
+        icon: <GridViewOutlinedIcon />,
+        secondaryField: "descripcion",
+        wrapSecondary: true,
+        flex: 1,
+        minWidth: 240,
+      },
+      {
+        field: "espacioNombre",
+        headerKey: "seccion.columns.space",
+        width: 260,
+        renderCell: (params) => (
+          <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
+            <Typography sx={{ fontSize: 13, lineHeight: "18px", color: tk.textPrimary }}>{params.value}</Typography>
+            {params.row.espacioDetalle ? (
+              <Typography sx={{ fontSize: 12, lineHeight: "16px", color: tk.textSecondary }}>
+                {params.row.espacioDetalle}
+              </Typography>
+            ) : null}
+          </Box>
+        ),
+      },
+      { field: "estadoId", headerKey: "seccion.columns.status", type: "status", width: 120 },
+    ],
+    [tk]
+  );
+
+  const emptyState = (() => {
+    if (loadError) {
+      return {
+        text: t("seccion.empty.loadError"),
+        action: <Button variant="outlined" onClick={onRetry}>{t("common.actions.retry")}</Button>,
+      };
+    }
+    if (totalRows === 0) {
+      return {
+        text: t("seccion.empty.noData"),
+        action: (
+          <Button variant="contained" startIcon={<AddIcon />} onClick={onAdd}>
+            {t("seccion.actions.add")}
+          </Button>
+        ),
+      };
+    }
+    return {
+      text: hasActiveFilters ? t("seccion.empty.noResults") : t("seccion.empty.noData"),
+      action: <Button variant="outlined" onClick={onClearFilters}>{t("seccion.empty.clearFilters")}</Button>,
+    };
+  })();
+
+  const NoRowsOverlay = () => (
+    <Box
+      sx={{
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 2,
+        p: 3,
+        textAlign: "center",
+      }}
+    >
+      <Typography sx={{ fontSize: 14, color: tk.textSecondary }}>{emptyState.text}</Typography>
+      {emptyState.action}
+    </Box>
   );
 
   return (
-    <div style={{ width: "100%" }}>
-      <DataGrid
-        rows={Array.isArray(secciones) ? secciones : []}
-        columns={columns}
-        getRowId={(row) => row.id}
-
-        // Selección controlada
-        onRowClick={(params) => setSelectedRow?.(params.row)}
-        rowSelectionModel={selectedRow?.id ? [selectedRow.id] : []}
-        disableRowSelectionOnClick
-
-        // Paginación
-        paginationMode={serverPagination ? "server" : "client"}
-        loading={loading}
-        {...(serverPagination
-          ? {
-              // ----- Server controlled -----
-              paginationModel: {
-                page: paginationModel.page ?? 0,
-                pageSize: paginationModel.pageSize ?? paginationModel.size ?? 10,
-              },
-              onPaginationModelChange: (model) => {
-                const next = {
-                  page: model.page ?? 0,
-                  size: model.pageSize ?? model.size ?? 10,
-                };
-                setPaginationModel?.(next); // el padre hace el fetch con estos valores
-              },
-              rowCount,
-            }
-          : {
-              // ----- Client fallback -----
-              pageSizeOptions: [5, 10, 15, 20, 50],
-              initialState: {
-                pagination: { paginationModel: { page: 0, pageSize: 5 } },
-              },
-            })}
-        autoHeight
-      />
-    </div>
+    <AppDataGrid
+      rows={secciones}
+      columns={columns}
+      selectedRow={selectedRow}
+      setSelectedRow={setSelectedRow}
+      loading={loading}
+      pageSizeOptions={[10, 20, 50]}
+      autoRowHeight
+      rowsLabel={t("seccion.pagination.rowsLabel")}
+      columnVisibilityModel={{ espacioNombre: !isXs }}
+      slots={{ noRowsOverlay: NoRowsOverlay, noResultsOverlay: NoRowsOverlay }}
+      sx={{ "--DataGrid-overlayHeight": "220px" }}
+    />
   );
 }
 
@@ -95,12 +149,11 @@ SeccionGrid.propTypes = {
   secciones: PropTypes.array,
   selectedRow: PropTypes.object,
   setSelectedRow: PropTypes.func.isRequired,
-  paginationModel: PropTypes.shape({
-    page: PropTypes.number,
-    pageSize: PropTypes.number,
-    size: PropTypes.number,
-  }),
-  setPaginationModel: PropTypes.func,
-  rowCount: PropTypes.number,
   loading: PropTypes.bool,
+  totalRows: PropTypes.number,
+  loadError: PropTypes.bool,
+  hasActiveFilters: PropTypes.bool,
+  onRetry: PropTypes.func.isRequired,
+  onAdd: PropTypes.func.isRequired,
+  onClearFilters: PropTypes.func.isRequired,
 };
