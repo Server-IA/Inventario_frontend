@@ -1,0 +1,105 @@
+{
+  "title": "Gestión de secciones",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "locations": "Ubicaciones",
+    "current": "Secciones"
+  },
+  "actions": {
+    "add": "Agregar sección",
+    "subsecciones": "Subsecciones"
+  },
+  "filters": {
+    "title": "Filtrar secciones",
+    "description": "Elige uno o varios criterios.",
+    "headquarters": "Sede",
+    "allSedes": "Todas las sedes",
+    "block": "Bloque",
+    "allBloques": "Todos los bloques de esta sede",
+    "space": "Espacio",
+    "allEspacios": "Todos los espacios de este bloque",
+    "country": "País",
+    "department": "Departamento",
+    "municipality": "Municipio",
+    "status": "Estado",
+    "sections": {
+      "location": "Ubicación",
+      "geography": "Geografía (opcional): País, Departamento, Municipio",
+      "status": "Estado"
+    },
+    "helpers": {
+      "location": "Sede → Bloque → Espacio. Cada nivel se habilita cuando eliges el anterior.",
+      "geography": "Ábrela si no recuerdas la sede; acota la lista de sedes."
+    }
+  },
+  "columns": {
+    "seccion": "Sección",
+    "space": "Espacio",
+    "status": "Estado"
+  },
+  "pagination": {
+    "rowsLabel": "secciones"
+  },
+  "empty": {
+    "noData": "Aún no hay secciones",
+    "noResults": "Ninguna sección coincide con los filtros aplicados",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar la lista de secciones."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar la sección «{{name}}»?",
+      "description": "Dejará de aparecer al crear subsecciones. Sus subsecciones siguen activas y puedes activarla de nuevo cuando quieras."
+    },
+    "activate": {
+      "title": "¿Activar la sección «{{name}}»?",
+      "description": "Volverá a aparecer al crear subsecciones."
+    }
+  },
+  "messages": {
+    "loadError": "No se pudo cargar la información de secciones.",
+    "catalogLoadWarning": "No se pudieron cargar todas las sedes, bloques o espacios.",
+    "createSuccess": "Sección creada.",
+    "updateSuccess": "Sección actualizada.",
+    "saveError": "No se pudo guardar la sección.",
+    "inactivated": "Se inactivó la sección «{{name}}».",
+    "activated": "Se activó la sección «{{name}}»."
+  },
+  "form": {
+    "createTitle": "Agregar sección",
+    "editTitle": "Editar sección",
+    "sections": {
+      "where": "¿Dónde queda?",
+      "data": "Datos de la sección"
+    },
+    "fields": {
+      "sede": "Sede",
+      "bloque": "Bloque",
+      "space": "Espacio",
+      "name": "Nombre",
+      "description": "Descripción"
+    },
+    "placeholders": {
+      "sede": "Buscar sede...",
+      "espacio": "Selecciona un espacio",
+      "name": "Ej.: Estante C"
+    },
+    "helpers": {
+      "where": "Sede → Bloque → Espacio. Cada nivel se habilita cuando eliges el anterior; el espacio es obligatorio.",
+      "noSedes": "Ninguna sede coincide",
+      "bloque": "Elige primero la sede",
+      "space": "Elige primero el bloque",
+      "optional": "Opcional"
+    },
+    "validation": {
+      "sedeRequired": "Elige la sede.",
+      "bloqueRequired": "Elige el bloque.",
+      "espacioRequired": "Elige el espacio.",
+      "nameRequired": "Escribe el nombre de la sección.",
+      "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+      "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+      "invalidChars": "El texto tiene caracteres no permitidos.",
+      "requiredBanner": "Debe completar todos los campos requeridos. Revisa los {{count}} campos marcados en rojo."
+    }
+  }
+}
