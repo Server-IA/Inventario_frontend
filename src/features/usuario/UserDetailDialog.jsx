@@ -11,6 +11,7 @@ CONTROL DE CAMBIOS
 | 2026-06-29 | 0.4.0   | Cesar Medina         | Se corrige el estado visible del encabezado.  |
 | 2026-10-23 | 0.4.0   | Oscar Andrade (QA)   | [Issue #324] Sombras neutras en modo oscuro y acento superior sin línea blanca. |
 | 2026-12-05 | 0.4.0   | Cesar Medina         | Migra Usuario a src/features.                 |
+| 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
 +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -270,7 +271,6 @@ export default function UserDetailDialog({ open, data, loading = false, error = 
   const fullName = [data?.nombre ?? firstName, data?.apellido ?? lastName].filter(Boolean).join(" ");
   const darkGreen = theme.palette.mode === "dark" ? "#E7F6F7" : "#173f39";
   const green = theme.palette.mode === "dark" ? "#2b6b60" : "#173f39";
-  const lightGreen = theme.palette.mode === "dark" ? alpha("#2b6b60", 0.24) : "#E7F6F7";
   const lighterGreen = theme.palette.mode === "dark" ? alpha("#2b6b60", 0.18) : "#dfeae6";
   const dialogSurface = theme.palette.mode === "dark" ? "#10211f" : theme.palette.common.white;
   const sectionSurface = theme.palette.mode === "dark" ? "#142b28" : theme.palette.common.white;

@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra el modulo a                          |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | src/features/producto-categoria.              |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
@@ -31,7 +32,7 @@ export default function ProductoCategoria() {
         }));
         setCategorias(data);
       })
-      .catch(err => {
+      .catch(() => {
         setMessage({
           open: true,
           severity: "error",

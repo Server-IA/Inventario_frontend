@@ -14,6 +14,7 @@
  |            |         |                      | a navegación por rutas.     |
  +------------+---------+----------------------+-----------------------------+
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina compatibilidad con  |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | el router manual anterior.  |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
@@ -41,7 +42,7 @@ import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
 
-export default function Register(props) {
+export default function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const theme = useTheme();

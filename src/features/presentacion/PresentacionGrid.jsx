@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra y renombra la grilla de              |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | presentacion.                                 |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
@@ -15,7 +16,7 @@ import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import { Box } from "@mui/material";
 
-export default function PresentacionGrid({ rows = [], selectedRow = {}, setSelectedRow = () => {} }) {
+export default function PresentacionGrid({ rows = [], setSelectedRow = () => {} }) {
   const [paginationModel, setPaginationModel] = useState({
     pageSize: 5,
     page: 0,

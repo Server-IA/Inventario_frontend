@@ -133,3 +133,10 @@ dist
 #playwrigth
 playwright-report
 test-results
+
+# Documentacion JSDoc generada con npm run docs
+docs/
+
+# Archivos de sistema de Windows
+desktop.ini
+Thumbs.db
