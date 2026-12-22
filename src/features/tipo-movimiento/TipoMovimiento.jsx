@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | movimiento.                                   |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
@@ -37,7 +38,7 @@ export default function TipoMovimiento() {
         });
         setTipoMovimientos(transformados);
       })
-      .catch(err => {
+      .catch(() => {
         setMessage({ open: true, severity: "error", text: "Error al cargar tipos de movimiento" });
       });
   };
@@ -47,7 +48,7 @@ export default function TipoMovimiento() {
       .then(res => {
         setMovimientos(res.data || []);
       })
-      .catch(err => {
+      .catch(() => {
         setMessage({ open: true, severity: "error", text: "Error al cargar movimientos" });
       });
   }, []);

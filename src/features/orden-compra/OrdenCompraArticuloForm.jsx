@@ -1,3 +1,14 @@
+/*=============================================================================
+ Nombre del archivo : OrdenCompraArticuloForm.jsx
+ Descripcion        : Formulario modal de los articulos de una orden de compra.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 // FormArticuloOrdenCompra.jsx
 import React, { useState } from "react";
 import {
@@ -122,8 +133,8 @@ export default function OrdenCompraArticuloForm({
 
   const validateNoInjection = (payload) => {
     const sus = Object.entries(payload)
-      .filter(([_, v]) => typeof v === "string" || typeof v === "number")
-      .filter(([_, v]) => isSqlSuspicious(v))
+      .filter(([, v]) => typeof v === "string" || typeof v === "number")
+      .filter(([, v]) => isSqlSuspicious(v))
       .map(([k]) => k);
     if (sus.length) {
       setMessage({

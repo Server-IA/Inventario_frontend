@@ -1,4 +1,15 @@
-import React, { useState, useEffect } from "react";
+/*=============================================================================
+ Nombre del archivo : PedidoArticuloForm.jsx
+ Descripcion        : Formulario modal de los articulos de un pedido.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
+import React, { useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   Button, TextField, FormControl, InputLabel, Select, MenuItem
@@ -46,7 +57,7 @@ export default function PedidoArticuloForm({ selectedRow, setSelectedRow, setMes
 
 
   const create = () => {
-    setFormData(prev => ({ ...initialData, pedidoId: pedidoId || "" }));
+    setFormData(() => ({ ...initialData, pedidoId: pedidoId || "" }));
     setMethodName("Agregar");
     loadData();
     setOpen(true);

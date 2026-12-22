@@ -16,6 +16,7 @@
  | 2026-07-18 | 0.4.2   | Jeisson Sanchez      | Soporte Dark Mode Picker    |
  +------------+---------+----------------------+-----------------------------+
  | 2026-07-27 | 0.5.0   | Jeisson Sanchez      | Integración endpoints API   |
+ | 2026-12-19 | 0.5.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useState, useMemo } from "react";
@@ -292,7 +293,7 @@ export default function ReporteProductoVencimiento() {
 
   const [modalExportOpen, setModalExportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [previewUrl] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const generarReporte = async (formato) => {

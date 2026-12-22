@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-05 | 0.4.0   | Cesar Medina         | Se migra y renombra el formulario de          |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | subseccion.                                   |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
@@ -25,7 +26,6 @@ export default function SubseccionForm({
   selectedRow = null,
   seccionId = "",
   secciones = [],
-  authHeaders = {},
   reloadData = () => {},
   setMessage = () => {},
 }) {

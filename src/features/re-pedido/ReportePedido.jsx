@@ -16,6 +16,7 @@
  | 2026-07-18 | 0.4.2   | Jeisson Sanchez      | Soporte Dark Mode Picker    |
  +------------+---------+----------------------+-----------------------------+
  | 2026-07-27 | 0.5.0   | Jeisson Sanchez      | Integración endpoints API   |
+ | 2026-12-19 | 0.5.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { useEffect, useState, useMemo } from "react";
@@ -60,7 +61,6 @@ export default function ReportePedido() {
   // Convert string IDs to integers for API calls (hook stores IDs as strings)
   const toInt = (v) => (v && v !== "" ? Number(v) : null);
   
-  const getFecha = (p) => p?.fechaHora ?? p?.pedFechaHora ?? p?.fecha ?? p?.createdAt ?? p?.ped_fecha_hora ?? null;
 
   const toLocal = (val) => {
     if (!val) return "";
@@ -167,7 +167,7 @@ export default function ReportePedido() {
   const [resultados, setResultados] = useState([]);
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [message, setMessage] = useState({ open: false, severity: "info", text: "" });
-  const [errors, setErrors] = useState({ fechas_rango: false });
+  const [, setErrors] = useState({ fechas_rango: false });
 
   // Date Popover
   const [anchorElDate, setAnchorElDate] = useState(null);

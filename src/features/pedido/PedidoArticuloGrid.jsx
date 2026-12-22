@@ -1,3 +1,14 @@
+/*=============================================================================
+ Nombre del archivo : PedidoArticuloGrid.jsx
+ Descripcion        : Tabla de los articulos de un pedido.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
@@ -44,7 +55,6 @@ export default function PedidoArticuloGrid({
   presentaciones = [],
 
   // Selección (simple + múltiple)
-  selectedRow = null,
   setSelectedRow = () => {},
   rowSelectionModel,
   onRowSelectionModelChange,

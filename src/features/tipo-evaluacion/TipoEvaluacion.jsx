@@ -7,6 +7,7 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-04 | 0.4.0   | Cesar Medina         | Se migra el modulo a src/features/tipo-       |
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | evaluacion.                                   |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
@@ -31,7 +32,7 @@ export default function TipoEvaluacion() {
         }));
         setTipoEvaluacion(data);
       })
-      .catch(err => {
+      .catch(() => {
         setMessage({
           open: true,
           severity: "error",

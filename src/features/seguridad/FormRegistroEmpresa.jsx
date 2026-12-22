@@ -1,10 +1,19 @@
-import Contenido from '@/components/dashboard/Contenido.jsx';
+/*=============================================================================
+ Nombre del archivo : FormRegistroEmpresa.jsx
+ Descripcion        : Formulario de registro de la empresa en el autorregistro.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from 'react';
 import {
-  Button, TextField, FormControl, InputLabel, MenuItem, Select,
+  Button, TextField, MenuItem,
   Typography, Container, Box, useTheme, Grid, Alert
 } from '@mui/material';
-import { SiteProps } from '@/components/dashboard/SiteProps.jsx';
 import axios from '@/lib/http.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { validateCamposBase } from "@/components/utils/validations.js";
@@ -65,9 +74,9 @@ export default function FormRegistroEmpresa(props) {
     localStorage.getItem("onboardingPersonaId");
 
   const [error, setError] = React.useState('');
-  const [success, setSuccess] = React.useState('');
+  const [success] = React.useState('');
   const [fieldErrors, setFieldErrors] = React.useState({});
-  const [sessionExpired, setSessionExpired] = React.useState(false);
+  const [, setSessionExpired] = React.useState(false);
   const [mustRelogin, setMustRelogin] = React.useState(false);
 
   // ---- Tipos de identificación desde backend ----

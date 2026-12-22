@@ -1,3 +1,14 @@
+/*=============================================================================
+ Nombre del archivo : OrdenCompraArticuloGrid.jsx
+ Descripcion        : Tabla de los articulos de una orden de compra.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import React, { useMemo } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
@@ -18,7 +29,6 @@ function Toolbar() {
 
 export default function OrdenCompraArticuloGrid({
   items = [],
-  selectedRow = null,        // lo puedes seguir recibiendo si lo usas en el padre
   setSelectedRow,
   paginationModel,
   setPaginationModel,
