@@ -19,6 +19,7 @@ CONTROL DE CAMBIOS
 | 2026-12-20 | 0.4.0   | Laura Nossa          | Barra de acciones de Figma. |
 | 2026-12-20 | 0.4.0   | Laura Nossa          | Buscador y filtro de estado.|
 | 2026-12-20 | 0.4.0   | Laura Nossa          | Usa SegmentedControl.       |
+| 2026-12-21 | 0.4.0   | Laura Nossa          | Botón opcional Ver detalle. |
 +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -31,6 +32,7 @@ import { Box, Button, InputAdornment, Stack, TextField } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -45,10 +47,12 @@ import SegmentedControl from "./SegmentedControl";
  *
  * @param {Object} props Propiedades del componente.
  * @param {function} [props.onAdd] Acción de creación.
+ * @param {function} [props.onView] Abre el detalle de la fila seleccionada; el botón va entre Agregar y Editar.
  * @param {function} [props.onUpdate] Acción de edición de la fila seleccionada.
  * @param {function} [props.onDelete] Acción de eliminación (solo módulos anteriores al rediseño).
  * @param {function} [props.onToggleState] Acción de Inactivar o Activar la fila seleccionada.
  * @param {boolean} [props.canAdd=true] Habilita Agregar.
+ * @param {boolean} [props.canView=false] Habilita Ver detalle.
  * @param {boolean} [props.canUpdate=false] Habilita Editar.
  * @param {boolean} [props.canDelete=false] Habilita Eliminar.
  * @param {boolean} [props.canToggleState=false] Habilita Inactivar o Activar.
@@ -72,10 +76,12 @@ import SegmentedControl from "./SegmentedControl";
  */
 export default function GridActionBar({
   onAdd,
+  onView,
   onUpdate,
   onDelete,
   onToggleState,
   canAdd = true,
+  canView = false,
   canUpdate = false,
   canDelete = false,
   canToggleState = false,
@@ -101,6 +107,7 @@ export default function GridActionBar({
   const tk = theme.tokens;
   const resolvedLabels = {
     add: labels?.add ?? t("common.actions.add"),
+    view: labels?.view ?? t("common.actions.viewDetail"),
     update: labels?.update ?? t("common.actions.edit"),
     delete: labels?.delete ?? t("common.actions.delete"),
     inactivate: labels?.inactivate ?? t("common.actions.inactivate"),
@@ -177,6 +184,11 @@ export default function GridActionBar({
             {resolvedLabels.add}
           </Button>
         )}
+        {onView && (
+          <Button variant="outlined" onClick={onView} disabled={!canView} startIcon={<VisibilityOutlinedIcon />}>
+            {resolvedLabels.view}
+          </Button>
+        )}
         {showUpdate && (
           <Button variant="outlined" onClick={onUpdate} disabled={!canUpdate} startIcon={<EditOutlinedIcon />}>
             {resolvedLabels.update}
@@ -210,10 +222,12 @@ export default function GridActionBar({
 
 GridActionBar.propTypes = {
   onAdd: PropTypes.func,
+  onView: PropTypes.func,
   onUpdate: PropTypes.func,
   onDelete: PropTypes.func,
   onToggleState: PropTypes.func,
   canAdd: PropTypes.bool,
+  canView: PropTypes.bool,
   canUpdate: PropTypes.bool,
   canDelete: PropTypes.bool,
   canToggleState: PropTypes.bool,
@@ -231,6 +245,7 @@ GridActionBar.propTypes = {
   rightActions: PropTypes.node,
   labels: PropTypes.shape({
     add: PropTypes.string,
+    view: PropTypes.string,
     update: PropTypes.string,
     delete: PropTypes.string,
     inactivate: PropTypes.string,

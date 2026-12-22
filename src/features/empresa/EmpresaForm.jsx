@@ -1,346 +1,327 @@
 /*=============================================================================
  Nombre del archivo : EmpresaForm.jsx
- Descripcion        : Formulario de registro de empresa (HU-043.1).
+ Descripcion        : Formulario de registro y edición de empresa (HU-043.1).
 ===============================================================================
  CONTROL DE CAMBIOS
- +------------+---------+----------------------+-----------------------------+
- |   Fecha    | Versión |      Autor           | Descripción del cambio      |
- +------------+---------+----------------------+-----------------------------+
- | 2026-08-16 | 0.5.0   | Jeisson Sanchez      | HU-043.1 Registrar empresa  |
- +------------+---------+----------------------+-----------------------------+
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-08-16 | 0.5.0   | Jeisson Sanchez      | HU-043.1 Registrar empresa                    |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Usa FormModal y el diseño de Figma; errores   |
+ |            |         |                      | por campo y sin campo de estado.              |
+ +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
- * Componente del formulario de empresa.
- *
- * Permite registrar una nueva empresa con sus datos generales y un logo
- * opcional (formato PNG/JPG, máximo 2MB).
- *
+ * Formulario de registro y edición de empresas.
  * @module EmpresaForm
- * @component
- * @returns {JSX.Element}
  */
-
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import axios from "@/lib/http.js";
+import {
+  Autocomplete,
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import { useTranslation } from "react-i18next";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
-import DialogTitle from "@mui/material/DialogTitle";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import Box from "@mui/material/Box";
-import Autocomplete from "@mui/material/Autocomplete";
+import axios from "@/lib/http.js";
+import FormModal from "@/components/common/FormModal";
+import { resolveErrorText, resolveFieldErrors } from "@/components/utils/apiErrors";
+import { loadEmpresaLogoUrl } from "./empresaLogo";
 
+const IDENTIFICACION_MAX = 50;
+const NOMBRE_MAX = 100;
+const CORREO_MAX = 255;
+const CELULAR_MAX = 13;
+const CONTACTO_MAX = 255;
+const DESCRIPCION_MAX = 2048;
 const LOGO_MAX_SIZE = 2 * 1024 * 1024;
-const LOGO_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/webp"];
+const LOGO_TYPE = "image/png";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CELULAR_PATTERN = /^[0-9+]*$/;
+
+const initialData = {
+  tipoIdentificacionId: "",
+  identificacion: "",
+  nombre: "",
+  correo: "",
+  celular: "",
+  contacto: "",
+  descripcion: "",
+  personaId: "",
+  personaNombre: "",
+};
 
 /**
- * @typedef {Object} EmpresaRegistro
- * @property {number|string} tipoIdentificacionId
- * @property {string} identificacion
- * @property {string} nombre
- * @property {string} correo
- * @property {string} celular
- * @property {string} contacto
- * @property {string} descripcion
- * @property {number|string} personaId
+ * Arma el nombre visible de una persona.
+ * @param {Object} persona Persona del listado.
+ * @returns {string}
  */
+const personaLabel = (persona) => [persona?.nombre, persona?.apellido].filter(Boolean).join(" ");
 
 /**
- * @param {{
- *   personas: Array<{id: number, nombre: string, apellido: string}>,
- *   tiposIdentificacion: Array<{id: number, nombre: string}>,
- *   setMessage: Function,
- *   reloadData: Function,
- *   open: boolean,
- *   setOpen: Function
- * }} props
+ * Modal para registrar o editar una empresa, con carga opcional de logo.
+ * @param {Object} props Propiedades del componente.
+ * @param {boolean} props.open Controla si el modal está abierto.
+ * @param {function} props.setOpen Abre o cierra el modal.
+ * @param {"create"|"edit"} props.formMode Modo del formulario.
+ * @param {Object|null} props.selectedRow Empresa de la lista a editar.
+ * @param {Array<Object>} props.personas Personas que pueden ser responsables.
+ * @param {Array<Object>} props.tiposIdentificacion Tipos de identificación.
+ * @param {function} props.reloadData Recarga la lista después de guardar.
+ * @param {function} props.setMessage Muestra el aviso de resultado.
  * @returns {JSX.Element}
  */
 export default function EmpresaForm({
-  personas = [],
-  tiposIdentificacion = [],
-  setMessage,
-  reloadData,
-  open,
-  setOpen,
+  open = false,
+  setOpen = () => {},
   formMode = "create",
   selectedRow = null,
+  personas = [],
+  tiposIdentificacion = [],
+  reloadData = () => {},
+  setMessage = () => {},
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const tk = theme.tokens;
+  const isEdit = formMode === "edit";
+  const fileInputRef = useRef(null);
+  const [formData, setFormData] = useState(initialData);
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState("");
-  const [logoError, setLogoError] = useState("");
+  const [currentLogo, setCurrentLogo] = useState("");
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [persona, setPersona] = useState(null);
-  const [loadingData, setLoadingData] = useState(false);
-  
-  // Estados para controlar los valores de los campos (necesario para edición)
-  const [formData, setFormData] = useState({
-    tipoIdentificacionId: "",
-    identificacion: "",
-    nombre: "",
-    correo: "",
-    celular: "",
-    contacto: "",
-    descripcion: "",
-  });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const personaOptions = useMemo(
+    () => personas.map((persona) => ({ id: Number(persona.id), label: personaLabel(persona) })),
+    [personas]
+  );
+  const selectedPersona = personaOptions.find((option) => option.id === Number(formData.personaId)) ?? null;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    let active = true;
+    setErrors({});
+    setServerError("");
+    setLogoFile(null);
+    setLogoPreview("");
+    setCurrentLogo("");
+
+    if (!isEdit || !selectedRow?.id) {
+      setFormData(initialData);
+      return undefined;
+    }
+
+    setFormData({ ...initialData, nombre: selectedRow.nombre ?? "" });
+    axios
+      .get(`/v1/empresas/${selectedRow.id}`)
+      .then(({ data }) => {
+        if (!active) return;
+        setFormData({
+          tipoIdentificacionId: data.tipoIdentificacionId ?? "",
+          identificacion: data.identificacion ?? "",
+          nombre: data.nombre ?? "",
+          correo: data.correo ?? "",
+          celular: data.celular ?? "",
+          contacto: data.contacto ?? "",
+          descripcion: data.descripcion ?? "",
+          personaId: data.personaResponsableId ?? "",
+          personaNombre: data.personaResponsableNombre ?? "",
+        });
+        if (data.logo) {
+          loadEmpresaLogoUrl(selectedRow.id).then((url) => {
+            if (active) setCurrentLogo(url);
+            else if (url) URL.revokeObjectURL(url);
+          });
+        }
+      })
+      .catch((error) => {
+        if (active) setServerError(resolveErrorText(error, t, "empresa.messages.loadError"));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isEdit, open, selectedRow]);
+
+  useEffect(
+    () => () => {
+      if (logoPreview) URL.revokeObjectURL(logoPreview);
+    },
+    [logoPreview]
+  );
+
+  useEffect(
+    () => () => {
+      if (currentLogo) URL.revokeObjectURL(currentLogo);
+    },
+    [currentLogo]
+  );
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  React.useEffect(() => {
-    if (open) {
-      if (formMode === "edit" && selectedRow) {
-        setLoadingData(true);
-        axios
-          .get(`/v1/empresas/${selectedRow.id}`)
-          .then((res) => {
-            const data = res.data;
-            setFormData({
-              tipoIdentificacionId: data.tipoIdentificacionId || "",
-              identificacion: data.identificacion || "",
-              nombre: data.nombre || "",
-              correo: data.correo || "",
-              celular: data.celular || "",
-              contacto: data.contacto || "",
-              descripcion: data.descripcion || "",
-            });
-            // Buscar la persona en la lista para setear el Autocomplete
-            if (data.personaResponsableId && personas.length > 0) {
-              const found = personas.find((p) => p.id === data.personaResponsableId);
-              setPersona(found || null);
-            }
-            if (data.logo) {
-              setLogoPreview(data.logo);
-            }
-          })
-          .catch((err) => {
-            console.error("Error al cargar detalle para edición:", err);
-            setMessage({
-              open: true,
-              severity: "error",
-              text: t("empresa.messages.loadError", "Error al cargar los datos de la empresa."),
-            });
-          })
-          .finally(() => setLoadingData(false));
-      } else {
-        setFormData({
-          tipoIdentificacionId: "",
-          identificacion: "",
-          nombre: "",
-          correo: "",
-          celular: "",
-          contacto: "",
-          descripcion: "",
-        });
-        setPersona(null);
-        setLogoPreview("");
-        setLogoFile(null);
-        setLogoError("");
-      }
-    }
-  }, [open, formMode, selectedRow, personas, t, setMessage]);
-
-  const handleClose = () => {
-    if (saving) return;
-    if (logoPreview) URL.revokeObjectURL(logoPreview);
-    setOpen(false);
-    setLogoFile(null);
-    setLogoPreview("");
-    setLogoError("");
-    setPersona(null);
-  };
-
-  const handleLogoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      setLogoFile(null);
-      setLogoPreview("");
-      setLogoError("");
+  const handleLogoChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.type !== LOGO_TYPE) {
+      setErrors((prev) => ({ ...prev, logo: t("empresa.form.validation.logoFormat") }));
       return;
     }
-
     if (file.size > LOGO_MAX_SIZE) {
-      setLogoError(t("empresa.messages.logoSize", "El archivo supera el tamaño permitido de 2MB"));
-      setLogoFile(null);
-      setLogoPreview("");
-    } else if (!LOGO_ALLOWED_TYPES.includes(file.type)) {
-      setLogoError(t("empresa.messages.logoFormat", "Formato no soportado, usa PNG, JPG, SVG o WEBP"));
-      setLogoFile(null);
-      setLogoPreview("");
-    } else {
-      setLogoError("");
-      setLogoFile(file);
-      setLogoPreview(URL.createObjectURL(file));
-    }
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    const empresaPayload = {
-      tipoIdentificacionId: Number(formData.tipoIdentificacionId),
-      identificacion: formData.identificacion,
-      nombre: formData.nombre,
-      correo: formData.correo,
-      celular: formData.celular,
-      contacto: formData.contacto,
-      descripcion: formData.descripcion,
-      personaId: Number(persona?.id),
-    };
-
-    if (!empresaPayload.personaId && formMode === "create") {
-      setMessage({
-        open: true,
-        severity: "warning",
-        text: t("empresa.form.validation.personaRequired", "Debe seleccionar una Persona Responsable"),
-      });
+      setErrors((prev) => ({ ...prev, logo: t("empresa.form.validation.logoSize") }));
       return;
     }
+    setErrors((prev) => ({ ...prev, logo: undefined }));
+    setLogoFile(file);
+    setLogoPreview(URL.createObjectURL(file));
+  };
 
+  const validate = () => {
+    const next = {};
+    if (!isEdit && !formData.tipoIdentificacionId) next.tipoIdentificacionId = t("empresa.form.validation.typeRequired");
+
+    const identificacion = formData.identificacion.trim();
+    if (!identificacion) next.identificacion = t("empresa.form.validation.identificationRequired");
+    else if (identificacion.length > IDENTIFICACION_MAX) {
+      next.identificacion = t("empresa.form.validation.maxLength", { max: IDENTIFICACION_MAX });
+    }
+
+    const nombre = formData.nombre.trim();
+    if (!nombre) next.nombre = t("empresa.form.validation.nameRequired");
+    else if (nombre.length > NOMBRE_MAX) next.nombre = t("empresa.form.validation.maxLength", { max: NOMBRE_MAX });
+
+    const correo = formData.correo.trim();
+    if (!correo || !EMAIL_PATTERN.test(correo)) next.correo = t("empresa.form.validation.emailInvalid");
+    else if (correo.length > CORREO_MAX) next.correo = t("empresa.form.validation.maxLength", { max: CORREO_MAX });
+
+    const celular = formData.celular.trim();
+    if (!CELULAR_PATTERN.test(celular)) next.celular = t("empresa.form.validation.phoneInvalid");
+    else if (celular.length > CELULAR_MAX) next.celular = t("empresa.form.validation.maxLength", { max: CELULAR_MAX });
+
+    if (formData.contacto.trim().length > CONTACTO_MAX) {
+      next.contacto = t("empresa.form.validation.maxLength", { max: CONTACTO_MAX });
+    }
+    if (!isEdit && !formData.personaId) next.personaId = t("empresa.form.validation.responsibleRequired");
+    if (formData.descripcion.trim().length > DESCRIPCION_MAX) {
+      next.descripcion = t("empresa.form.validation.maxLength", { max: DESCRIPCION_MAX });
+    }
+    if (errors.logo) next.logo = errors.logo;
+
+    setErrors(next);
+    const count = Object.keys(next).length;
+    setServerError(count > 0 ? t("empresa.form.validation.requiredBanner", { count }) : "");
+    return count === 0;
+  };
+
+  const conflictErrors = (error) => {
+    if (error?.response?.status !== 409) return {};
+    const detail = String(error.response.data?.detail ?? "").toLowerCase();
+    if (detail.includes("correo")) return { correo: t("empresa.form.validation.emailTaken") };
+    if (detail.includes("identificaci")) return { identificacion: t("empresa.form.validation.identificationTaken") };
+    return {};
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
     setSaving(true);
+    setServerError("");
+
+    const common = {
+      identificacion: formData.identificacion.trim(),
+      nombre: formData.nombre.trim(),
+      correo: formData.correo.trim(),
+      celular: formData.celular.trim() || null,
+      contacto: formData.contacto.trim() || null,
+      descripcion: formData.descripcion.trim() || null,
+    };
+    const payload = isEdit
+      ? common
+      : { ...common, tipoIdentificacionId: Number(formData.tipoIdentificacionId), personaId: Number(formData.personaId) };
+
+    let body = payload;
+    let config;
+    if (logoFile) {
+      config = { headers: { "Content-Type": "multipart/form-data" } };
+      body = new FormData();
+      body.append("empresa", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+      body.append("logo", logoFile);
+    }
 
     try {
-      if (formMode === "edit" && selectedRow) {
-        // En edición, solo mandamos los campos permitidos. Eliminamos los no permitidos.
-        const updatePayload = {
-          identificacion: empresaPayload.identificacion,
-          nombre: empresaPayload.nombre,
-          correo: empresaPayload.correo,
-          celular: empresaPayload.celular,
-          contacto: empresaPayload.contacto,
-          descripcion: empresaPayload.descripcion,
-        };
-        
-        // Si hay un logo nuevo en edición, lo mandamos como multipart
-        if (logoFile) {
-          const payloadFormData = new FormData();
-          payloadFormData.append(
-            "empresa",
-            new Blob([JSON.stringify(updatePayload)], { type: "application/json" })
-          );
-          payloadFormData.append("logo", logoFile);
-
-          const resp = await axios.put(`/v1/empresas/${selectedRow.id}`, payloadFormData, {
-            headers: { "Content-Type": "multipart/form-data" },
-          });
-
-          // Avisar si el backend indica que el logo no se actualizó (dependiendo de su estructura)
-          if (resp.data && resp.data.logoActualizado === false) {
-             console.warn("Backend indica que el logo no se actualizó.");
-          }
-        } else {
-          // Si no hay logo nuevo, mandamos json plano
-          await axios.put(`/v1/empresas/${selectedRow.id}`, updatePayload, {
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        setMessage({
-          open: true,
-          severity: "success",
-          text: t("empresa.messages.updated", "Empresa actualizada con éxito!"),
-        });
+      if (isEdit) {
+        await axios.put(`/v1/empresas/${selectedRow.id}`, body, config);
       } else {
-        const payloadFormData = new FormData();
-        payloadFormData.append(
-          "empresa",
-          new Blob([JSON.stringify(empresaPayload)], { type: "application/json" })
-        );
-        if (logoFile) {
-          payloadFormData.append("logo", logoFile);
-        } else if (logoError) {
-          setMessage({
-            open: true,
-            severity: "warning",
-            text: t("empresa.messages.logoError", "El logo no se cargó. Corrige el archivo para adjuntarlo."),
-          });
-        }
-
-        await axios.post("/v1/empresas", payloadFormData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
-
-        setMessage({
-          open: true,
-          severity: "success",
-          text: t("empresa.messages.created", "Empresa creada con éxito!"),
-        });
+        await axios.post("/v1/empresas", body, config);
       }
-
-      if (logoPreview && formMode === "create") URL.revokeObjectURL(logoPreview);
-      setOpen(false);
-      setLogoFile(null);
-      setLogoPreview("");
-      setLogoError("");
-      setPersona(null);
-      setFormData({
-        tipoIdentificacionId: "",
-        identificacion: "",
-        nombre: "",
-        correo: "",
-        celular: "",
-        contacto: "",
-        descripcion: "",
-      });
-      reloadData();
-    } catch (error) {
-      const detail =
-        error.response?.data?.detail ||
-        error.response?.data?.message ||
-        error.message;
       setMessage({
         open: true,
-        severity: "error",
-        text: `${t("empresa.messages.saveError", "Error al guardar empresa:")} ${detail}`,
+        severity: "success",
+        text: t(isEdit ? "empresa.messages.updated" : "empresa.messages.created"),
       });
+      setOpen(false);
+      reloadData();
+    } catch (error) {
+      const fieldErrors = { ...resolveFieldErrors(error), ...conflictErrors(error) };
+      setErrors(fieldErrors);
+      const repeated = fieldErrors.correo || fieldErrors.identificacion;
+      setServerError(
+        error?.response?.status === 409 && repeated
+          ? t("empresa.form.validation.repeatedBanner")
+          : resolveErrorText(error, t, "empresa.messages.saveError")
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{ component: "form", onSubmit: handleSubmit }}
-    >
-      <DialogTitle>
-        {formMode === "edit"
-          ? t("empresa.form.editTitle", "Actualizar Empresa")
-          : t("empresa.form.registerTitle", "Registrar Empresa")}
-      </DialogTitle>
-      <DialogContent>
-        <DialogContentText>
-          {t("empresa.form.subtitle", "Completa el formulario.")}
-        </DialogContentText>
+  const helperSx = { fontSize: 12, lineHeight: "16px", color: tk.textSecondary };
+  const rowSx = { display: "grid", gap: 2, alignItems: "start", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } };
+  const counterHelper = (error, text, length, max) => (
+    <Box component="span" sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+      <span>{error || text}</span>
+      <span>{`${length}/${max}`}</span>
+    </Box>
+  );
+  const helperProps = { component: "div", sx: { mx: 0 } };
+  const logoSrc = logoPreview || currentLogo;
 
-        <FormControl fullWidth margin="normal" required>
-          <InputLabel id="tipoIdentificacionId-label">
-            {t("empresa.form.tipoIdentificacion", "Tipo de Identificación")}
-          </InputLabel>
+  return (
+    <FormModal
+      open={open}
+      onClose={() => setOpen(false)}
+      onSubmit={handleSubmit}
+      title={t(isEdit ? "empresa.form.editTitle" : "empresa.form.createTitle")}
+      description={t(isEdit ? "empresa.form.notes.edit" : "empresa.form.notes.create")}
+      saving={saving}
+      errorMessage={serverError}
+      maxWidth="md"
+    >
+      <Box sx={{ ...rowSx, gridTemplateColumns: { xs: "1fr", sm: "1fr 1.4fr" } }}>
+        <FormControl fullWidth size="small" required error={Boolean(errors.tipoIdentificacionId)} disabled={isEdit}>
+          <InputLabel id="empresa-tipo-label">{t("empresa.form.fields.idType")}</InputLabel>
           <Select
-            labelId="tipoIdentificacionId-label"
-            id="tipoIdentificacionId"
+            labelId="empresa-tipo-label"
             name="tipoIdentificacionId"
-            label={t("empresa.form.tipoIdentificacion", "Tipo de Identificación")}
-            required
             value={formData.tipoIdentificacionId}
+            label={t("empresa.form.fields.idType")}
             onChange={handleChange}
-            fullWidth
-            disabled={loadingData || formMode === "edit"}
           >
             {tiposIdentificacion.map((tipo) => (
               <MenuItem key={tipo.id} value={tipo.id}>
@@ -348,193 +329,200 @@ export default function EmpresaForm({
               </MenuItem>
             ))}
           </Select>
+          <FormHelperText>{errors.tipoIdentificacionId || (isEdit ? t("empresa.form.helpers.onlyOnCreate") : "")}</FormHelperText>
         </FormControl>
+        <TextField
+          name="identificacion"
+          label={t("empresa.form.fields.identification")}
+          placeholder={t("empresa.form.placeholders.identification")}
+          value={formData.identificacion}
+          onChange={handleChange}
+          required
+          fullWidth
+          size="small"
+          error={Boolean(errors.identificacion)}
+          helperText={counterHelper(errors.identificacion, "", formData.identificacion.length, IDENTIFICACION_MAX)}
+          FormHelperTextProps={helperProps}
+          inputProps={{ maxLength: IDENTIFICACION_MAX }}
+        />
+      </Box>
 
-        <FormControl fullWidth margin="normal">
+      <TextField
+        name="nombre"
+        label={t("empresa.form.fields.name")}
+        placeholder={t("empresa.form.placeholders.name")}
+        value={formData.nombre}
+        onChange={handleChange}
+        required
+        fullWidth
+        size="small"
+        error={Boolean(errors.nombre)}
+        helperText={counterHelper(errors.nombre, "", formData.nombre.length, NOMBRE_MAX)}
+        FormHelperTextProps={helperProps}
+        inputProps={{ maxLength: NOMBRE_MAX }}
+      />
+
+      <Box sx={rowSx}>
+        <TextField
+          name="correo"
+          type="email"
+          label={t("empresa.form.fields.email")}
+          placeholder={t("empresa.form.placeholders.email")}
+          value={formData.correo}
+          onChange={handleChange}
+          required
+          fullWidth
+          size="small"
+          error={Boolean(errors.correo)}
+          helperText={errors.correo || t("empresa.form.helpers.email")}
+          inputProps={{ maxLength: CORREO_MAX }}
+        />
+        <TextField
+          name="celular"
+          label={t("empresa.form.fields.phone")}
+          placeholder={t("empresa.form.placeholders.phone")}
+          value={formData.celular}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.celular)}
+          helperText={counterHelper(errors.celular, "", formData.celular.length, CELULAR_MAX)}
+          FormHelperTextProps={helperProps}
+          inputProps={{ maxLength: CELULAR_MAX, inputMode: "tel" }}
+        />
+      </Box>
+
+      <Box sx={rowSx}>
+        <TextField
+          name="contacto"
+          label={t("empresa.form.fields.contact")}
+          placeholder={t("empresa.form.placeholders.contact")}
+          value={formData.contacto}
+          onChange={handleChange}
+          fullWidth
+          size="small"
+          error={Boolean(errors.contacto)}
+          helperText={errors.contacto}
+          inputProps={{ maxLength: CONTACTO_MAX }}
+        />
+        {isEdit ? (
           <TextField
+            label={t("empresa.form.fields.responsible")}
+            value={formData.personaNombre}
             required
-            id="identificacion"
-            name="identificacion"
-            value={formData.identificacion}
-            onChange={handleChange}
-            disabled={loadingData}
-            label={t("empresa.form.identificacion", "Número de Identificación")}
+            disabled
+            fullWidth
+            size="small"
+            helperText={t("empresa.form.helpers.onlyOnCreate")}
           />
-        </FormControl>
-
-        <FormControl fullWidth margin="normal">
-          <TextField
-            required
-            id="nombre"
-            name="nombre"
-            value={formData.nombre}
-            onChange={handleChange}
-            disabled={loadingData}
-            label={t("empresa.form.nombre", "Nombre")}
-          />
-        </FormControl>
-
-        <FormControl fullWidth margin="normal">
-          <TextField
-            required
-            id="correo"
-            name="correo"
-            value={formData.correo}
-            onChange={handleChange}
-            disabled={loadingData}
-            label={t("empresa.form.correo", "Correo")}
-            type="email"
-          />
-        </FormControl>
-
-        <FormControl fullWidth margin="normal">
-          <TextField
-            id="celular"
-            name="celular"
-            value={formData.celular}
-            onChange={handleChange}
-            disabled={loadingData}
-            label={t("empresa.form.celular", "Celular")}
-          />
-        </FormControl>
-
-        <FormControl fullWidth margin="normal">
-          <TextField
-            id="contacto"
-            name="contacto"
-            value={formData.contacto}
-            onChange={handleChange}
-            disabled={loadingData}
-            label={t("empresa.form.contacto", "Contacto")}
-          />
-        </FormControl>
-
-        <FormControl fullWidth margin="normal">
-          <TextField
-            id="descripcion"
-            name="descripcion"
-            value={formData.descripcion}
-            onChange={handleChange}
-            disabled={loadingData}
-            label={t("empresa.form.descripcion", "Descripción")}
-            multiline
-            minRows={2}
-          />
-        </FormControl>
-
-        <FormControl fullWidth margin="normal" required>
+        ) : (
           <Autocomplete
-            id="personaId"
-            options={personas}
-            getOptionLabel={(p) => `${p.nombre} ${p.apellido}`}
-            value={persona}
-            onChange={(event, newValue) => setPersona(newValue)}
-            disabled={loadingData || formMode === "edit"}
-            filterOptions={(options, state) => {
-              const input = (state.inputValue || "").trim().toLowerCase();
-              if (!input) return options;
-              return options.filter((p) =>
-                `${p.nombre} ${p.apellido} ${p.identificacion || ""}`.toLowerCase().includes(input)
-              );
+            options={personaOptions}
+            value={selectedPersona}
+            onChange={(event, option) => {
+              setFormData((prev) => ({ ...prev, personaId: option ? option.id : "" }));
+              setErrors((prev) => ({ ...prev, personaId: undefined }));
             }}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            noOptionsText={t("empresa.form.helpers.noPersonas")}
             renderInput={(params) => (
               <TextField
                 {...params}
+                label={t("empresa.form.fields.responsible")}
+                placeholder={t("empresa.form.placeholders.responsible")}
                 required
-                label={t("empresa.form.personaId", "Persona Responsable")}
-                placeholder={t("empresa.form.personaSearch", "Buscar por nombre, apellido o identificación")}
+                size="small"
+                error={Boolean(errors.personaId)}
+                helperText={errors.personaId || t("empresa.form.helpers.responsible")}
               />
             )}
           />
-        </FormControl>
+        )}
+      </Box>
 
-        <FormControl fullWidth margin="normal">
-          <Button
-            variant="outlined"
-            component="label"
-            color={logoError ? "error" : "primary"}
-            disabled={saving}
+      <TextField
+        name="descripcion"
+        label={t("empresa.form.fields.description")}
+        value={formData.descripcion}
+        onChange={handleChange}
+        fullWidth
+        multiline
+        minRows={3}
+        error={Boolean(errors.descripcion)}
+        inputProps={{ maxLength: DESCRIPCION_MAX }}
+        helperText={counterHelper(
+          errors.descripcion,
+          t("empresa.form.helpers.optional"),
+          formData.descripcion.length,
+          DESCRIPCION_MAX
+        )}
+        FormHelperTextProps={helperProps}
+      />
+
+      <Box>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            p: 2,
+            border: `1px dashed ${errors.logo ? theme.palette.error.main : tk.borderStrong}`,
+            borderRadius: `${tk.radius.md}px`,
+          }}
+        >
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              overflow: "hidden",
+              borderRadius: `${tk.radius.md}px`,
+              bgcolor: tk.brandSoft,
+              color: tk.brandPrimary,
+            }}
           >
-            {t("empresa.form.uploadLogo", "Subir Logo (PNG/JPG/SVG/WEBP)")}
-            <input
-              type="file"
-              name="logo"
-              hidden
-              accept="image/png, image/jpeg, image/svg+xml, image/webp"
-              onChange={handleLogoChange}
-            />
-          </Button>
-          {/* Preview de logo actual (en edición) o nuevo archivo seleccionado */}
-          {!logoFile && logoPreview && !logoError && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, marginTop: "5px" }}>
+            {logoSrc ? (
               <Box
                 component="img"
-                src={logoPreview}
-                alt={t("empresa.form.logoPreviewAlt", "Vista previa del logo")}
-                sx={{
-                  width: 56,
-                  height: 56,
-                  objectFit: "contain",
-                  borderRadius: 1,
-                  border: "1px solid rgba(23,63,57,0.25)",
-                }}
+                src={logoSrc}
+                alt={t("empresa.form.logoAlt")}
+                sx={{ width: "100%", height: "100%", objectFit: "contain" }}
               />
-              <span style={{ fontSize: "0.8rem" }}>
-                {t("empresa.form.currentLogo", "Logo actual")}
-              </span>
-            </Box>
-          )}
-          {logoFile && !logoError && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, marginTop: "5px" }}>
-              {logoPreview && (
-                <Box
-                  component="img"
-                  src={logoPreview}
-                  alt={t("empresa.form.logoPreviewAlt", "Vista previa del logo")}
-                  sx={{
-                    width: 56,
-                    height: 56,
-                    objectFit: "contain",
-                    borderRadius: 1,
-                    border: "1px solid rgba(23,63,57,0.25)",
-                  }}
-                />
-              )}
-              <span style={{ fontSize: "0.8rem" }}>
-                {t("empresa.form.file", "Archivo:")} {logoFile.name}
-              </span>
-            </Box>
-          )}
-          {logoError && (
-            <span style={{ color: "red", fontSize: "0.8rem", marginTop: "5px" }}>
-              {logoError}
-            </span>
-          )}
-        </FormControl>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={saving}>
-          {t("common.actions.cancel", "Cancelar")}
-        </Button>
-        <Button type="submit" variant="contained" disabled={saving || loadingData}>
-          {saving
-            ? t("common.actions.saving", "Guardando...")
-            : formMode === "edit"
-            ? t("empresa.actions.update", "Actualizar")
-            : t("empresa.actions.create", "Registrar")}
-        </Button>
-      </DialogActions>
-    </Dialog>
+            ) : (
+              <BusinessOutlinedIcon />
+            )}
+          </Box>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 500, color: tk.textPrimary }}>
+              {t("empresa.form.fields.logo")}
+            </Typography>
+            <Typography sx={helperSx}>{logoFile ? logoFile.name : t("empresa.form.helpers.logo")}</Typography>
+          </Box>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<FileUploadOutlinedIcon />}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t("empresa.form.actions.uploadLogo")}
+          </Button>
+          <input ref={fileInputRef} type="file" accept={LOGO_TYPE} hidden onChange={handleLogoChange} />
+        </Box>
+        {errors.logo ? <FormHelperText error>{errors.logo}</FormHelperText> : null}
+      </Box>
+    </FormModal>
   );
 }
 
 EmpresaForm.propTypes = {
+  open: PropTypes.bool,
+  setOpen: PropTypes.func,
+  formMode: PropTypes.oneOf(["create", "edit"]),
+  selectedRow: PropTypes.object,
   personas: PropTypes.array,
   tiposIdentificacion: PropTypes.array,
-  setMessage: PropTypes.func.isRequired,
-  reloadData: PropTypes.func.isRequired,
-  open: PropTypes.bool.isRequired,
-  setOpen: PropTypes.func.isRequired,
-  formMode: PropTypes.string,
-  selectedRow: PropTypes.object,
+  reloadData: PropTypes.func,
+  setMessage: PropTypes.func,
 };
