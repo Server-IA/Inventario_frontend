@@ -21,7 +21,7 @@
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Tipo de bloque.       |
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Bloque.               |
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones de Espacio y Tipo de espacio.    |
- | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones del modulo Sección.              |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Traducciones de Sección y Subsección.         |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
@@ -88,6 +88,10 @@ const translationGroupLoaders = {
   seccion: {
     es: () => import("../locales/es/seccion.json"),
     en: () => import("../locales/en/seccion.json"),
+  },
+  subseccion: {
+    es: () => import("../locales/es/subseccion.json"),
+    en: () => import("../locales/en/subseccion.json"),
   },
   bloque: {
     es: () => import("../locales/es/bloque.json"),

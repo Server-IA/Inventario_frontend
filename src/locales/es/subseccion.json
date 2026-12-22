@@ -1,0 +1,109 @@
+{
+  "title": "Gestión de subsecciones",
+  "breadcrumbs": {
+    "section": "Parametrización",
+    "locations": "Ubicaciones",
+    "current": "Subsecciones"
+  },
+  "actions": {
+    "add": "Agregar subsección"
+  },
+  "filters": {
+    "title": "Filtrar subsecciones",
+    "description": "Elige uno o varios criterios.",
+    "headquarters": "Sede",
+    "allSedes": "Todas las sedes",
+    "block": "Bloque",
+    "allBloques": "Todos los bloques de esta sede",
+    "space": "Espacio",
+    "allEspacios": "Todos los espacios de este bloque",
+    "section": "Sección",
+    "allSecciones": "Todas las secciones de este espacio",
+    "country": "País",
+    "department": "Departamento",
+    "municipality": "Municipio",
+    "status": "Estado",
+    "sections": {
+      "location": "Ubicación",
+      "geography": "Geografía (opcional): País, Departamento, Municipio",
+      "status": "Estado"
+    },
+    "helpers": {
+      "location": "Sede → Bloque → Espacio → Sección. Cada nivel se habilita cuando eliges el anterior.",
+      "geography": "Ábrela si no recuerdas la sede; acota la lista de sedes."
+    }
+  },
+  "columns": {
+    "subseccion": "Subsección",
+    "section": "Sección",
+    "status": "Estado"
+  },
+  "pagination": {
+    "rowsLabel": "subsecciones"
+  },
+  "empty": {
+    "noData": "Aún no hay subsecciones",
+    "noResults": "Ninguna subsección coincide con los filtros aplicados",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar la lista de subsecciones."
+  },
+  "confirm": {
+    "inactivate": {
+      "title": "¿Inactivar la subsección «{{name}}»?",
+      "description": "Dejará de aparecer al elegir una ubicación. Puedes activarla de nuevo cuando quieras."
+    },
+    "activate": {
+      "title": "¿Activar la subsección «{{name}}»?",
+      "description": "Volverá a aparecer al elegir una ubicación."
+    }
+  },
+  "messages": {
+    "loadError": "No se pudo cargar la información de subsecciones.",
+    "catalogLoadWarning": "No se pudieron cargar todas las sedes, bloques, espacios o secciones.",
+    "createSuccess": "Subsección creada.",
+    "updateSuccess": "Subsección actualizada.",
+    "saveError": "No se pudo guardar la subsección.",
+    "inactivated": "Se inactivó la subsección «{{name}}».",
+    "activated": "Se activó la subsección «{{name}}»."
+  },
+  "form": {
+    "createTitle": "Agregar subsección",
+    "editTitle": "Editar subsección",
+    "sections": {
+      "where": "¿Dónde queda?",
+      "data": "Datos de la subsección"
+    },
+    "fields": {
+      "sede": "Sede",
+      "bloque": "Bloque",
+      "space": "Espacio",
+      "section": "Sección",
+      "name": "Nombre",
+      "description": "Descripción"
+    },
+    "placeholders": {
+      "sede": "Buscar sede...",
+      "seccion": "Selecciona una sección",
+      "name": "Ej.: Nivel 3"
+    },
+    "helpers": {
+      "where": "Sede → Bloque → Espacio → Sección. Cada nivel se habilita cuando eliges el anterior.",
+      "noSedes": "Ninguna sede coincide",
+      "bloque": "Elige primero la sede",
+      "space": "Elige primero el bloque",
+      "section": "Elige primero el espacio",
+      "optional": "Opcional"
+    },
+    "validation": {
+      "sedeRequired": "Elige la sede.",
+      "bloqueRequired": "Elige el bloque.",
+      "espacioRequired": "Elige el espacio.",
+      "seccionRequired": "Elige la sección.",
+      "nameRequired": "Escribe el nombre de la subsección.",
+      "nameMax": "El nombre no debe superar los {{max}} caracteres.",
+      "descriptionMax": "La descripción no debe superar los {{max}} caracteres.",
+      "invalidChars": "El texto tiene caracteres no permitidos.",
+      "requiredBanner": "Debe completar todos los campos requeridos. Revisa los {{count}} campos marcados en rojo."
+    }
+  }
+}

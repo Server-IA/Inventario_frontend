@@ -17,7 +17,8 @@
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupo propio de Bloque.     |
  | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupos propios de Espacio y |
  |            |         |                      | Tipo de espacio.            |
- | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupo propio de Sección.    |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Grupos propios de Sección y |
+ |            |         |                      | Subsección.                 |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import { defaultTranslationGroups, translationGroups } from "@/i18n.js";
@@ -40,6 +41,7 @@ const dashboardModuleTranslationGroups = {
   espacio: ["espacio"],
   tipo_espacio: ["tipoEspacio"],
   seccion: ["seccion"],
+  subseccion: ["subseccion"],
   bloque: ["bloque"],
   tipo_bloque: ["tipoBloque"],
   tipo_sede: ["tipoSede"],
