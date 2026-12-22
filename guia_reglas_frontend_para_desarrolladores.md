@@ -15,7 +15,7 @@ No describe solo reglas generales; tambien resume la forma real en la que esta o
 - Internacionalizacion: `i18next` + `react-i18next`.
 - Cliente HTTP principal: `src/components/axiosConfig.js`.
 - Entrada principal de i18n: `src/i18n.js`.
-- Bootstrap principal: `src/App.jsx`.
+- Punto de entrada: `src/main.jsx`, que monta `src/app/Main.jsx`.
 - Modulos y reutilizables compartidos: `src/components/common`.
 - Idiomas activos: `es` y `en`.
 - Base path de la app: `/inventario`.
@@ -24,8 +24,10 @@ No describe solo reglas generales; tambien resume la forma real en la que esta o
 
 Rutas y carpetas que una IA debe revisar primero:
 
-- `src/App.jsx`
-  Punto de entrada funcional del frontend.
+- `src/main.jsx`
+  Punto de entrada del bundler; solo monta `src/app/Main.jsx`.
+- `src/app/Main.jsx`
+  Arranque funcional del frontend: espera la carga de i18n y renderiza el tema y el router (`src/routes/appRouter.jsx`).
 - `src/i18n.js`
   Registro central de archivos de traduccion y resolucion de idioma.
 - `src/components/axiosConfig.js`
@@ -167,8 +169,8 @@ Antes de implementar cambios, revisar en este orden:
 
 1. `package.json`
    para comandos y dependencias.
-2. `src/App.jsx`
-   para bootstrap, layout general y carga de i18n.
+2. `src/app/Main.jsx`
+   para el arranque, el tema, la carga de i18n y el router.
 3. `src/i18n.js`
    para namespaces y archivos de traduccion registrados.
 4. `src/components/axiosConfig.js`
@@ -965,7 +967,7 @@ Checklist tecnico:
 - No tocar autenticacion o persistencia de tokens salvo que sea el requerimiento.
 - No reintroducir modulos legacy eliminados.
 - No crear nuevos textos hardcoded aunque el archivo viejo ya los tenga.
-- No agregar o quitar rutas, modulos o loaders sin revisar primero `Navigator2.jsx`, `App.jsx` y los JSON de traduccion.
+- No agregar o quitar rutas, modulos o loaders sin revisar primero `Navigator2.jsx`, `src/routes/appRouter.jsx` y los JSON de traduccion.
 
 ## 15. Recomendacion de implementacion visual
 
@@ -984,7 +986,7 @@ La implementacion en codigo debe transformar esas decisiones de Figma en compone
 
 ## 16. Checklist final para una IA antes de entregar cambios
 
-- lei `package.json`, `App.jsx`, `i18n.js` y `axiosConfig.js`;
+- lei `package.json`, `src/app/Main.jsx`, `i18n.js` y `axiosConfig.js`;
 - use componentes compartidos donde correspondia;
 - agregue traducciones en `es` y `en`;
 - no deje textos hardcoded;
