@@ -1,395 +1,350 @@
 /*=============================================================================
  Nombre del archivo : Empresa.jsx
- Descripcion        : Componente principal del m�dulo de empresas (HU-043.1).
+ Descripcion        : Modulo principal para la gestion de empresas.
 ===============================================================================
  CONTROL DE CAMBIOS
- +------------+---------+----------------------+-----------------------------+
- |   Fecha    | Versi�n |      Autor           | Descripci�n del cambio      |
- +------------+---------+----------------------+-----------------------------+
- | 2026-08-16 | 0.5.0   | Jeisson Sanchez      | HU-043.1 Registrar empresa  |
- | 2026-08-16 | 0.5.1   | Jeisson Sanchez      | HU-043.3 Detalle empresa    |
- | 2026-08-16 | 0.5.2   | Jeisson Sanchez      | HU-043.4 Actualizar empresa |
- | 2026-08-16 | 0.5.3   | Jeisson Sanchez      | HU-043.5 Activar/Inactivar  |
- | 2026-08-25 | 0.4.0   | Jeisson Sanchez      | Ajustes de UX segun QA      |
- +------------+---------+----------------------+-----------------------------+
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-08-16 | 0.5.0   | Jeisson Sanchez      | HU-043.1 Registrar empresa                    |
+ | 2026-08-16 | 0.5.1   | Jeisson Sanchez      | HU-043.3 Detalle empresa                      |
+ | 2026-08-16 | 0.5.2   | Jeisson Sanchez      | HU-043.4 Actualizar empresa                   |
+ | 2026-08-16 | 0.5.3   | Jeisson Sanchez      | HU-043.5 Activar/Inactivar                    |
+ | 2026-08-25 | 0.4.0   | Jeisson Sanchez      | Ajustes de UX segun QA                        |
+ | 2026-12-21 | 0.4.0   | Laura Nossa          | Rediseño según SPEC-FE-empresa con los        |
+ |            |         |                      | componentes del design system.                |
+ +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 /**
- * @file Empresa.jsx
+ * Gestión de empresas.
  * @module Empresa
- * @description Componente principal para la gesti�n de empresas.
- * @author Jeisson Sanchez
  */
-
-import * as React from "react";
-import { Button } from "@mui/material";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
-import DialogTitle from "@mui/material/DialogTitle";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import ToggleOffIcon from "@mui/icons-material/ToggleOff";
-import ToggleOnIcon from "@mui/icons-material/ToggleOn";
-import axios from "@/lib/http.js";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Box, Button } from "@mui/material";
+import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import { useTranslation } from "react-i18next";
+
+import axios from "@/lib/http.js";
 import MessageSnackBar from "@/components/MessageSnackBar";
+import CrudFilterModal from "@/components/common/CrudFilterModal";
 import GridActionBar from "@/components/common/GridActionBar";
 import SectionHeader from "@/components/common/SectionHeader";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import { resolveErrorText } from "@/components/utils/apiErrors";
 import EmpresaForm from "./EmpresaForm.jsx";
 import EmpresaGrid from "./EmpresaGrid.jsx";
 import EmpresaDetailDialog from "./EmpresaDetailDialog.jsx";
-import { TextField, FormControl, InputLabel, Select, MenuItem, Box, Stack } from "@mui/material";
+
+const ESTADO_ACTIVO = 1;
+const ESTADO_INACTIVO = 2;
+const DEFAULT_PAGE_SIZE = 10;
+
+const EMPTY_FILTERS = {
+  tipoIdentificacionId: "",
+  identificacion: "",
+  nombre: "",
+  correo: "",
+  estado: "",
+};
+
+const FILTER_SECTIONS = [
+  { id: "data", columns: 2 },
+  { id: "status", labelKey: "empresa.filters.status" },
+];
 
 /**
- * @typedef {Object} SnackbarMessage
- * @property {boolean} open - Si el mensaje est� visible
- * @property {string} severity - Nivel de severidad ("success", "error", etc.)
- * @property {string} text - Texto del mensaje
+ * Convierte los filtros de la pantalla en los parámetros del listado.
+ * @param {Object} filters Filtros aplicados.
+ * @returns {Object}
  */
+const toQueryParams = (filters) => {
+  const params = {};
+  ["tipoIdentificacionId", "identificacion", "nombre", "correo"].forEach((key) => {
+    const value = typeof filters[key] === "string" ? filters[key].trim() : filters[key];
+    if (value) params[key] = value;
+  });
+  if (filters.estado === "active") params.estadoId = ESTADO_ACTIVO;
+  if (filters.estado === "inactive") params.estadoId = ESTADO_INACTIVO;
+  return params;
+};
 
 /**
- * Componente principal para la gesti�n de empresas.
- *
- * @returns {JSX.Element} El m�dulo de gesti�n de empresas
+ * Pantalla de empresas: lista paginada en el servidor, filtros en modal, detalle,
+ * formulario de registro y edición, e inactivación o activación.
+ * @returns {JSX.Element}
  */
 export default function Empresa() {
   const { t } = useTranslation();
-  const [message, setMessage] = React.useState(
-    /** @type {SnackbarMessage} */ ({
-      open: false,
-      severity: "success",
-      text: "",
-    })
-  );
-  const [personas, setPersonas] = React.useState([]);
-  const [tiposIdentificacion, setTiposIdentificacion] = React.useState([]);
-  const [openForm, setOpenForm] = React.useState(false);
-  const [formMode, setFormMode] = React.useState("create");
-  const [gridRefreshKey, setGridRefreshKey] = React.useState(0);
-  
-  const [openFilters, setOpenFilters] = React.useState(false);
-  const [filters, setFilters] = React.useState({
-    tipoIdentificacionId: "",
-    identificacion: "",
-    nombre: "",
-    correo: "",
-    estadoId: "",
-  });
-  const [tempFilters, setTempFilters] = React.useState(filters);
+  const { dashboardSection } = useParams();
+  const navigate = useNavigate();
+  const [empresas, setEmpresas] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: DEFAULT_PAGE_SIZE });
+  const [personas, setPersonas] = useState([]);
+  const [tiposIdentificacion, setTiposIdentificacion] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [openFilters, setOpenFilters] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [formMode, setFormMode] = useState("create");
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toggling, setToggling] = useState(false);
+  const [message, setMessage] = useState({ open: false, severity: "success", text: "" });
 
-  const [selectedRow, setSelectedRow] = React.useState(null);
-  const [openDetail, setOpenDetail] = React.useState(false);
-  const [detail, setDetail] = React.useState(null);
-  const [detailLoading, setDetailLoading] = React.useState(false);
-  const [detailError, setDetailError] = React.useState("");
-  const [openConfirm, setOpenConfirm] = React.useState(false);
-  const [toggling, setToggling] = React.useState(false);
+  const loadCatalogs = async () => {
+    const [personasRes, tiposRes] = await Promise.allSettled([
+      axios.get("/v1/persona", { params: { page: 0, size: 500 } }),
+      axios.get("/v1/tipo_identificacion"),
+    ]);
+    const unwrap = (data) => (Array.isArray(data) ? data : data?.content ?? []);
+    setPersonas(personasRes.status === "fulfilled" ? unwrap(personasRes.value.data) : []);
+    setTiposIdentificacion(tiposRes.status === "fulfilled" ? unwrap(tiposRes.value.data) : []);
+    if ([personasRes, tiposRes].some((result) => result.status === "rejected")) {
+      setMessage({ open: true, severity: "warning", text: t("empresa.messages.catalogLoadWarning") });
+    }
+  };
 
-  /**
-   * Carga las personas y los tipos de identificaci�n usados por el formulario.
-   */
-  const reloadData = React.useCallback(() => {
-    axios
-      .get("/v1/persona", { params: { page: 0, size: 500 } })
-      .then((res) => setPersonas(res.data.content || []))
-      .catch((err) => console.error("Error al cargar personas:", err));
+  const reloadData = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data } = await axios.get("/v1/empresas", {
+        params: {
+          page: paginationModel.page,
+          size: paginationModel.pageSize,
+          sortBy: "nombre,asc",
+          ...toQueryParams(filters),
+        },
+      });
+      const list = data?.data ?? [];
+      setEmpresas(list);
+      setRowCount(data?.header?.totalElements ?? list.length);
+      setSelectedRow((current) =>
+        current ? list.find((row) => Number(row.id) === Number(current.id)) ?? null : null
+      );
+    } catch (error) {
+      setLoadError(true);
+      setMessage({ open: true, severity: "error", text: resolveErrorText(error, t, "empresa.messages.loadError") });
+    } finally {
+      setLoading(false);
+    }
+  }, [filters, paginationModel, t]);
 
-    axios
-      .get("/v1/tipo_identificacion")
-      .then((res) => setTiposIdentificacion(res.data || []))
-      .catch((err) => console.error("Error al cargar tipos de identificaci�n:", err));
+  useEffect(() => {
+    loadCatalogs();
   }, []);
 
-  /**
-   * Recarga datos de soporte y dispara el refresco del listado de empresas.
-   * Se usa como callback de �xito del formulario tras registrar una empresa.
-   */
-  const handleEmpresaCreated = React.useCallback(() => {
-    reloadData();
-    setGridRefreshKey((key) => key + 1);
-  }, [reloadData]);
-
-  React.useEffect(() => {
+  useEffect(() => {
     reloadData();
   }, [reloadData]);
 
-  /**
-   * Abre el formulario de registro de una nueva empresa.
-   */
-  const handleAdd = () => {
+  const rows = useMemo(
+    () => empresas.map((empresa) => ({ ...empresa, estadoId: Number(empresa.estadoId) })),
+    [empresas]
+  );
+
+  const activeFiltersCount = Object.keys(EMPTY_FILTERS).filter((key) => Boolean(filters[key])).length;
+  const hasActiveFilters = activeFiltersCount > 0;
+  const selected = selectedRow ? rows.find((row) => Number(row.id) === Number(selectedRow.id)) ?? null : null;
+  const isActive = selected?.estadoId === ESTADO_ACTIVO;
+
+  const fieldsEmpresa = useMemo(
+    () => [
+      {
+        name: "tipoIdentificacionId",
+        section: "data",
+        labelKey: "empresa.filters.idType",
+        allLabelKey: "empresa.filters.allTypes",
+        options: tiposIdentificacion.map((tipo) => ({ value: Number(tipo.id), label: tipo.nombre })),
+      },
+      {
+        name: "identificacion",
+        section: "data",
+        type: "text",
+        labelKey: "empresa.filters.identification",
+        placeholderKey: "empresa.filters.placeholders.identification",
+      },
+      {
+        name: "nombre",
+        section: "data",
+        type: "text",
+        labelKey: "empresa.filters.name",
+        placeholderKey: "empresa.filters.placeholders.name",
+      },
+      {
+        name: "correo",
+        section: "data",
+        type: "text",
+        labelKey: "empresa.filters.email",
+        placeholderKey: "empresa.filters.placeholders.email",
+      },
+      {
+        name: "estado",
+        section: "status",
+        type: "segmented",
+        labelKey: "empresa.filters.status",
+        options: [
+          { value: "", label: t("common.statusFilter.all") },
+          { value: "active", label: t("common.statusFilter.active") },
+          { value: "inactive", label: t("common.statusFilter.inactive") },
+        ],
+      },
+    ],
+    [t, tiposIdentificacion]
+  );
+
+  const applyFilters = (next) => {
+    setFilters(next);
+    setPaginationModel((current) => ({ ...current, page: 0 }));
+  };
+
+  const handleFiltersClear = () => {
+    applyFilters(EMPTY_FILTERS);
+    setOpenFilters(false);
+  };
+
+  const openCreate = () => {
     setFormMode("create");
-    setSelectedRow(null);
-    setOpenForm(true);
+    setFormOpen(true);
   };
 
-  /**
-   * Abre el formulario para actualizar la empresa seleccionada.
-   */
-  const handleUpdate = () => {
-    if (!selectedRow) return;
+  const openEdit = () => {
+    setDetailOpen(false);
     setFormMode("edit");
-    setOpenForm(true);
+    setFormOpen(true);
   };
 
-  const handleOpenFilters = () => {
-    setTempFilters(filters);
-    setOpenFilters(true);
+  const openToggle = () => {
+    setDetailOpen(false);
+    setConfirmOpen(true);
   };
 
-  const handleApplyFilters = () => {
-    setFilters(tempFilters);
-    setOpenFilters(false);
-  };
-
-  const handleClearFilters = () => {
-    const emptyFilters = {
-      tipoIdentificacionId: "",
-      identificacion: "",
-      nombre: "",
-      correo: "",
-      estadoId: "",
-    };
-    setTempFilters(emptyFilters);
-    setFilters(emptyFilters);
-    setOpenFilters(false);
-  };
-
-  /**
-   * Consulta el detalle de la empresa seleccionada en el modal.
-   */
-  const handleView = () => {
-    if (!selectedRow) return;
-    setOpenDetail(true);
-    setDetail(null);
-    setDetailError("");
-    setDetailLoading(true);
-
-    axios
-      .get(`/v1/empresas/${selectedRow.id}`)
-      .then((resp) => {
-        setDetail(resp?.data ?? {});
-      })
-      .catch((err) => {
-        console.error("Error al consultar detalle de empresa:", err);
-        setDetailError(err.response?.data?.message ?? t("empresa.detail.loadError", "No se pudo cargar el detalle."));
-      })
-      .finally(() => setDetailLoading(false));
-  };
-
-  /** Indica si la empresa seleccionada está activa (estadoId === 1). */
-  const isActive = selectedRow?.estadoId === 1;
-
-  /**
-   * Ejecuta el cambio de estado de la empresa seleccionada (Activar/Inactivar).
-   */
-  const confirmToggleEstado = () => {
-    if (!selectedRow) return;
+  const handleConfirmToggle = async () => {
+    if (!selected) return;
     setToggling(true);
-
-    axios
-      .patch(
-        `/v1/empresas/${selectedRow.id}/estado`,
-        { activo: !isActive },
-        { headers: { "Content-Type": "application/json" } }
-      )
-      .then(() => {
-        setMessage({
-          open: true,
-          severity: "success",
-          text: isActive
-            ? t("empresa.messages.inactivated", "Empresa inactivada con éxito!")
-            : t("empresa.messages.activated", "Empresa activada con éxito!"),
-        });
-        setOpenConfirm(false);
-        setSelectedRow(null);
-        setGridRefreshKey((key) => key + 1);
-      })
-      .catch((err) => {
-        const detail =
-          err.response?.data?.detail ||
-          err.response?.data?.message ||
-          err.message;
-        setMessage({
-          open: true,
-          severity: "error",
-          text: `${t("empresa.messages.toggleError", "Error al cambiar el estado:")} ${detail}`,
-        });
-      })
-      .finally(() => setToggling(false));
+    try {
+      await axios.patch(`/v1/empresas/${selected.id}/estado`, { activo: !isActive });
+      setMessage({
+        open: true,
+        severity: "success",
+        text: t(isActive ? "empresa.messages.inactivated" : "empresa.messages.activated", { name: selected.nombre }),
+      });
+      setConfirmOpen(false);
+      await reloadData();
+    } catch (error) {
+      setConfirmOpen(false);
+      setMessage({ open: true, severity: "error", text: resolveErrorText(error, t, "empresa.messages.toggleError") });
+      if (error?.response?.status === 404) await reloadData();
+    } finally {
+      setToggling(false);
+    }
   };
+
+  const breadcrumbs = [
+    { labelKey: "empresa.breadcrumbs.section", to: `/${dashboardSection}` },
+    { labelKey: "empresa.breadcrumbs.organization" },
+    { labelKey: "empresa.breadcrumbs.current" },
+  ];
 
   return (
-    <div style={{ height: "100%", width: "100%" }}>
-      <SectionHeader title={t("empresa.title", "Gesti�n de Empresas")} />
-
-      <MessageSnackBar message={message} setMessage={setMessage} />
+    <Box sx={{ p: 2 }}>
+      <SectionHeader titleKey="empresa.title" breadcrumbs={breadcrumbs} />
 
       <GridActionBar
-        onAdd={handleAdd}
-        onUpdate={handleUpdate}
-        onFilters={handleOpenFilters}
-        canUpdate={!!selectedRow}
-        canDelete={false}
-        showDelete={false}
+        onFilters={() => setOpenFilters(true)}
+        onClearFilters={handleFiltersClear}
+        hasActiveFilters={hasActiveFilters}
         extraActions={
-          <Stack direction="row" spacing={{ xs: 1, md: 2 }}>
-            <Button
-              onClick={handleView}
-              startIcon={<VisibilityIcon />}
-              disabled={!selectedRow}
-            >
-              {t("common.actions.viewDetail")}
-            </Button>
-            <Button
-              onClick={() => setOpenConfirm(true)}
-              startIcon={isActive ? <ToggleOffIcon /> : <ToggleOnIcon />}
-              disabled={!selectedRow}
-              color={isActive ? "warning" : "success"}
-            >
-              {isActive
-                ? t("empresa.actions.inactivate", "Inactivar")
-                : t("empresa.actions.activate", "Activar")}
-            </Button>
-          </Stack>
+          <Button
+            variant="outlined"
+            startIcon={<AccountTreeOutlinedIcon />}
+            onClick={() => navigate(`/${dashboardSection}/grupo`)}
+          >
+            {t("empresa.actions.grupos")}
+          </Button>
         }
-      />
-
-      <EmpresaForm
-        personas={personas}
-        tiposIdentificacion={tiposIdentificacion}
-        setMessage={setMessage}
-        reloadData={handleEmpresaCreated}
-        open={openForm}
-        setOpen={setOpenForm}
-        formMode={formMode}
-        selectedRow={selectedRow}
-      />
-
-      <EmpresaGrid 
-        refreshKey={gridRefreshKey} 
-        filters={filters} 
-        selectedRow={selectedRow}
-        setSelectedRow={setSelectedRow}
-      />
-
-      <EmpresaDetailDialog
-        open={openDetail}
-        data={detail}
-        loading={detailLoading}
-        error={detailError}
-        onClose={() => {
-          setOpenDetail(false);
-          setDetail(null);
-          setDetailError("");
+        onAdd={openCreate}
+        onView={() => setDetailOpen(true)}
+        onUpdate={openEdit}
+        onToggleState={() => setConfirmOpen(true)}
+        canAdd={!loading}
+        canView={Boolean(selected) && !loading}
+        canUpdate={Boolean(selected) && !loading}
+        canToggleState={Boolean(selected) && !loading}
+        toggleStateMode={selected && !isActive ? "activate" : "inactivate"}
+        labels={{
+          filters: hasActiveFilters
+            ? `${t("common.actions.filters")} (${activeFiltersCount})`
+            : t("common.actions.filters"),
         }}
       />
 
-      {/* Diálogo de confirmación para Activar / Inactivar */}
-      <Dialog open={openConfirm} onClose={() => !toggling && setOpenConfirm(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>
-          {isActive
-            ? t("empresa.confirm.inactivateTitle", "Inactivar empresa")
-            : t("empresa.confirm.activateTitle", "Activar empresa")}
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {isActive
-              ? t(
-                  "empresa.confirm.inactivateBody",
-                  "¿Está seguro de que desea inactivar la empresa «{{nombre}}»?",
-                  { nombre: selectedRow?.nombre }
-                )
-              : t(
-                  "empresa.confirm.activateBody",
-                  "¿Está seguro de que desea activar la empresa «{{nombre}}»?",
-                  { nombre: selectedRow?.nombre }
-                )}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenConfirm(false)} disabled={toggling}>
-            {t("common.actions.cancel", "Cancelar")}
-          </Button>
-          <Button
-            onClick={confirmToggleEstado}
-            variant="contained"
-            disabled={toggling}
-            color={isActive ? "warning" : "success"}
-          >
-            {toggling
-              ? t("common.actions.saving", "Guardando...")
-              : isActive
-              ? t("empresa.actions.inactivate", "Inactivar")
-              : t("empresa.actions.activate", "Activar")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <EmpresaGrid
+        empresas={rows}
+        rowCount={rowCount}
+        paginationModel={paginationModel}
+        setPaginationModel={setPaginationModel}
+        selectedRow={selected}
+        setSelectedRow={setSelectedRow}
+        loading={loading}
+        loadError={loadError}
+        hasActiveFilters={hasActiveFilters}
+        onRetry={reloadData}
+        onAdd={openCreate}
+        onClearFilters={handleFiltersClear}
+      />
 
-      <Dialog open={openFilters} onClose={() => setOpenFilters(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>{t("common.actions.filters", "Filtros")}</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mt: 1 }}>
-            <FormControl fullWidth size="small">
-              <InputLabel>{t("empresa.grid.tipoIdentificacion", "Tipo de Identificaci�n")}</InputLabel>
-              <Select
-                value={tempFilters.tipoIdentificacionId}
-                label={t("empresa.grid.tipoIdentificacion", "Tipo de Identificaci�n")}
-                onChange={(e) => setTempFilters({ ...tempFilters, tipoIdentificacionId: e.target.value })}
-              >
-                <MenuItem value="">{t("common.labels.all", "Todos")}</MenuItem>
-                {tiposIdentificacion.map((tipo) => (
-                  <MenuItem key={tipo.id} value={tipo.id}>
-                    {tipo.nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+      <EmpresaDetailDialog
+        open={detailOpen && Boolean(selected)}
+        empresaId={selected?.id ?? null}
+        onClose={() => setDetailOpen(false)}
+        onEdit={openEdit}
+        onToggleState={openToggle}
+      />
 
-            <TextField
-              size="small"
-              fullWidth
-              label={t("empresa.grid.identificacion", "No. de Identificaci�n")}
-              value={tempFilters.identificacion}
-              onChange={(e) => setTempFilters({ ...tempFilters, identificacion: e.target.value })}
-            />
+      <EmpresaForm
+        open={formOpen}
+        setOpen={setFormOpen}
+        formMode={formMode}
+        selectedRow={formMode === "edit" ? selected : null}
+        personas={personas}
+        tiposIdentificacion={tiposIdentificacion}
+        reloadData={reloadData}
+        setMessage={setMessage}
+      />
 
-            <TextField
-              size="small"
-              fullWidth
-              label={t("empresa.grid.nombre", "Nombre")}
-              value={tempFilters.nombre}
-              onChange={(e) => setTempFilters({ ...tempFilters, nombre: e.target.value })}
-            />
+      <ConfirmDialog
+        open={confirmOpen && Boolean(selected)}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={handleConfirmToggle}
+        title={t(isActive ? "empresa.confirm.inactivate.title" : "empresa.confirm.activate.title", {
+          name: selected?.nombre ?? "",
+        })}
+        description={t(isActive ? "empresa.confirm.inactivate.description" : "empresa.confirm.activate.description")}
+        confirmLabel={t(isActive ? "common.actions.inactivate" : "common.actions.activate")}
+        tone={isActive ? "danger" : "primary"}
+        loading={toggling}
+      />
 
-            <TextField
-              size="small"
-              fullWidth
-              label={t("empresa.grid.correo", "Correo")}
-              value={tempFilters.correo}
-              onChange={(e) => setTempFilters({ ...tempFilters, correo: e.target.value })}
-            />
+      <MessageSnackBar message={message} setMessage={setMessage} />
 
-            <FormControl fullWidth size="small">
-              <InputLabel>{t("empresa.grid.estado", "Estado")}</InputLabel>
-              <Select
-                value={tempFilters.estadoId}
-                label={t("empresa.grid.estado", "Estado")}
-                onChange={(e) => setTempFilters({ ...tempFilters, estadoId: e.target.value })}
-              >
-                <MenuItem value="">{t("common.labels.all", "Todos")}</MenuItem>
-                <MenuItem value={1}>{t("empresa.estado.activo", "Activo")}</MenuItem>
-                <MenuItem value={2}>{t("empresa.estado.inactivo", "Inactivo")}</MenuItem>
-              </Select>
-            </FormControl>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClearFilters}>{t("common.actions.clear", "Limpiar")}</Button>
-          <Button variant="contained" onClick={handleApplyFilters}>
-            {t("common.actions.apply", "Aplicar")}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </div>
+      <CrudFilterModal
+        open={openFilters}
+        onClose={() => setOpenFilters(false)}
+        titleKey="empresa.filters.title"
+        descriptionKey="empresa.filters.description"
+        sections={FILTER_SECTIONS}
+        fields={fieldsEmpresa}
+        values={filters}
+        onApply={(draft) => {
+          applyFilters(draft);
+          setOpenFilters(false);
+        }}
+      />
+    </Box>
   );
 }
