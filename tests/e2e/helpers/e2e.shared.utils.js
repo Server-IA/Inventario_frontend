@@ -537,31 +537,20 @@ export async function openModuleScreen(page, request, moduleKey, headingRegex) {
   }
 }
 
-async function openProfileMenu(page) {
-  const roleMenuItem = page.getByRole('menuitem', { name: /Cambiar empresa\/rol/i }).first();
+async function openContextSelectorMenu(page, companyName) {
+  const selectorButton = page
+    .getByTestId('context-selector-trigger')
+    .or(companyName
+      ? page.getByRole('button', { name: new RegExp(escapeRegex(companyName), 'i') }).first()
+      : page.getByRole('button', { name: /Seleccionar contexto|Select context/i }).first());
 
-  for (let attempt = 1; attempt <= 5; attempt += 1) {
-    const candidates = [
-      page.locator('button[aria-controls="simple-menu"]').first(),
-      page.locator('button[aria-haspopup="true"]:has(svg[data-testid="AccountCircleIcon"])').first(),
-      page.locator('header button[aria-haspopup="true"]').filter({ hasNot: page.locator('#language-menu') }).last(),
-      page.locator('header button').last(),
-    ];
+  await expect(selectorButton).toBeVisible({ timeout: 15000 });
+  await expect(selectorButton).toBeEnabled({ timeout: 10000 });
+  await selectorButton.click({ timeout: 10000 });
 
-    for (const candidate of candidates) {
-      if (await candidate.isVisible().catch(() => false)) {
-        await expect(candidate).toBeEnabled({ timeout: 10000 });
-        await candidate.click({ timeout: 10000 });
-        if (await roleMenuItem.isVisible().catch(() => false)) {
-          return;
-        }
-      }
-    }
-
-    await page.waitForTimeout(400);
-  }
-
-  throw new Error('No se pudo abrir el menú de perfil para cambiar empresa/rol.');
+  const menu = page.locator('#context-selector-menu').last();
+  await expect(menu).toBeVisible({ timeout: 10000 });
+  return menu;
 }
 
 export async function switchCompanyRoleFromProfile(page, options = {}) {
@@ -572,18 +561,37 @@ export async function switchCompanyRoleFromProfile(page, options = {}) {
 
   await page.goto('/inventario/');
   await expectBaseMenuVisible(page);
-  await openProfileMenu(page);
+  const menu = await openContextSelectorMenu(page, companyName);
 
-  const switchMenuItem = page.getByRole('menuitem', { name: /Cambiar empresa\/rol/i }).first();
-  if (!(await switchMenuItem.isVisible().catch(() => false))) {
-    // Single company/role context: nothing to switch.
+  const singleContextHint = menu.getByText(/solo tiene un contexto disponible actualmente|only one available context/i).first();
+  if (await singleContextHint.isVisible().catch(() => false)) {
     return;
   }
 
-  await switchMenuItem.click();
+  if (roleName) {
+    const roleMenuItem = menu.getByRole('menuitem', { name: new RegExp(escapeRegex(roleName), 'i') }).first();
+    if (await roleMenuItem.isVisible().catch(() => false)) {
+      await roleMenuItem.click();
+      await page.waitForLoadState('domcontentloaded');
+      return;
+    }
+  }
+
+  if (companyName) {
+    const companyMenuItem = menu.getByRole('menuitem', { name: new RegExp(escapeRegex(companyName), 'i') }).first();
+    if (await companyMenuItem.isVisible().catch(() => false)) {
+      await companyMenuItem.click();
+      await page.waitForLoadState('domcontentloaded');
+      return;
+    }
+  }
+
+  const viewAllAction = menu.getByRole('menuitem', { name: /Ver todas las empresas y roles|See all companies and roles/i }).first();
+  await expect(viewAllAction).toBeVisible({ timeout: 10000 });
+  await viewAllAction.click();
 
   const dialog = page.locator('[role="dialog"]:visible').last();
-  await expect(dialog.getByText(/Cambiar empresa\/rol/i)).toBeVisible({ timeout: 15000 });
+  await expect(dialog).toBeVisible({ timeout: 15000 });
 
   if (companyName) {
     const companyCardText = dialog.getByText(exactTextRegex(companyName)).first();
@@ -601,7 +609,7 @@ export async function switchCompanyRoleFromProfile(page, options = {}) {
     await roleText.click();
   }
 
-  await dialog.getByRole('button', { name: /Cambiar/i }).click();
+  await dialog.getByRole('button', { name: /Cambiar|Switch/i }).click();
   await expect(dialog).not.toBeVisible({ timeout: 20000 });
   await page.waitForLoadState('domcontentloaded');
 }

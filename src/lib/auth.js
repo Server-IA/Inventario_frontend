@@ -12,12 +12,80 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Retira llaves transicionales|
  |            |         |                      | del dashboard imperativo.   |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-11 | 0.5.0   | Cesar Medina         | Centraliza la lectura del   |
+ |            |         |                      | contexto activo de sesión.  |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 export const hasValidToken = () => {
   const token = localStorage.getItem("token");
   const expiration = Number(localStorage.getItem("token_expiration"));
 
   return Boolean(token && expiration && Date.now() < expiration);
+};
+
+const parseStoredRolesByCompany = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("rolesByCompany") || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const normalizeComparableText = (value = "") =>
+  String(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[_-]+/g, " ")
+    .toLowerCase()
+    .trim();
+
+export const isSystemAdministratorRole = (roleName = "") => {
+  const normalized = normalizeComparableText(roleName);
+  return (
+    normalized.includes("administrador del sistema") ||
+    normalized.includes("administrador sistema")
+  );
+};
+
+export const getActiveContextInfo = () => {
+  const rolesByCompany = parseStoredRolesByCompany();
+  const empresaId = localStorage.getItem("empresaId");
+  const rolId = localStorage.getItem("rolId");
+
+  const byContext = rolesByCompany.find(
+    (item) =>
+      String(item?.empresaId ?? "") === String(empresaId ?? "") &&
+      String(item?.rolId ?? "") === String(rolId ?? ""),
+  );
+  const byRoleId = rolesByCompany.find(
+    (item) => String(item?.rolId ?? "") === String(rolId ?? ""),
+  );
+
+  const empresaNombre =
+    localStorage.getItem("empresaNombre") || byContext?.empresaNombre || "";
+  const rolNombre =
+    localStorage.getItem("rolNombre") ||
+    byContext?.rolNombre ||
+    byRoleId?.rolNombre ||
+    "";
+  const nombrePersona = localStorage.getItem("nombrePersona") || "";
+
+  const uniqueAssignments = new Set(
+    rolesByCompany.map((item) => `${item?.empresaId ?? ""}:${item?.rolId ?? ""}`),
+  );
+
+  return {
+    empresaId: empresaId ? String(empresaId) : "",
+    rolId: rolId ? String(rolId) : "",
+    empresaNombre,
+    rolNombre,
+    nombrePersona,
+    rolesByCompany,
+    hasActiveContext: Boolean(empresaNombre || rolNombre),
+    hasSingleContext: uniqueAssignments.size === 1 && rolesByCompany.length > 0,
+    isSystemAdministrator: isSystemAdministratorRole(rolNombre),
+  };
 };
 
 export const clearSessionStorage = () => {
@@ -30,6 +98,7 @@ export const clearSessionStorage = () => {
     "empresaId",
     "rolId",
     "empresaNombre",
+    "rolNombre",
     "rolesByCompany",
     "nombrePersona",
     "onboardingPersonaId",
