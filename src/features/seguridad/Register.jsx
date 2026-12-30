@@ -16,6 +16,9 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina compatibilidad con  |
  | 2026-12-19 | 0.4.0   | Laura Nossa          | Se retiran imports y variables sin uso.       |
  |            |         |                      | el router manual anterior.  |
+ | 2026-12-30 | 0.4.0   | Laura Nossa          | Mensaje y acción según el   |
+ |            |         |                      | código del backend; reenvío |
+ |            |         |                      | con espera.                 |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -34,6 +37,7 @@ import {
   IconButton,
   InputAdornment,
   Link,
+  Stack,
 } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
@@ -41,6 +45,24 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
+import { resendVerification } from "@/components/api/verifyClient.js";
+import {
+  AUTH_CODES,
+  DEFAULT_RESEND_COOLDOWN_SECONDS,
+  VERIFICATION_EMAIL_STORAGE_KEY,
+  formatWait,
+  resolveAuthOutcome,
+  useCooldown,
+} from "./authResponses";
+
+const OUTCOME_VIEW = {
+  [AUTH_CODES.REGISTRATION_CREATED]: { severity: "success", key: "created" },
+  [AUTH_CODES.VERIFICATION_RESSENT]: { severity: "info", key: "resent", resend: true },
+  [AUTH_CODES.ACCOUNT_VERIFIED_INCOMPLETE]: { severity: "info", key: "verifiedIncomplete", login: true },
+  [AUTH_CODES.ACCOUNT_EXISTS]: { severity: "warning", key: "accountExists", login: true, recover: true },
+  [AUTH_CODES.RATE_LIMIT_EXCEEDED]: { severity: "warning", key: "rateLimited" },
+  [AUTH_CODES.NETWORK_ERROR]: { severity: "error", key: "networkError" },
+};
 
 export default function Register() {
   const { t } = useTranslation();
@@ -76,7 +98,10 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [outcome, setOutcome] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const cooldown = useCooldown();
 
   const handleClickShowPassword = () => setShowPassword((s) => !s);
   const handleMouseDownPassword = (e) => e.preventDefault();
@@ -85,10 +110,40 @@ export default function Register() {
   const validatePassword = (pwd) =>
     /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(pwd);
 
+  const rememberEmail = () => {
+    try {
+      sessionStorage.setItem(VERIFICATION_EMAIL_STORAGE_KEY, username.trim());
+    } catch {
+      // Sin sessionStorage, la pantalla de verificación pide el correo de nuevo.
+    }
+  };
+
+  const applyOutcome = (next) => {
+    setOutcome(next);
+    if (next.code === AUTH_CODES.RATE_LIMIT_EXCEEDED) {
+      cooldown.start(next.retryAfterSeconds ?? DEFAULT_RESEND_COOLDOWN_SECONDS);
+    } else if ([AUTH_CODES.REGISTRATION_CREATED, AUTH_CODES.VERIFICATION_RESSENT].includes(next.code)) {
+      rememberEmail();
+      cooldown.start(DEFAULT_RESEND_COOLDOWN_SECONDS);
+    }
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const response = await resendVerification(username.trim());
+      applyOutcome(resolveAuthOutcome({ response }));
+    } catch (err) {
+      applyOutcome(resolveAuthOutcome({ error: err }));
+    } finally {
+      setResending(false);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
-    setSuccessMessage("");
+    setOutcome(null);
 
     if (!validateEmail(username)) {
       setError(t("auth.messages.invalidEmail"));
@@ -99,21 +154,29 @@ export default function Register() {
       return;
     }
 
+    setSubmitting(true);
     try {
-      await axios.post(
+      const response = await axios.post(
         import.meta.env.VITE_BACKEND_URI + "/auth/register",
-        { username, password },
+        { username: username.trim(), password },
         { headers: { "Accept-Language": resolveAppLanguage() } }
       );
-      setSuccessMessage(t("auth.register.success"));
+      applyOutcome(resolveAuthOutcome({ response }));
     } catch (err) {
-      if (err.response?.status === 403) {
-        setError(err.response?.data?.message || t("auth.register.duplicateEmail"));
-      } else {
-        setError(err.response?.data?.message || t("auth.register.alreadySent"));
-      }
+      applyOutcome(resolveAuthOutcome({ error: err }));
+    } finally {
+      setSubmitting(false);
     }
   };
+
+  const view = outcome ? OUTCOME_VIEW[outcome.code] : null;
+  const outcomeText = view
+    ? t(`auth.register.outcomes.${view.key}`, {
+        email: username.trim(),
+        time: formatWait(t, cooldown.secondsLeft),
+      })
+    : outcome?.message || (outcome ? t("auth.register.outcomes.unknown") : "");
+  const isRateLimited = outcome?.code === AUTH_CODES.RATE_LIMIT_EXCEEDED && cooldown.secondsLeft > 0;
 
   return (
     <Box
@@ -169,14 +232,41 @@ export default function Register() {
         </Typography>
 
         {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{error}</Alert>}
-        {successMessage && (
-          <Alert severity="success" sx={{ borderRadius: 2 }}>
-            {successMessage}
+        {outcome && (
+          <Alert severity={view?.severity ?? "error"} sx={{ borderRadius: 2 }} data-testid="register-outcome">
+            <Typography variant="body2">{outcomeText}</Typography>
+            {(view?.login || view?.recover || view?.resend) && (
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
+                {view.login && (
+                  <Button size="small" variant="contained" onClick={() => navigate("/login")}>
+                    {t("auth.register.outcomes.goToLogin")}
+                  </Button>
+                )}
+                {view.recover && (
+                  <Button size="small" variant="outlined" onClick={() => navigate("/recuperar-clave")}>
+                    {t("auth.register.outcomes.recoverPassword")}
+                  </Button>
+                )}
+                {view.resend && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={handleResend}
+                    disabled={resending || cooldown.secondsLeft > 0}
+                  >
+                    {cooldown.secondsLeft > 0
+                      ? t("auth.verify.resendIn", { time: formatWait(t, cooldown.secondsLeft) })
+                      : t("auth.verify.resend")}
+                  </Button>
+                )}
+              </Stack>
+            )}
           </Alert>
         )}
 
         <TextField
           label={t("auth.fields.email")}
+          name="email"
           variant="outlined"
           type="email"
           value={username}
@@ -203,6 +293,7 @@ export default function Register() {
 
         <TextField
           label={t("auth.fields.password")}
+          name="password"
           variant="outlined"
           type={showPassword ? "text" : "password"}
           value={password}
@@ -245,6 +336,7 @@ export default function Register() {
           type="submit"
           variant="contained"
           fullWidth
+          disabled={submitting || isRateLimited}
           sx={{
             py: "12px",
             borderRadius: 3,
