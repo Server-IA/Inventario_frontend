@@ -7,6 +7,8 @@
  |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
  +------------+---------+----------------------+-----------------------------------------------+
  | 2026-12-19 | 0.4.0   | Laura Nossa          | Se agrega encabezado y se limpia código.      |
+ | 2026-12-29 | 0.4.0   | Laura Nossa          | Guarda la sesión final y entra al dashboard   |
+ |            |         |                      | sin pedir un segundo inicio de sesión.        |
  +------------+---------+----------------------+-----------------------------------------------+
 =============================================================================*/
 import * as React from 'react';
@@ -15,21 +17,10 @@ import {
   Typography, Container, Box, useTheme, Grid, Alert
 } from '@mui/material';
 import axios from '@/lib/http.js';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { validateCamposBase } from "@/components/utils/validations.js";
-import { clearSessionStorage } from "@/lib/auth.js";
+import { clearSessionStorage, persistSession } from "@/lib/auth.js";
 
-
-// helper para leer estado desde un JWT si te lo devuelven
-const decodeJwt = (jwt) => {
-  try {
-    const [, payload] = jwt.split(".");
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    return JSON.parse(json);
-  } catch {
-    return {};
-  }
-};
 
 // ===== Helpers de validación =====
 const normalize = (v = "") => v.replace(/\s+/g, " ").trim();
@@ -67,17 +58,11 @@ export default function FormRegistroEmpresa(props) {
   const url = import.meta.env.VITE_BACKEND_URI + '/api/v1/empresas/empresa-usuario';
   const theme = useTheme();
   const navigate = useNavigate();
-  const location = useLocation();
-  const personaId =
-    props.personaId ??
-    location.state?.personaId ??
-    localStorage.getItem("onboardingPersonaId");
 
   const [error, setError] = React.useState('');
   const [success] = React.useState('');
   const [fieldErrors, setFieldErrors] = React.useState({});
   const [, setSessionExpired] = React.useState(false);
-  const [mustRelogin, setMustRelogin] = React.useState(false);
 
   // ---- Tipos de identificación desde backend ----
   const [tiposIdent, setTiposIdent] = React.useState([]);
@@ -112,7 +97,6 @@ export default function FormRegistroEmpresa(props) {
 
     setTimeout(() => {
       clearSessionStorage();
-      localStorage.removeItem("onboardingPersonaId");
       navigate("/login");
     }, 10000);
     }
@@ -205,7 +189,6 @@ export default function FormRegistroEmpresa(props) {
   // transformar datos
   formJson.tipoIdentificacionId = parseInt(formJson.tipoIdentificacionId);
   formJson.estadoId = 1;
-  formJson.personaId = personaId;
 
   const token = localStorage.getItem("token");
 
@@ -214,31 +197,17 @@ export default function FormRegistroEmpresa(props) {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    // guardar nuevo token si el backend lo envía
-    const { token: newToken } = response.data || {};
-
-    if (newToken) {
-      const { exp } = decodeJwt(newToken);
-      const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
-
-      localStorage.setItem("token", newToken);
-      localStorage.setItem("token_expiration", String(expiration));
-    }
-
-    // limpiar errores
+    const { token: newToken, empresaId, rolId, rolesByCompany, nombrePersona } = response.data || {};
     setError("");
 
-    // mostrar mensaje de cierre de sesión
-    setMustRelogin(true);
-
-    // cerrar sesión después de 10 segundos
-    setTimeout(() => {
+    if (!newToken) {
       clearSessionStorage();
-      localStorage.removeItem("onboardingPersonaId");
-      navigate("/login");
-    }, 10000);
+      navigate("/login", { replace: true });
+      return;
+    }
 
-    return;
+    persistSession(newToken, { empresaId, rolId, rolesByCompany, nombrePersona });
+    navigate("/dashboard", { replace: true });
 
   } catch (e) {
     console.error("Error al crear la empresa:", e);
@@ -273,29 +242,8 @@ export default function FormRegistroEmpresa(props) {
           maxWidth: 990,
         }}
       >
-      {mustRelogin && (
-         <Box
-            sx={{
-              backgroundColor: "#1e4620",
-              color: "white",
-              padding: 2,
-              borderRadius: 2,
-              textAlign: "center",
-              fontSize: 18,
-              fontWeight: 500,
-              mb: 2
-            }}
-          >
-          La empresa fue creada correctamente.
-          <br />
-          Por seguridad debes cerrar sesión y volver a iniciar.
-          <br />
-          El sistema cerrará tu sesión automáticamente en unos segundos.
-        </Box>
-      )}
         {!!error && <Alert severity="error">{error}</Alert>}
         {!!success && <Alert severity="success">{success}</Alert>}
-        {!mustRelogin && (
         <form onSubmit={handleSubmit}>
           <Typography variant="h5" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
             Formulario Empresa
@@ -442,7 +390,6 @@ export default function FormRegistroEmpresa(props) {
             </Button>
           </Box>
         </form>
-        )}
       </Box>
     </Container>
   );
