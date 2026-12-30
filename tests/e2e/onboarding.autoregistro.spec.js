@@ -103,7 +103,7 @@ test.describe.skip('Autorregistro + verificación + primer login', () => {
     await fillFieldByName(page, 'password', AUTOREGISTER_PASSWORD);
     await clickPrimaryButton(page, /register|registrar/i);
 
-    await expect(page.getByText(/Se ha enviado un email/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/Te enviamos un correo de verificación/i)).toBeVisible({ timeout: 15000 });
 
     let verificationLink = await resolveVerificationLink(request, email);
     if (!verificationLink) {
