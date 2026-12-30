@@ -16,6 +16,10 @@
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Elimina remanentes del      |
  |            |         |                      | módulo activo en sesión.    |
  +------------+---------+----------------------+-----------------------------+
+ | 2026-12-29 | 0.4.0   | Laura Nossa          | Guarda la sesión con        |
+ |            |         |                      | persistSession, incluido el |
+ |            |         |                      | paso del onboarding.        |
+ +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
  * @module Login
@@ -36,29 +40,7 @@ import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
-import { clearSessionStorage } from "@/lib/auth.js";
-
-// === decodeJwt robusto (base64url + normalización numérica)
-const decodeJwt = (jwt = "") => {
-  try {
-    const [, raw] = jwt.split(".");
-    if (!raw) return {};
-    const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
-    const pad = b64.length % 4 === 2 ? "==" : b64.length % 4 === 3 ? "=" : "";
-    const json = atob(b64 + pad);
-    const payload = JSON.parse(json);
-    return {
-      ...payload,
-      exp: payload?.exp != null ? Number(payload.exp) : undefined,
-      tver: payload?.tver != null ? Number(payload.tver) : undefined,
-      estado: payload?.estado != null ? Number(payload.estado) : undefined,
-      empresaId: payload?.empresaId != null ? Number(payload.empresaId) : undefined,
-      rolId: payload?.rolId != null ? Number(payload.rolId) : undefined,
-    };
-  } catch {
-    return {};
-  }
-};
+import { clearSessionStorage, decodeJwt, persistSession } from "@/lib/auth.js";
 
 export default function Login(props) {
   const { t } = useTranslation();
@@ -103,29 +85,6 @@ export default function Login(props) {
     }
   };
 
-  const persistAuth = (
-    jwt,
-    { empresaId, rolId, empresaNombre, rolesByCompany, decodeJwt }
-  ) => {
-    const { exp, tver } = decodeJwt(jwt || "");
-    const expiration = exp ? exp * 1000 : Date.now() + 3 * 60 * 60 * 1000;
-
-    localStorage.setItem("token", jwt);
-    localStorage.setItem("token_expiration", String(expiration));
-    if (typeof tver !== "undefined") localStorage.setItem("tver", String(tver));
-    if (empresaId != null) localStorage.setItem("empresaId", String(empresaId));
-    if (rolId != null) localStorage.setItem("rolId", String(rolId));
-    localStorage.setItem("rolesByCompany", JSON.stringify(rolesByCompany || []));
-
-    const inferredName =
-      empresaNombre ||
-      (rolesByCompany?.find(
-        (r) => String(r.empresaId) === String(empresaId) && String(r.rolId) === String(rolId)
-      )?.empresaNombre) ||
-      "";
-    if (inferredName) localStorage.setItem("empresaNombre", inferredName);
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -156,6 +115,7 @@ export default function Login(props) {
         estadoUsuario,
         estado: estadoPlano,
         nombrePersona,
+        onboardingStep,
       } = data || {};
 
       const { estado: estadoJwt } = decodeJwt(token || "");
@@ -168,11 +128,6 @@ export default function Login(props) {
         props.setIsAuthenticated?.(false);
         setError(t("auth.messages.missingUserStatus"));
         return;
-      }
-
-      // Guarda nombrePersona si llegó
-      if (nombrePersona) {
-        localStorage.setItem("nombrePersona", String(nombrePersona));
       }
 
       // Helper: asegurar empresa/rol cuando no vienen planos
@@ -207,7 +162,7 @@ switch (estado) {
             break;
         }
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
+        persistSession(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, nombrePersona, onboardingStep });
         props.setIsAuthenticated?.(true);
         navigate("/onboarding/persona", { replace: true });
         break;
@@ -219,7 +174,7 @@ switch (estado) {
             break;
         }
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
+        persistSession(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, nombrePersona, onboardingStep });
         props.setIsAuthenticated?.(true);
         navigate("/onboarding/empresa", { replace: true });
         break;
@@ -234,12 +189,12 @@ switch (estado) {
         }
         // 1. Persistimos la sesión para que pueda llamar al API de cambio de contraseña
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { 
-            empresaId: empresaIdE, 
-            rolId: rolIdE, 
-            empresaNombre: empresaNombreE, 
-            rolesByCompany, 
-            decodeJwt 
+        persistSession(token, {
+            empresaId: empresaIdE,
+            rolId: rolIdE,
+            empresaNombre: empresaNombreE,
+            rolesByCompany,
+            nombrePersona,
         });
       navigate("/auth/change-password-initial", { replace: true });
               break;
@@ -250,7 +205,7 @@ switch (estado) {
     default: { // Completo
         if (!token) { clearAuth(); setError(t("auth.messages.missingToken")); break; }
         const { empresaIdE, rolIdE, empresaNombreE } = ensureEmpresaRol();
-        persistAuth(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, decodeJwt });
+        persistSession(token, { empresaId: empresaIdE, rolId: rolIdE, empresaNombre: empresaNombreE, rolesByCompany, nombrePersona, onboardingStep });
       props.setIsAuthenticated?.(true);
         navigate("/", { replace: true });
         break;
