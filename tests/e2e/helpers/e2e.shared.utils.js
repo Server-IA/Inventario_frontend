@@ -1120,8 +1120,12 @@ export async function verifyByApi(request, token) {
 }
 
 export async function isMailhogAvailable(request) {
-  const response = await request.get(`${MAILHOG_API_URL}/api/v2/messages`);
-  return response.ok();
+  try {
+    const response = await request.get(`${MAILHOG_API_URL}/api/v2/messages`);
+    return response.ok();
+  } catch {
+    return false;
+  }
 }
 
 export async function clearMailhogInbox(request) {
@@ -1176,6 +1180,7 @@ async function resolveFromProvider(request, email) {
 
 async function resolveFromMailhog(request, email, options = {}) {
   const { timeoutMs = 30000, pollEveryMs = 3000 } = options;
+  if (!(await isMailhogAvailable(request))) return { link: null, token: null };
   const deadline = Date.now() + timeoutMs;
 
   while (Date.now() < deadline) {
