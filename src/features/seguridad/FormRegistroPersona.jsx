@@ -1,3 +1,15 @@
+/*=============================================================================
+ Nombre del archivo : FormRegistroPersona.jsx
+ Descripcion        : Formulario de datos personales en el autorregistro.
+===============================================================================
+ CONTROL DE CAMBIOS
+ +------------+---------+----------------------+-----------------------------------------------+
+ |   Fecha    | Versión |      Autor           | Descripción del cambio                        |
+ +------------+---------+----------------------+-----------------------------------------------+
+ | 2026-12-29 | 0.4.0   | Laura Nossa          | Guarda el token de estado 3 que devuelve el   |
+ |            |         |                      | backend y pasa a Empresa.                     |
+ +------------+---------+----------------------+-----------------------------------------------+
+=============================================================================*/
 import * as React from 'react';
 import {
   Button, TextField, MenuItem,
@@ -7,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { Grid, Alert } from '@mui/material';
 import axios from "@/lib/http.js";
 import { validateCamposBase } from "@/components/utils/validations.js";
+import { persistSession } from "@/lib/auth.js";
 
 export default function FormRegistroPersona(props) {
   const theme = useTheme();
@@ -160,16 +173,14 @@ export default function FormRegistroPersona(props) {
 
     axios.post(url, formJson, { headers: { Authorization: `Bearer ${token}` } })
       .then((response) => {
+        const { token: nextToken, onboardingStep, rolesByCompany } = response.data || {};
         setFieldErrors({});
         setError('');
         setSuccess('Persona creada con éxito');
-        if (response.data.usuarioEstado === 3) {
-          localStorage.setItem("onboardingPersonaId", String(response.data.id));
-          navigate("/onboarding/empresa", {
-            replace: true,
-            state: { personaId: response.data.id },
-          });
+        if (nextToken) {
+          persistSession(nextToken, { rolesByCompany, onboardingStep });
         }
+        navigate("/onboarding/empresa", { replace: true });
       })
       .catch((err) => {
         const message = err.response?.data?.message || 'No se pudo crear la persona.';

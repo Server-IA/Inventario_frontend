@@ -10,16 +10,26 @@
  |            |         |                      | la Fase 04.                 |
  | 2026-12-07 | 0.4.0   | Cesar Medina         | Migra el dashboard a rutas  |
  |            |         |                      | hijas protegidas.           |
+ | 2026-12-29 | 0.4.0   | Laura Nossa          | Cada paso del onboarding    |
+ |            |         |                      | solo abre con su estado; el |
+ |            |         |                      | dashboard espera a que      |
+ |            |         |                      | termine.                    |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 import React, { Suspense, lazy } from "react";
+import PropTypes from "prop-types";
 import {
   Navigate,
   createBrowserRouter,
 } from "react-router-dom";
 
 import AppLayout from "@/layouts/AppLayout.jsx";
-import { hasValidToken } from "@/lib/auth.js";
+import {
+  ONBOARDING_STEP_PATHS,
+  getOnboardingStep,
+  hasValidToken,
+  resolveSessionHome,
+} from "@/lib/auth.js";
 import moduleRegistry from "@/routes/moduleRegistry.js";
 import {
   buildDashboardModulePaths,
@@ -59,9 +69,51 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+/**
+ * Deja ver un paso del onboarding solo si es el que el usuario tiene pendiente.
+ * @param {Object} props Propiedades del componente.
+ * @param {"PERSONA"|"EMPRESA"} props.step Paso que muestra la ruta.
+ * @param {React.ReactNode} props.children Contenido del paso.
+ * @returns {JSX.Element}
+ */
+function OnboardingStepRoute({ step, children }) {
+  if (!hasValidToken()) {
+    return <Navigate to="/login" replace />;
+  }
+  if (getOnboardingStep() !== step) {
+    return <Navigate to={resolveSessionHome()} replace />;
+  }
+
+  return children;
+}
+
+OnboardingStepRoute.propTypes = {
+  step: PropTypes.oneOf(["PERSONA", "EMPRESA"]).isRequired,
+  children: PropTypes.node.isRequired,
+};
+
+/**
+ * Manda al paso pendiente del onboarding antes de abrir el dashboard.
+ * @param {Object} props Propiedades del componente.
+ * @param {React.ReactNode} props.children Contenido protegido.
+ * @returns {JSX.Element}
+ */
+function CompletedOnboardingRoute({ children }) {
+  const step = getOnboardingStep();
+  if (step) {
+    return <Navigate to={ONBOARDING_STEP_PATHS[step]} replace />;
+  }
+
+  return children;
+}
+
+CompletedOnboardingRoute.propTypes = {
+  children: PropTypes.node.isRequired,
+};
+
 function RootEntry() {
   if (hasValidToken()) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={resolveSessionHome()} replace />;
   }
 
   return (
@@ -125,25 +177,25 @@ function VerifyPage() {
 
 function OnboardingPersonaPage() {
   return (
-    <ProtectedRoute>
+    <OnboardingStepRoute step="PERSONA">
       <RouteSuspense>
         <OnboardingLayout>
           <FormRegistroPersona />
         </OnboardingLayout>
       </RouteSuspense>
-    </ProtectedRoute>
+    </OnboardingStepRoute>
   );
 }
 
 function OnboardingEmpresaPage() {
   return (
-    <ProtectedRoute>
+    <OnboardingStepRoute step="EMPRESA">
       <RouteSuspense>
         <OnboardingLayout>
           <FormRegistroEmpresa />
         </OnboardingLayout>
       </RouteSuspense>
-    </ProtectedRoute>
+    </OnboardingStepRoute>
   );
 }
 
@@ -162,9 +214,11 @@ function ChangePasswordInitialPage() {
 function ProtectedDashboardPage() {
   return (
     <ProtectedRoute>
-      <RouteSuspense>
-        <AppLayout />
-      </RouteSuspense>
+      <CompletedOnboardingRoute>
+        <RouteSuspense>
+          <AppLayout />
+        </RouteSuspense>
+      </CompletedOnboardingRoute>
     </ProtectedRoute>
   );
 }
