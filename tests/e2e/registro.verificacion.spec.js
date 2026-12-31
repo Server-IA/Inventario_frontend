@@ -96,7 +96,7 @@ test.describe('Registro con backend simulado: mensaje y acción según el códig
     await expect(registerOutcome(page)).not.toContainText(/verificaci/i);
   });
 
-  test('REG-03: cuenta pendiente confirma el reenvío y bloquea otro durante la espera', async ({ page }) => {
+  test('REG-03: cuenta pendiente confirma el reenvío y el botón Registrarse muestra la espera', async ({ page }) => {
     await mockBackend(page, /\/auth\/register$/, (route) =>
       reply(route, { success: true, code: 'VERIFICATION_RESSENT', message: 'Se reenvió el enlace.' })
     );
@@ -104,9 +104,8 @@ test.describe('Registro con backend simulado: mensaje y acción según el códig
     await submitRegister(page);
 
     await expect(registerOutcome(page)).toContainText(/te reenviamos el correo/i);
-    const resendButton = page.getByRole('button', { name: /Puedes pedir otro en \d/i });
-    await expect(resendButton).toBeVisible();
-    await expect(resendButton).toBeDisabled();
+    await expect(page.locator('form').getByRole('button', { name: /Intenta de nuevo en \d/i })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /Enviar otro correo|Puedes pedir otro/i })).toHaveCount(0);
   });
 
   test('REG-04: cuenta verificada con onboarding incompleto manda a iniciar sesión y no ofrece reenvío', async ({ page }) => {
@@ -133,7 +132,42 @@ test.describe('Registro con backend simulado: mensaje y acción según el códig
     await submitRegister(page);
 
     await expect(registerOutcome(page)).toContainText(/Intenta de nuevo en \d/i);
-    await expect(page.locator('form').getByRole('button', { name: /^Registrarse$/i })).toBeDisabled();
+    await expect(page.locator('form').getByRole('button', { name: /Intenta de nuevo en \d/i })).toBeDisabled();
+  });
+
+  test('REG-06: al terminar la espera el botón Registrarse se habilita para reintentar', async ({ page }) => {
+    let calls = 0;
+    await mockBackend(page, /\/auth\/register$/, (route) => {
+      calls += 1;
+      return reply(
+        route,
+        { code: 'RATE_LIMIT_EXCEEDED', detail: 'Demasiadas solicitudes.', retryAfterSeconds: 2 },
+        { status: 429, headers: { 'Retry-After': '2' } }
+      );
+    });
+
+    await submitRegister(page);
+
+    const submit = page.locator('form').getByRole('button', { name: /^Registrarse$/i });
+    await expect(submit).toBeEnabled({ timeout: 5000 });
+    await submit.click();
+    await expect.poll(() => calls).toBe(2);
+  });
+
+  test('REG-07: ante un error de red se puede reintentar desde el mismo botón', async ({ page }) => {
+    let calls = 0;
+    await mockBackend(page, /\/auth\/register$/, (route) => {
+      calls += 1;
+      return route.abort('failed');
+    });
+
+    await submitRegister(page);
+
+    await expect(registerOutcome(page)).toContainText(/No pudimos conectar/i);
+    const submit = page.locator('form').getByRole('button', { name: /^Registrarse$/i });
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect.poll(() => calls).toBe(2);
   });
 });
 
