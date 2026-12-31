@@ -19,6 +19,9 @@
  | 2026-12-30 | 0.4.0   | Laura Nossa          | Mensaje y acción según el   |
  |            |         |                      | código del backend; reenvío |
  |            |         |                      | con espera.                 |
+ | 2026-12-30 | 0.4.0   | Laura Nossa          | Espera y reintento en el    |
+ |            |         |                      | botón Registrarse; se quita |
+ |            |         |                      | el botón de reenvío.        |
  +------------+---------+----------------------+-----------------------------+
 =============================================================================*/
 /**
@@ -45,7 +48,6 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { resolveAppLanguage } from "@/i18n.js";
-import { resendVerification } from "@/components/api/verifyClient.js";
 import {
   AUTH_CODES,
   DEFAULT_RESEND_COOLDOWN_SECONDS,
@@ -57,7 +59,7 @@ import {
 
 const OUTCOME_VIEW = {
   [AUTH_CODES.REGISTRATION_CREATED]: { severity: "success", key: "created" },
-  [AUTH_CODES.VERIFICATION_RESSENT]: { severity: "info", key: "resent", resend: true },
+  [AUTH_CODES.VERIFICATION_RESSENT]: { severity: "info", key: "resent" },
   [AUTH_CODES.ACCOUNT_VERIFIED_INCOMPLETE]: { severity: "info", key: "verifiedIncomplete", login: true },
   [AUTH_CODES.ACCOUNT_EXISTS]: { severity: "warning", key: "accountExists", login: true, recover: true },
   [AUTH_CODES.RATE_LIMIT_EXCEEDED]: { severity: "warning", key: "rateLimited" },
@@ -100,7 +102,6 @@ export default function Register() {
   const [error, setError] = useState("");
   const [outcome, setOutcome] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [resending, setResending] = useState(false);
   const cooldown = useCooldown();
 
   const handleClickShowPassword = () => setShowPassword((s) => !s);
@@ -125,18 +126,6 @@ export default function Register() {
     } else if ([AUTH_CODES.REGISTRATION_CREATED, AUTH_CODES.VERIFICATION_RESSENT].includes(next.code)) {
       rememberEmail();
       cooldown.start(DEFAULT_RESEND_COOLDOWN_SECONDS);
-    }
-  };
-
-  const handleResend = async () => {
-    setResending(true);
-    try {
-      const response = await resendVerification(username.trim());
-      applyOutcome(resolveAuthOutcome({ response }));
-    } catch (err) {
-      applyOutcome(resolveAuthOutcome({ error: err }));
-    } finally {
-      setResending(false);
     }
   };
 
@@ -176,7 +165,7 @@ export default function Register() {
         time: formatWait(t, cooldown.secondsLeft),
       })
     : outcome?.message || (outcome ? t("auth.register.outcomes.unknown") : "");
-  const isRateLimited = outcome?.code === AUTH_CODES.RATE_LIMIT_EXCEEDED && cooldown.secondsLeft > 0;
+  const isWaiting = cooldown.secondsLeft > 0;
 
   return (
     <Box
@@ -235,7 +224,7 @@ export default function Register() {
         {outcome && (
           <Alert severity={view?.severity ?? "error"} sx={{ borderRadius: 2 }} data-testid="register-outcome">
             <Typography variant="body2">{outcomeText}</Typography>
-            {(view?.login || view?.recover || view?.resend) && (
+            {(view?.login || view?.recover) && (
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
                 {view.login && (
                   <Button size="small" variant="contained" onClick={() => navigate("/login")}>
@@ -245,18 +234,6 @@ export default function Register() {
                 {view.recover && (
                   <Button size="small" variant="outlined" onClick={() => navigate("/recuperar-clave")}>
                     {t("auth.register.outcomes.recoverPassword")}
-                  </Button>
-                )}
-                {view.resend && (
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={handleResend}
-                    disabled={resending || cooldown.secondsLeft > 0}
-                  >
-                    {cooldown.secondsLeft > 0
-                      ? t("auth.verify.resendIn", { time: formatWait(t, cooldown.secondsLeft) })
-                      : t("auth.verify.resend")}
                   </Button>
                 )}
               </Stack>
@@ -336,7 +313,7 @@ export default function Register() {
           type="submit"
           variant="contained"
           fullWidth
-          disabled={submitting || isRateLimited}
+          disabled={submitting || isWaiting}
           sx={{
             py: "12px",
             borderRadius: 3,
@@ -344,7 +321,9 @@ export default function Register() {
             fontWeight: 700,
           }}
         >
-          {t("auth.register.submit")}
+          {isWaiting
+            ? t("auth.register.submitIn", { time: formatWait(t, cooldown.secondsLeft) })
+            : t("auth.register.submit")}
         </Button>
 
         <Typography variant="body2" align="center" sx={{ mt: 1, color: textSecondary }}>
